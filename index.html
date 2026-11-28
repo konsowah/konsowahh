@@ -3559,6 +3559,7 @@
       <button class="adm-tab-btn" id="tabBtnCoupons" onclick="switchAdminTab('coupons')">🎟️ Coupons (<span id="admCouponsCount">0</span>)</button>
       <button class="adm-tab-btn" id="tabBtnReviews" onclick="switchAdminTab('reviews')">⭐ Reviews (<span id="admReviewsCount">0</span>)</button>
       <button class="adm-tab-btn" id="tabBtnConsole" onclick="switchAdminTab('console')">🖥️ Console Info</button>
+      <button class="adm-tab-btn" id="tabBtnSocial" onclick="switchAdminTab('social')">🌐 Social Media</button>
     </div>
 
     <div id="adminTabOrders" dir="rtl" style="text-align:right">
@@ -3694,6 +3695,26 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn-add" id="catSaveBtn" style="flex:1;padding:10px" onclick="adminSaveCategory()">حفظ القسم</button>
             <button type="button" class="btn-info" id="catCancelEditBtn" style="display:none;padding:10px 14px" onclick="cancelCategoryEdit()">إلغاء التعديل</button>
+          </div>
+        </div>
+
+        <div class="admin-card" style="margin-top:14px">
+          <h3>🌟 صورة قسم (ALL) — تظهر للجميع</h3>
+          <p class="note-txt" style="margin:0 0 10px">اختر أو ارفع صورة مخصصة لكارت <b>ALL</b> ليراها جميع الزوار.</p>
+          <div class="inp-row">
+            <div class="inp-group">
+              <label for="admAllCatFile">رفع صورة ALL</label>
+              <input id="admAllCatFile" type="file" accept="image/*" onchange="handleAllCategoryFileInput(event)">
+            </div>
+            <div class="inp-group">
+              <label for="admAllCatUrl">أو رابط صورة ALL (URL)</label>
+              <input id="admAllCatUrl" placeholder="https://example.com/all-cover.jpg" oninput="refreshAllCategoryFormPreview()">
+            </div>
+          </div>
+          <div class="preview-strip" id="admAllCatPreview" style="margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveAllCategoryCoverFromAdmin()">حفظ صورة ALL للجميع ✓</button>
+            <button type="button" class="del-btn" style="padding:10px 12px" onclick="clearAllCategoryCoverFromAdmin()">إزالة الصورة المخصصة</button>
           </div>
         </div>
 
@@ -3887,49 +3908,61 @@
         <h3>🖥️ Konsowah Info Card (Shown when clicking "POWERED BY KONSOWAH")</h3>
         <div class="inp-row">
           <div class="inp-group">
-            <label for="admConsoleName">Name / Brand</label>
-            <input id="admConsoleName" placeholder="e.g. Console / Developer Name">
+            <label for="admConsoleName">Name</label>
+            <input id="admConsoleName" placeholder="e.g. KONSOWAH">
           </div>
           <div class="inp-group">
-            <label for="admConsoleRole">Role / Services</label>
-            <input id="admConsoleRole" placeholder="e.g. Web Development &amp; Digital Solutions">
-          </div>
-        </div>
-        <div class="inp-row">
-          <div class="inp-group">
-            <label for="admConsolePhone">Phone / WhatsApp Number</label>
-            <input id="admConsolePhone" type="tel" placeholder="e.g. 01xxxxxxxxx">
-          </div>
-          <div class="inp-group">
-            <label for="admConsoleWhatsapp">WhatsApp Link (Optional)</label>
-            <input id="admConsoleWhatsapp" type="url" placeholder="https://wa.me/201xxxxxxxxx">
-          </div>
-        </div>
-        <div class="inp-row">
-          <div class="inp-group">
-            <label for="admConsoleInstagram">Instagram Link</label>
-            <input id="admConsoleInstagram" type="url" placeholder="https://instagram.com/...">
-          </div>
-          <div class="inp-group">
-            <label for="admConsoleFacebook">Facebook Link</label>
-            <input id="admConsoleFacebook" type="url" placeholder="https://facebook.com/...">
-          </div>
-        </div>
-        <div class="inp-row">
-          <div class="inp-group">
-            <label for="admConsoleTiktok">TikTok Link</label>
-            <input id="admConsoleTiktok" type="url" placeholder="https://tiktok.com/@...">
-          </div>
-          <div class="inp-group">
-            <label for="admConsoleWebsite">Website / Portfolio Link</label>
-            <input id="admConsoleWebsite" type="url" placeholder="https://...">
+            <label for="admConsolePhone">Phone / WhatsApp</label>
+            <input id="admConsolePhone" type="tel" placeholder="e.g. 01xxxxxxxxx or https://wa.me/...">
           </div>
         </div>
         <div class="inp-group">
-          <label for="admConsoleNote">Notes / Bio</label>
-          <textarea id="admConsoleNote" rows="2" placeholder="Write any contact note or details for website requests..."></textarea>
+          <label for="admConsoleWebsite">Website Link</label>
+          <input id="admConsoleWebsite" type="url" placeholder="https://...">
         </div>
-        <button type="button" class="btn-add" style="width:100%;padding:11px" onclick="saveConsoleInfoFromAdmin()">Save Console Info ✓</button>
+        <div class="inp-group">
+          <label for="admConsoleNote">Note / Bio</label>
+          <textarea id="admConsoleNote" rows="2" placeholder="Write note or bio for the Konsowah card..."></textarea>
+        </div>
+        <button type="button" class="btn-add" style="width:100%;padding:11px" onclick="saveConsoleInfoFromAdmin()">Save Console Info for Everyone ✓</button>
+      </div>
+    </div>
+
+    <div id="adminTabSocial" style="display:none">
+      <div class="admin-card">
+        <h3>🌐 Social Media (Footer Links — Visible to Everyone)</h3>
+        <p class="note-txt" style="margin:0 0 12px">Add and manage the store social media links shown in the footer for all visitors.</p>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admSocialInstagram">Instagram Link</label>
+            <input id="admSocialInstagram" type="url" placeholder="https://instagram.com/...">
+          </div>
+          <div class="inp-group">
+            <label for="admSocialFacebook">Facebook Link</label>
+            <input id="admSocialFacebook" type="url" placeholder="https://facebook.com/...">
+          </div>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admSocialTiktok">TikTok Link</label>
+            <input id="admSocialTiktok" type="url" placeholder="https://tiktok.com/@...">
+          </div>
+          <div class="inp-group">
+            <label for="admSocialWhatsapp">WhatsApp Link (Optional)</label>
+            <input id="admSocialWhatsapp" type="url" placeholder="https://wa.me/201xxxxxxxxx">
+          </div>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admSocialExtraLabel">Extra Footer Link Label (Optional)</label>
+            <input id="admSocialExtraLabel" placeholder="e.g. Snapchat or Store Page">
+          </div>
+          <div class="inp-group">
+            <label for="admSocialExtraUrl">Extra Footer Link URL (Optional)</label>
+            <input id="admSocialExtraUrl" type="url" placeholder="https://...">
+          </div>
+        </div>
+        <button type="button" class="btn-add" style="width:100%;padding:11px" onclick="saveSocialMediaFromAdmin()">Save Social Media Links for Everyone ✓</button>
       </div>
     </div>
   </section>
@@ -4031,6 +4064,7 @@
           <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
         </button>
       </div>
+      <div id="footerExtraSocialLinks" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
       <div class="footer-social-hint" id="footerSocialHint">Click any icon to add or open your page link.</div>
     </div>
   </div>
@@ -4787,11 +4821,17 @@ async function loadSharedLogo() {
     if (Array.isArray(data.hero_images) && data.hero_images.length >= 2) {
       applyHeroPhotos(data.hero_images);
     }
+    if (typeof data.all_category_image === "string") {
+      applyAllCategoryCover(data.all_category_image);
+    } else {
+      applyAllCategoryCover("");
+    }
     if (data.console_info && typeof data.console_info === "object") {
       applyConsoleInfoData(data.console_info);
     } else {
       renderConsoleInfoCard();
       populateAdminConsoleForm();
+      populateAdminSocialForm();
       refreshSocialIconsState();
     }
   } catch (err) {
@@ -5352,8 +5392,103 @@ function startHeroShuffleLoop() {
   }, 3400);
 }
 
+let customAllCategoryPhoto = "";
+let uploadedAllCategoryImg = "";
+
+function applyAllCategoryCover(src) {
+  customAllCategoryPhoto = (src || "").trim();
+  populateAdminAllCategoryForm();
+  renderCategoryShowcase();
+  if (document.getElementById("categoryPage")?.classList.contains("show") && activeCategoryPage) {
+    renderCategoryPageContent(activeCategoryPage);
+  }
+}
+
+function populateAdminAllCategoryForm() {
+  const urlInp = document.getElementById("admAllCatUrl");
+  if (urlInp && !uploadedAllCategoryImg) {
+    urlInp.value = customAllCategoryPhoto.startsWith("data:") ? "" : customAllCategoryPhoto;
+  }
+  refreshAllCategoryFormPreview();
+}
+
+function refreshAllCategoryFormPreview() {
+  const prev = document.getElementById("admAllCatPreview");
+  if (!prev) return;
+  const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
+  const activeSrc = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? getImgs(products[0])[0] : "");
+  prev.innerHTML = activeSrc ? `<img src="${escapeHtml(activeSrc)}" alt="ALL cover preview">` : "";
+}
+
+function handleAllCategoryFileInput(e) {
+  const file = (e.target.files || [])[0];
+  if (!file) { uploadedAllCategoryImg = ""; refreshAllCategoryFormPreview(); return; }
+  resizeImageToDataUrl(file, 950, 0.82).then(dataUrl => {
+    uploadedAllCategoryImg = dataUrl;
+    refreshAllCategoryFormPreview();
+  });
+}
+
+async function saveSharedAllCategoryCover(src) {
+  const clean = (src || "").trim();
+  const existing = await fetchStoreSettingsRow();
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .update({ all_category_image: clean })
+      .eq("id", existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .insert([{
+        logo_url: logoValue || "",
+        hero_images: DEFAULT_HERO_PHOTOS,
+        all_category_image: clean
+      }]);
+    if (error) throw error;
+  }
+}
+
+async function saveAllCategoryCoverFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
+  const raw = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto;
+  if (!raw) { alert("ارفع صورة أو أدخل رابط صورة لقسم ALL أولاً."); return; }
+  try {
+    showToast("جاري حفظ صورة ALL للجميع...");
+    const uploaded = await uploadProductImagesToStorage([raw], "categories/all-cover");
+    const finalUrl = uploaded[0] || raw;
+    await saveSharedAllCategoryCover(finalUrl);
+    uploadedAllCategoryImg = "";
+    const fileEl = document.getElementById("admAllCatFile");
+    if (fileEl) fileEl.value = "";
+    applyAllCategoryCover(finalUrl);
+    showToast("تم حفظ صورة قسم ALL للجميع ✓");
+  } catch (err) {
+    alert("تعذر حفظ صورة ALL: " + (err.message || err));
+  }
+}
+
+async function clearAllCategoryCoverFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  uploadedAllCategoryImg = "";
+  const fileEl = document.getElementById("admAllCatFile");
+  const urlEl = document.getElementById("admAllCatUrl");
+  if (fileEl) fileEl.value = "";
+  if (urlEl) urlEl.value = "";
+  try {
+    await saveSharedAllCategoryCover("");
+    applyAllCategoryCover("");
+    showToast("تمت إزالة الصورة المخصصة لقسم ALL ✓");
+  } catch (err) {
+    alert("تعذر إزالة الصورة: " + (err.message || err));
+  }
+}
+
 function getCategoryCoverPhoto(catName) {
   if (catName.toUpperCase() === ALL_CATEGORY) {
+    if (customAllCategoryPhoto) return customAllCategoryPhoto;
     const firstProdImg = products.length ? getImgs(products[0])[0] : "";
     return firstProdImg || "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80";
   }
@@ -5452,14 +5587,15 @@ function renderCategoryPageContent(catName) {
 
 const DEFAULT_CONSOLE_INFO = {
   name: "KONSOWAH",
-  role: "Web Development & Digital Solutions",
   phone: "",
   whatsapp: "",
   instagram: "",
   facebook: "",
   tiktok: "",
   website: "",
-  note: "Custom online stores, web applications, and digital experiences."
+  extraSocialLabel: "",
+  extraSocialUrl: "",
+  note: ""
 };
 
 function normalizeExternalUrl(val) {
@@ -5487,6 +5623,7 @@ function applyConsoleInfoData(infoObj) {
   } catch {}
   renderConsoleInfoCard();
   populateAdminConsoleForm();
+  populateAdminSocialForm();
   refreshSocialIconsState();
 }
 
@@ -5497,61 +5634,41 @@ function renderConsoleInfoCard() {
 
   const rows = [];
   if ((info.phone || "").trim()) {
-    const cleanTel = info.phone.trim().replace(/[^+\d]/g, "");
+    const rawPhone = info.phone.trim();
+    const isUrl = /^https?:\/\//i.test(rawPhone) || rawPhone.includes("wa.me");
+    const hrefVal = isUrl ? normalizeExternalUrl(rawPhone) : `https://wa.me/${rawPhone.replace(/\D/g, "")}`;
     rows.push(`
       <div class="contact-card-item">
         <div>
-          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">Phone</div>
-          <div style="font-size:15px;font-weight:800;color:var(--brown-deep)">${escapeHtml(info.phone.trim())}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">WhatsApp / Phone</div>
+          <div style="font-size:15px;font-weight:800;color:var(--brown-deep)">${escapeHtml(rawPhone)}</div>
         </div>
-        <a class="contact-val-link" href="tel:${escapeHtml(cleanTel)}">Call →</a>
+        <a class="contact-val-link" href="${escapeHtml(hrefVal)}" target="_blank" rel="noopener noreferrer">Open WhatsApp →</a>
       </div>
     `);
   }
-  const waRaw = (info.whatsapp || "").trim() || ((info.phone || "").trim() ? `https://wa.me/${info.phone.trim().replace(/\D/g, "")}` : "");
-  const waUrl = normalizeExternalUrl(waRaw);
-  if (waUrl) {
+  const webUrl = normalizeExternalUrl(info.website);
+  if (webUrl) {
     rows.push(`
       <div class="contact-card-item">
         <div>
-          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">WhatsApp</div>
-          <div style="font-size:15px;font-weight:800;color:var(--brown-deep)">${escapeHtml((info.phone || "").trim() || "WhatsApp Chat")}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">Website</div>
+          <a class="contact-val-link" href="${escapeHtml(webUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(webUrl)}</a>
         </div>
-        <a class="contact-val-link" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">Open WhatsApp →</a>
+        <a class="btn-info" style="text-decoration:none;padding:6px 12px" href="${escapeHtml(webUrl)}" target="_blank" rel="noopener noreferrer">Visit ↗</a>
       </div>
     `);
   }
-  const linkFields = [
-    ["Instagram", info.instagram],
-    ["Facebook", info.facebook],
-    ["TikTok", info.tiktok],
-    ["Website", info.website]
-  ];
-  linkFields.forEach(([label, val]) => {
-    const clean = normalizeExternalUrl(val);
-    if (clean) {
-      rows.push(`
-        <div class="contact-card-item">
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">${label}</div>
-            <a class="contact-val-link" href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>
-          </div>
-          <a class="btn-info" style="text-decoration:none;padding:6px 12px" href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer">Visit ↗</a>
-        </div>
-      `);
-    }
-  });
 
   box.innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
       <div class="login-icon" style="margin:0;width:44px;height:44px;font-size:20px">🖥️</div>
       <div>
         <h3 style="margin:0;font-size:20px;font-weight:800;color:var(--brown-deep)">${escapeHtml(info.name || "KONSOWAH")}</h3>
-        <div style="font-size:13px;color:var(--muted);font-weight:600">${escapeHtml(info.role || "")}</div>
       </div>
     </div>
     ${info.note ? `<p style="margin:0 0 16px;font-size:13.5px;color:var(--ink);background:var(--bg);padding:12px 14px;border-radius:var(--r-sharp-xs);border:1px solid var(--line)">${escapeHtml(info.note)}</p>` : ""}
-    ${rows.length ? rows.join("") : '<div class="empty-msg" style="padding:18px 8px">No contact links published yet.</div>'}
+    ${rows.length ? rows.join("") : '<div class="empty-msg" style="padding:18px 8px">No Console info added yet.</div>'}
   `;
 }
 
@@ -5559,14 +5676,20 @@ function populateAdminConsoleForm() {
   const info = getConsoleInfo();
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
   setVal("admConsoleName", info.name);
-  setVal("admConsoleRole", info.role);
   setVal("admConsolePhone", info.phone);
-  setVal("admConsoleWhatsapp", info.whatsapp);
-  setVal("admConsoleInstagram", info.instagram);
-  setVal("admConsoleFacebook", info.facebook);
-  setVal("admConsoleTiktok", info.tiktok);
   setVal("admConsoleWebsite", info.website);
   setVal("admConsoleNote", info.note);
+}
+
+function populateAdminSocialForm() {
+  const info = getConsoleInfo();
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+  setVal("admSocialInstagram", info.instagram);
+  setVal("admSocialFacebook", info.facebook);
+  setVal("admSocialTiktok", info.tiktok);
+  setVal("admSocialWhatsapp", info.whatsapp);
+  setVal("admSocialExtraLabel", info.extraSocialLabel);
+  setVal("admSocialExtraUrl", info.extraSocialUrl);
 }
 
 async function saveSharedConsoleInfo(nextInfo) {
@@ -5591,23 +5714,43 @@ async function saveSharedConsoleInfo(nextInfo) {
 
 async function saveConsoleInfoFromAdmin() {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const current = getConsoleInfo();
   const nextInfo = {
+    ...current,
     name: (document.getElementById("admConsoleName")?.value || "").trim() || "KONSOWAH",
-    role: (document.getElementById("admConsoleRole")?.value || "").trim(),
     phone: (document.getElementById("admConsolePhone")?.value || "").trim(),
-    whatsapp: normalizeExternalUrl(document.getElementById("admConsoleWhatsapp")?.value || ""),
-    instagram: normalizeExternalUrl(document.getElementById("admConsoleInstagram")?.value || ""),
-    facebook: normalizeExternalUrl(document.getElementById("admConsoleFacebook")?.value || ""),
-    tiktok: normalizeExternalUrl(document.getElementById("admConsoleTiktok")?.value || ""),
     website: normalizeExternalUrl(document.getElementById("admConsoleWebsite")?.value || ""),
     note: (document.getElementById("admConsoleNote")?.value || "").trim()
   };
   try {
     await saveSharedConsoleInfo(nextInfo);
     applyConsoleInfoData(nextInfo);
-    showToast("Console info & social links saved for everyone ✓");
+    showToast("Console Info saved for everyone ✓");
   } catch (err) {
-    alert("Could not save Console Info to database: " + (err.message || err));
+    alert("Could not save Console Info: " + (err.message || err));
+  }
+}
+
+async function saveSocialMediaFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const current = getConsoleInfo();
+  const extraUrl = normalizeExternalUrl(document.getElementById("admSocialExtraUrl")?.value || "");
+  const extraLabel = (document.getElementById("admSocialExtraLabel")?.value || "").trim() || (extraUrl ? "Store Link" : "");
+  const nextInfo = {
+    ...current,
+    instagram: normalizeExternalUrl(document.getElementById("admSocialInstagram")?.value || ""),
+    facebook: normalizeExternalUrl(document.getElementById("admSocialFacebook")?.value || ""),
+    tiktok: normalizeExternalUrl(document.getElementById("admSocialTiktok")?.value || ""),
+    whatsapp: normalizeExternalUrl(document.getElementById("admSocialWhatsapp")?.value || ""),
+    extraSocialLabel: extraUrl ? extraLabel : "",
+    extraSocialUrl: extraUrl
+  };
+  try {
+    await saveSharedConsoleInfo(nextInfo);
+    applyConsoleInfoData(nextInfo);
+    showToast("Social Media footer links saved for everyone ✓");
+  } catch (err) {
+    alert("Could not save Social Media links: " + (err.message || err));
   }
 }
 
@@ -5633,12 +5776,9 @@ function closeContactInfoPage() {
 
 function getStoreSocialLinksMap() {
   const info = getConsoleInfo();
-  const waFromPhone = (info.phone || "").trim()
-    ? `https://wa.me/${info.phone.trim().replace(/\D/g, "")}`
-    : "";
   return {
     facebook: normalizeExternalUrl(info.facebook),
-    whatsapp: normalizeExternalUrl(info.whatsapp || waFromPhone),
+    whatsapp: normalizeExternalUrl(info.whatsapp),
     tiktok: normalizeExternalUrl(info.tiktok),
     instagram: normalizeExternalUrl(info.instagram)
   };
@@ -5646,6 +5786,7 @@ function getStoreSocialLinksMap() {
 
 function refreshSocialIconsState() {
   const map = getStoreSocialLinksMap();
+  const info = getConsoleInfo();
   const keys = ["facebook", "whatsapp", "tiktok", "instagram"];
   keys.forEach(k => {
     const btn = document.getElementById("socIcon-" + k);
@@ -5657,13 +5798,25 @@ function refreshSocialIconsState() {
       btn.title = isAdmin ? `${niceLabel} — ${url} (Click to edit)` : `Open ${niceLabel}`;
     } else {
       btn.classList.remove("has-link");
-      btn.title = isAdmin ? `${niceLabel} — Set link in Admin → Console Info` : `${niceLabel}`;
+      btn.title = isAdmin ? `${niceLabel} — Set link in Admin → Social Media` : `${niceLabel}`;
     }
   });
+
+  const extraBox = document.getElementById("footerExtraSocialLinks");
+  if (extraBox) {
+    const extraUrl = normalizeExternalUrl(info.extraSocialUrl);
+    const extraLabel = (info.extraSocialLabel || "").trim() || "Store Link";
+    if (extraUrl) {
+      extraBox.innerHTML = `<a href="${escapeHtml(extraUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ns-gold-bright);font-size:12.5px;font-weight:700;text-decoration:underline;width:fit-content">${escapeHtml(extraLabel)} ↗</a>`;
+    } else {
+      extraBox.innerHTML = "";
+    }
+  }
+
   const hint = document.getElementById("footerSocialHint");
   if (hint) {
     hint.textContent = isAdmin
-      ? "Admin mode: Click an icon or go to Console Info to set official store links."
+      ? "Admin mode: Manage footer links in Admin → Social Media or click an icon."
       : "Follow NS Accessories on our official pages.";
   }
 }
@@ -5686,7 +5839,7 @@ function handleSocialIconClick(platform) {
 
   activeSocialPlatform = platform;
   document.getElementById("socialModalTitle").textContent = existingUrl ? `Edit Store ${label} Link` : `Set Store ${label} Link`;
-  document.getElementById("socialModalSubtitle").textContent = "This official link is shared with all visitors from Console Info.";
+  document.getElementById("socialModalSubtitle").textContent = "This footer link is visible to all visitors.";
   const inp = document.getElementById("socialModalInput");
   inp.value = existingUrl;
   const openBtn = document.getElementById("socialModalOpenBtn");
@@ -5714,7 +5867,7 @@ async function saveSocialLinkFromModal() {
   try {
     await saveSharedConsoleInfo(info);
     applyConsoleInfoData(info);
-    showToast("Official store link saved ✓");
+    showToast("Footer social link saved for everyone ✓");
     closeSocialLinkModal();
   } catch (err) {
     alert("Could not save link: " + (err.message || err));
@@ -5729,7 +5882,7 @@ async function clearSocialLinkFromModal() {
   try {
     await saveSharedConsoleInfo(info);
     applyConsoleInfoData(info);
-    showToast("Link cleared ✓");
+    showToast("Footer social link cleared ✓");
     closeSocialLinkModal();
   } catch (err) {
     alert("Could not clear link: " + (err.message || err));
@@ -5870,7 +6023,7 @@ function scrollToAdmin() {
 
 function switchAdminTab(tab) {
   activeAdminTab = tab;
-  ["orders", "categories", "products", "coupons", "reviews", "console"].forEach(t => {
+  ["orders", "categories", "products", "coupons", "reviews", "console", "social"].forEach(t => {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
     const pane = document.getElementById("adminTab" + cap);
     const btn = document.getElementById("tabBtn" + cap);
@@ -5878,11 +6031,12 @@ function switchAdminTab(tab) {
     if (btn) btn.classList.toggle("active", t === tab);
   });
   if (tab === "orders") renderAdminOrders();
-  if (tab === "categories") renderAdminCategoriesList();
+  if (tab === "categories") { populateAdminAllCategoryForm(); renderAdminCategoriesList(); }
   if (tab === "products") { populateAdminHeroInputs(); renderAdminManageList(); }
   if (tab === "coupons") renderAdminCoupons();
   if (tab === "reviews") renderAdminReviewsList();
   if (tab === "console") populateAdminConsoleForm();
+  if (tab === "social") populateAdminSocialForm();
 }
 
 function renderAdminPanel() {
@@ -5890,7 +6044,9 @@ function renderAdminPanel() {
   applyLogo(logoValue);
   populateAdminHeroInputs();
   populateProductCategorySelect();
+  populateAdminAllCategoryForm();
   populateAdminConsoleForm();
+  populateAdminSocialForm();
   switchAdminTab(activeAdminTab);
 }
 

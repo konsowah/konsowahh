@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>NS ACCESSORIES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3547,6 +3547,182 @@
       margin-top: 6px;
     }
 
+
+    /* =========================================================================
+       UNIFIED 1:1 MOBILE SCALE & ZERO-CLIPPING ACROSS ALL PAGES & OVERLAYS
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      margin: 0;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    header, footer, .top-ribbon, .container, .admin-strip, .admin-panel,
+    .hero-top-stack, .hero-showcase-box, .hero-info-card,
+    #products, #reviews, .rev-summary-banner,
+    .checkout-page, .track-page, .category-page, .contact-page, .review-overlay-page {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    input, select, textarea, button {
+      max-width: 100%;
+    }
+    @media (max-width: 900px) {
+      /* Prevent iOS/Android auto-zoom & layout shift on form fields */
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px 12px 0;
+        margin: 0 auto;
+      }
+      header {
+        width: 100%;
+        max-width: 100vw;
+      }
+      .nav {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 10px;
+        gap: 6px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .brand {
+        justify-content: flex-start;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .brand-name {
+        font-size: 15px;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav-right {
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .track-trigger, .cart-trigger {
+        padding: 6px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .hero-top-stack {
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .hero-showcase-box, .hero-info-card {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+      }
+      .hero-info-card {
+        padding: 18px 14px;
+      }
+      .hero-info-card h1 {
+        font-size: clamp(26px, 7.2vw, 36px);
+      }
+      .category-showcase-grid,
+      .grid-products,
+      .reviews-grid,
+      .admin-grid,
+      .checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 14px;
+      }
+      .cat-photo-card {
+        width: 100%;
+        height: 230px;
+      }
+      .rev-summary-banner {
+        padding: 14px 12px;
+        width: 100%;
+      }
+      .rev-summary-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .rev-write-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .rev-card {
+        width: 100%;
+        padding: 14px 14px;
+      }
+      .checkout-page, .track-page, .category-page, .contact-page, .review-overlay-page {
+        left: 0;
+        right: 0;
+        width: 100vw;
+        max-width: 100vw;
+        padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+      }
+      .checkout-shell, .track-shell, .category-page-shell, .review-overlay-shell {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+      }
+      .checkout-panel, .contact-page .checkout-panel, .review-overlay-card {
+        width: 100%;
+        padding: 15px 12px;
+      }
+      .drawer {
+        width: 100vw;
+        max-width: 100vw;
+        right: -100vw;
+      }
+      .drawer.open {
+        right: 0;
+      }
+      .modal-layer {
+        padding: 10px;
+      }
+      .modal-card, .login-card, #modal.modal-card {
+        width: 100%;
+        max-width: calc(100vw - 20px);
+        max-height: calc(100dvh - 20px);
+        margin: 0 auto;
+      }
+      .floating-cart-btn {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 9px 13px;
+        font-size: 12px;
+      }
+      footer {
+        width: 100%;
+        padding: 32px 14px calc(54px + env(safe-area-inset-bottom, 0px));
+      }
+      .footer-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+      .footer-inner > div + div {
+        border-left: 0 !important;
+        padding-left: 0 !important;
+        border-top: 1px solid rgba(227,180,80,.24);
+        padding-top: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3809,37 +3985,6 @@
               </div>
             </div>
           </div>
-
-          <div class="admin-card">
-            <h3>✨ Hero Showcase Photos (2 Staggered Photos)</h3>
-            <p class="note-txt" style="margin:0 0 12px">Set the two staggered hero photos shown on the right side of the top banner (one slightly higher, one slightly lower) without auto-swapping.</p>
-            <div class="inp-row">
-              <div class="inp-group">
-                <label for="admHeroFile1">Photo 1 (Higher) — Upload</label>
-                <input id="admHeroFile1" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 0)">
-              </div>
-              <div class="inp-group">
-                <label for="admHeroUrl1">Photo 1 URL</label>
-                <input id="admHeroUrl1" placeholder="https://example.com/hero-1.jpg" oninput="handleHeroPhotoUrlInput()">
-              </div>
-            </div>
-            <div class="inp-row">
-              <div class="inp-group">
-                <label for="admHeroFile2">Photo 2 (Lower) — Upload</label>
-                <input id="admHeroFile2" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 1)">
-              </div>
-              <div class="inp-group">
-                <label for="admHeroUrl2">Photo 2 URL</label>
-                <input id="admHeroUrl2" placeholder="https://example.com/hero-2.jpg" oninput="handleHeroPhotoUrlInput()">
-              </div>
-            </div>
-            <div class="preview-strip" id="admHeroPreview" style="margin-bottom:12px"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveHeroPhotosFromAdmin()">Save Hero Photos ✓</button>
-              <button type="button" class="del-btn" style="padding:10px 14px" onclick="resetHeroPhotosToDefault()">Reset Default</button>
-            </div>
-          </div>
-
           <div class="admin-card">
             <h3>➕ Add New Product</h3>
             <div class="inp-group">
@@ -4061,8 +4206,8 @@
     <div class="hero-showcase-box" id="heroSingleStage" onclick="openHeroFeaturedProduct()" title="View featured piece">
       <div class="hero-single-stage">
         <div class="hero-single-frame">
-          <img class="hero-single-img is-active" id="heroImg1" src="" alt="NS Accessories featured piece">
-          <img class="hero-single-img" id="heroImg2" src="" alt="NS Accessories featured piece next">
+          <img class="hero-single-img is-active" id="heroImg1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="NS Accessories featured piece">
+          <img class="hero-single-img" id="heroImg2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="NS Accessories featured piece next">
           <div class="hero-model-overlay" id="heroModelOverlay">
             <span class="hero-model-cat" id="heroStageBadge">Curated Piece</span>
             <span class="hero-model-name" id="heroStageTitle">Bracelet</span>
@@ -4099,7 +4244,7 @@
         <span class="sec-kicker">VERIFIED BUYERS</span>
         <h2>Customer Reviews</h2>
       </div>
-      <span class="rev-count-label" id="reviewHeaderCount">3 reviews</span>
+      <span class="rev-count-label" id="reviewHeaderCount">0 reviews</span>
     </div>
 
     <div class="rev-summary-banner">
@@ -4108,7 +4253,7 @@
           <div class="rev-avg-score" id="reviewAvgScore">5.0</div>
           <div class="rev-avg-meta">
             <span class="stars" id="reviewAvgStars" style="margin-bottom:0;font-size:15px;letter-spacing:2px" aria-label="5 out of 5 stars">★★★★★</span>
-            <span class="rev-avg-sub" id="reviewAvgSub">Based on 3 customer reviews</span>
+            <span class="rev-avg-sub" id="reviewAvgSub">Loading reviews...</span>
           </div>
         </div>
         <a class="rev-write-btn" href="#add-review" onclick="openAddReviewForm(event)">Write a Review</a>
@@ -4756,33 +4901,8 @@ let pendingOrderData = null;
 let brandClickCount = 0;
 let brandClickTimer = null;
 
-const DEFAULT_REVIEWS = [
-  {
-    name: "Nourhan M.",
-    stars: 5,
-    date: "2026-10-12",
-    text: "The finish looks even richer in person and arrived neatly packaged in two days.",
-    reply_author: "NS ACCESSORIES",
-    reply_text: "Thank you so much Nourhan! We are thrilled you love your piece."
-  },
-  {
-    name: "Mariam A.",
-    stars: 5,
-    date: "2026-10-24",
-    text: "Paid via InstaPay and tracked my order right away. Super smooth experience.",
-    reply_author: "",
-    reply_text: ""
-  },
-  {
-    name: "Farida K.",
-    stars: 5,
-    date: "2026-11-03",
-    text: "Comfortable everyday weight and classic gold shine that pairs with everything.",
-    reply_author: "",
-    reply_text: ""
-  }
-];
-let reviews = [...DEFAULT_REVIEWS];
+let reviews = [];
+let reviewsLoaded = false;
 let activeReplyReviewIdx = null;
 let storeReplyAuthorPref = localStorage.getItem("ns_store_reply_author") || "NS ACCESSORIES";
 
@@ -4804,6 +4924,7 @@ function mapDbReview(row) {
 }
 
 async function loadReviewsFromDatabase() {
+  reviewsLoaded = true;
   const { data, error } = await sb
     .from("ns_reviews")
     .select("*")
@@ -4881,7 +5002,7 @@ async function saveSharedLogo(src) {
   } else {
     const { error } = await sb
       .from("ns_store_settings")
-      .insert([{ logo_url: clean, hero_images: DEFAULT_HERO_PHOTOS }]);
+      .insert([{ logo_url: clean }]);
     if (error) throw error;
   }
   applyLogo(clean);
@@ -4908,9 +5029,6 @@ async function loadSharedLogo() {
       return;
     }
     applyLogo(data.logo_url || "");
-    if (Array.isArray(data.hero_images) && data.hero_images.length >= 2) {
-      applyHeroPhotos(data.hero_images);
-    }
     if (typeof data.all_category_image === "string") {
       applyAllCategoryCover(data.all_category_image);
     } else {
@@ -5211,7 +5329,7 @@ function renderAdminCategoriesList() {
   }
   list.innerHTML = categories.map(c => {
     const sampleProd = products.find(p => p.category.toLowerCase() === c.name.toLowerCase());
-    const imgSrc = c.image_url || (sampleProd ? getImgs(sampleProd)[0] : "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=75");
+    const imgSrc = c.image_url || (sampleProd ? getImgs(sampleProd)[0] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23381036'/%3E%3C/svg%3E");
     const itemsInCat = products.filter(p => p.category.toLowerCase() === c.name.toLowerCase()).length;
     return `
       <div class="manage-item">
@@ -5232,12 +5350,7 @@ function renderAdminCategoriesList() {
   }).join("");
 }
 
-const DEFAULT_HERO_PHOTOS = [
-  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
-];
-let heroPhotos = ["", ""];
-let pendingHeroUploads = ["", ""];
+
 let heroShuffleQueue = [];
 let heroCurrentSlide = null;
 let heroActiveLayerIdx = 0;
@@ -5263,15 +5376,7 @@ function buildHeroSlidesFromProducts() {
     });
   });
 
-  if (slides.length > 0) return slides;
-
-  return DEFAULT_HERO_PHOTOS.map((src, i) => ({
-    src,
-    productId: null,
-    title: i === 0 ? "Signature Gold Edit" : "Curated Daily Piece",
-    category: "NS Accessories",
-    photoLabel: "Showcase"
-  }));
+  return slides;
 }
 
 function refillShuffledQueue(slides, excludeSrc = "") {
@@ -5358,105 +5463,6 @@ function openHeroFeaturedProduct() {
   }
 }
 
-function applyHeroPhotos(photosArr) {
-  const p1 = (photosArr?.[0] || "").trim();
-  const p2 = (photosArr?.[1] || "").trim();
-  heroPhotos = [p1, p2];
-  populateAdminHeroInputs();
-  syncHeroShowcaseImage(true);
-}
-
-function populateAdminHeroInputs() {
-  const u1 = document.getElementById("admHeroUrl1");
-  const u2 = document.getElementById("admHeroUrl2");
-  const prev = document.getElementById("admHeroPreview");
-  if (u1 && !pendingHeroUploads[0]) {
-    u1.value = heroPhotos[0].startsWith("data:") ? "" : heroPhotos[0];
-  }
-  if (u2 && !pendingHeroUploads[1]) {
-    u2.value = heroPhotos[1].startsWith("data:") ? "" : heroPhotos[1];
-  }
-  if (prev) {
-    const show1 = pendingHeroUploads[0] || (u1?.value.trim()) || heroPhotos[0];
-    const show2 = pendingHeroUploads[1] || (u2?.value.trim()) || heroPhotos[1];
-    prev.innerHTML = `
-      <img src="${escapeHtml(show1)}" alt="Hero Photo 1 preview">
-      <img src="${escapeHtml(show2)}" alt="Hero Photo 2 preview">
-    `;
-  }
-}
-
-function handleHeroPhotoFile(e, slotIdx) {
-  const file = (e.target.files || [])[0];
-  if (!file) { pendingHeroUploads[slotIdx] = ""; populateAdminHeroInputs(); return; }
-  resizeImageToDataUrl(file, 950, 0.84).then(dataUrl => {
-    pendingHeroUploads[slotIdx] = dataUrl;
-    populateAdminHeroInputs();
-  });
-}
-
-function handleHeroPhotoUrlInput() {
-  populateAdminHeroInputs();
-}
-
-async function saveSharedHeroImages(nextPhotos) {
-  const existing = await fetchStoreSettingsRow();
-  if (existing && existing.id !== undefined && existing.id !== null) {
-    const { error } = await sb
-      .from("ns_store_settings")
-      .update({ hero_images: nextPhotos })
-      .eq("id", existing.id);
-    if (error) throw error;
-  } else {
-    const { error } = await sb
-      .from("ns_store_settings")
-      .insert([{
-        logo_url: logoValue || "",
-        hero_images: nextPhotos
-      }]);
-    if (error) throw error;
-  }
-}
-
-async function saveHeroPhotosFromAdmin() {
-  if (!isAdmin) { alert("Sign in as Admin first."); return; }
-  const u1 = document.getElementById("admHeroUrl1").value.trim();
-  const u2 = document.getElementById("admHeroUrl2").value.trim();
-  const raw1 = pendingHeroUploads[0] || u1 || heroPhotos[0];
-  const raw2 = pendingHeroUploads[1] || u2 || heroPhotos[1];
-
-  try {
-    showToast("Saving hero photos for everyone...");
-    const uploaded = await uploadProductImagesToStorage([raw1, raw2], "hero-showcase");
-    const nextPhotos = [uploaded[0] || heroPhotos[0] || "", uploaded[1] || heroPhotos[1] || ""];
-
-    await saveSharedHeroImages(nextPhotos);
-
-    pendingHeroUploads = ["", ""];
-    document.getElementById("admHeroFile1").value = "";
-    document.getElementById("admHeroFile2").value = "";
-    applyHeroPhotos(nextPhotos);
-    showToast("Hero photos updated for everyone ✓");
-  } catch (err) {
-    alert("Could not save hero photos to database: " + (err.message || err));
-  }
-}
-
-async function resetHeroPhotosToDefault() {
-  if (!isAdmin) { alert("Sign in as Admin first."); return; }
-  pendingHeroUploads = ["", ""];
-  if (document.getElementById("admHeroFile1")) document.getElementById("admHeroFile1").value = "";
-  if (document.getElementById("admHeroFile2")) document.getElementById("admHeroFile2").value = "";
-  localStorage.removeItem("ns_hero_photos_v1");
-  try {
-    await saveSharedHeroImages(DEFAULT_HERO_PHOTOS);
-    applyHeroPhotos(DEFAULT_HERO_PHOTOS);
-    showToast("Hero photos reset to default for everyone ✓");
-  } catch (err) {
-    alert("Could not reset hero photos: " + (err.message || err));
-  }
-}
-
 function syncHeroShowcaseImage(instant = false) {
   const slides = buildHeroSlidesFromProducts();
   if (!slides.length) return;
@@ -5533,7 +5539,6 @@ async function saveSharedAllCategoryCover(src) {
       .from("ns_store_settings")
       .insert([{
         logo_url: logoValue || "",
-        hero_images: DEFAULT_HERO_PHOTOS,
         all_category_image: clean
       }]);
     if (error) throw error;
@@ -5580,18 +5585,24 @@ function getCategoryCoverPhoto(catName) {
   if (catName.toUpperCase() === ALL_CATEGORY) {
     if (customAllCategoryPhoto) return customAllCategoryPhoto;
     const firstProdImg = products.length ? getImgs(products[0])[0] : "";
-    return firstProdImg || "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80";
+    return firstProdImg || "";
   }
   const catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
   if (catObj && (catObj.image_url || "").trim()) return catObj.image_url.trim();
   const prodInCat = products.find(p => p.category.toLowerCase() === catName.toLowerCase());
   if (prodInCat) return getImgs(prodInCat)[0];
-  return "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80";
+  return "";
 }
+
+let storeDataLoaded = false;
 
 function renderCategoryShowcase() {
   const grid = document.getElementById("categoryShowcaseGrid");
   if (!grid) return;
+  if (!storeDataLoaded) {
+    grid.innerHTML = "";
+    return;
+  }
   const allCats = getAllAvailableCategories();
   grid.innerHTML = allCats.map(catName => {
     const isAll = catName.toUpperCase() === ALL_CATEGORY;
@@ -5600,9 +5611,12 @@ function renderCategoryShowcase() {
     const title = isAll ? "ALL" : catName;
     const kicker = isAll ? "Complete Catalog" : "Collection";
     const sub = isAll ? "Explore every piece across all categories" : `Explore ${catName.toLowerCase()} & statement pieces`;
+    const mediaHtml = cover
+      ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">`
+      : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#381036 0%,#5e1326 55%,#241023 100%);"></div>`;
     return `
       <article class="cat-photo-card" onclick="openCategoryPage('${escapeHtml(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${escapeHtml(catName)}');}">
-        <img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">
+        ${mediaHtml}
         <div class="cat-photo-scrim">
           <div class="cat-photo-badge-row">
             <span class="cat-photo-kicker">${escapeHtml(kicker)}</span>
@@ -5946,7 +5960,6 @@ async function saveSharedConsoleInfo(nextInfo) {
       .from("ns_store_settings")
       .insert([{
         logo_url: (typeof logoValue === "string" ? logoValue : "") || "",
-        hero_images: DEFAULT_HERO_PHOTOS,
         console_info: nextInfo
       }]);
     if (error) throw error;
@@ -6320,7 +6333,7 @@ function switchAdminTab(tab) {
   });
   if (tab === "orders") renderAdminOrders();
   if (tab === "categories") { populateAdminAllCategoryForm(); renderAdminCategoriesList(); }
-  if (tab === "products") { populateAdminHeroInputs(); renderAdminManageList(); }
+  if (tab === "products") { renderAdminManageList(); }
   if (tab === "coupons") renderAdminCoupons();
   if (tab === "reviews") renderAdminReviewsList();
   if (tab === "console") populateAdminConsoleForm();
@@ -6330,8 +6343,7 @@ function switchAdminTab(tab) {
 function renderAdminPanel() {
   updateAdminStats();
   applyLogo(logoValue);
-  populateAdminHeroInputs();
-  populateProductCategorySelect();
+    populateProductCategorySelect();
   populateAdminAllCategoryForm();
   populateAdminConsoleForm();
   populateAdminSocialForm();
@@ -7844,7 +7856,9 @@ function renderReviews() {
   if (!grid) return;
 
   if (!reviews.length) {
-    grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1">No customer reviews yet.</div>';
+    grid.innerHTML = reviewsLoaded
+      ? '<div class="empty-msg" style="grid-column:1/-1">No customer reviews yet.</div>'
+      : '';
     return;
   }
 
@@ -8042,11 +8056,17 @@ renderReviews();
   const { data: { session } } = await sb.auth.getSession();
   isAdmin = Boolean(session?.user);
   applyAdminSessionUI();
-  await loadSharedLogo();
-  await loadCategoriesFromDatabase();
-  await loadProductsFromDatabase();
+  await Promise.all([
+    loadSharedLogo(),
+    loadCategoriesFromDatabase(),
+    loadProductsFromDatabase(),
+    loadReviewsFromDatabase()
+  ]);
+  storeDataLoaded = true;
+  renderCategoryShowcase();
+  renderFooterCollectionLinks();
+  syncHeroShowcaseImage(true);
   startHeroShuffleLoop();
-  await loadReviewsFromDatabase();
   if (isAdmin) {
     await Promise.all([loadOrdersFromDatabase(), loadCouponsFromDatabase()]);
   }

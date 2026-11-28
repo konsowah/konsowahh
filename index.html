@@ -3301,6 +3301,187 @@
         animation: none !important;
       }
     }
+
+    /* =========================================================
+       SEPARATED HERO SHOWCASE & GOLD MODEL OVERLAY (NO FRAME / NO PILL)
+       ========================================================= */
+    .hero-top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .hero-showcase-box {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      border-radius: 0;
+      overflow: hidden;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      box-shadow: 0 22px 46px -22px rgba(24, 5, 22, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .hero-showcase-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 26px 54px -20px rgba(24, 5, 22, 0.52);
+    }
+    .hero-single-stage {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      cursor: pointer;
+      overflow: hidden;
+      transition: none;
+      animation: none;
+    }
+    .hero-single-stage:hover {
+      transform: none;
+      border: none;
+      box-shadow: none;
+    }
+    .hero-single-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.2;
+      border-radius: 0;
+      overflow: hidden;
+      background: #22101d;
+      border: none;
+    }
+    .hero-single-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.04) translateX(14px);
+      transition:
+        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .hero-single-img.is-active {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      z-index: 2;
+    }
+    .hero-single-img.is-exiting {
+      opacity: 0;
+      transform: scale(0.98) translateX(-12px);
+      z-index: 1;
+    }
+    .hero-model-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      padding: 36px 18px 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hero-model-cat {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f3cc6b;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 1);
+    }
+    .hero-model-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #e6b84c;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 4px 16px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-stage-caption,
+    .hero-stage-pill {
+      display: none !important;
+    }
+    .hero-info-card {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #fcf8fa 0%, #f1e4ed 58%, #e4d2e0 100%);
+      color: var(--ns-plum-deep);
+      border: 1.5px solid #b08fa7;
+      border-radius: 5px;
+      padding: 24px 26px;
+      box-shadow: var(--ns-shadow-md);
+      text-align: center;
+    }
+    .hero-info-card .hero-eyebrow {
+      color: var(--ns-burgundy);
+      border-left: none;
+      border-bottom: 2px solid var(--ns-gold);
+      padding-left: 0;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .hero-info-card h1 {
+      margin: 0 0 10px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(28px, 6.5vw, 40px);
+      line-height: 1.12;
+      font-weight: 700;
+      color: var(--ns-plum-deep);
+    }
+    .hero-info-card p {
+      margin: 0 auto 18px;
+      max-width: 580px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #5c4659;
+    }
+    .hero-info-card .hero-actions {
+      justify-content: center;
+      flex-direction: row;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .hero-top-stack {
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .hero-showcase-box {
+        max-width: 100%;
+      }
+      .hero-single-frame {
+        aspect-ratio: 1 / 1.05;
+      }
+      .hero-info-card {
+        padding: 18px 16px;
+      }
+      .hero-info-card .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hero-info-card .hero-actions .btn-primary,
+      .hero-info-card .hero-actions .btn-ghost {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3753,8 +3934,21 @@
     </div>
   </section>
 
-  <section class="hero">
-    <div class="hero-content">
+  <div class="hero-top-stack" id="heroTopStack">
+    <div class="hero-showcase-box" id="heroSingleStage" onclick="openHeroFeaturedProduct()" title="View featured piece">
+      <div class="hero-single-stage">
+        <div class="hero-single-frame">
+          <img class="hero-single-img is-active" id="heroImg1" src="" alt="NS Accessories featured piece">
+          <img class="hero-single-img" id="heroImg2" src="" alt="NS Accessories featured piece next">
+          <div class="hero-model-overlay" id="heroModelOverlay">
+            <span class="hero-model-cat" id="heroStageBadge">Curated Piece</span>
+            <span class="hero-model-name" id="heroStageTitle">Bracelet</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="hero-info-card" id="heroInfoCard" aria-label="Store Introduction">
       <span class="hero-eyebrow">NS ACCESSORIES • CURATED COLLECTION</span>
       <h1>Everyday pieces crafted to stay with you.</h1>
       <p>Explore curated collections across dedicated category pages, add your favorites to your cart, and confirm your order directly on the website.</p>
@@ -3762,21 +3956,8 @@
         <a class="btn-primary" href="#products">Browse Categories</a>
         <a class="btn-ghost" href="#track-order" onclick="openTrackPage(event)">📦 Track Your Order</a>
       </div>
-    </div>
-    <div class="hero-single-stage" id="heroSingleStage" onclick="openHeroFeaturedProduct()" title="View featured piece">
-      <div class="hero-single-frame">
-        <img class="hero-single-img is-active" id="heroImg1" src="" alt="NS Accessories featured piece">
-        <img class="hero-single-img" id="heroImg2" src="" alt="NS Accessories featured piece next">
-      </div>
-      <div class="hero-stage-caption">
-        <div class="hero-stage-meta">
-          <span class="hero-stage-badge" id="heroStageBadge">Curated Piece</span>
-          <span class="hero-stage-title" id="heroStageTitle">NS Accessories</span>
-        </div>
-        <span class="hero-stage-pill" id="heroStagePill">Shuffle Live</span>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section id="products">
     <div class="sec-head">
@@ -4596,10 +4777,22 @@ async function fetchStoreSettingsRow() {
 async function loadSharedLogo() {
   try {
     const data = await fetchStoreSettingsRow();
-    if (!data) return;
+    if (!data) {
+      renderConsoleInfoCard();
+      populateAdminConsoleForm();
+      refreshSocialIconsState();
+      return;
+    }
     applyLogo(data.logo_url || "");
     if (Array.isArray(data.hero_images) && data.hero_images.length >= 2) {
       applyHeroPhotos(data.hero_images);
+    }
+    if (data.console_info && typeof data.console_info === "object") {
+      applyConsoleInfoData(data.console_info);
+    } else {
+      renderConsoleInfoCard();
+      populateAdminConsoleForm();
+      refreshSocialIconsState();
     }
   } catch (err) {
     console.warn("Could not load shared NS settings:", err.message || err);
@@ -4973,11 +5166,9 @@ function pickNextRandomHeroSlide() {
 function updateHeroCaption(slide, totalSlides) {
   const badgeEl = document.getElementById("heroStageBadge");
   const titleEl = document.getElementById("heroStageTitle");
-  const pillEl = document.getElementById("heroStagePill");
   if (!slide) return;
-  if (badgeEl) badgeEl.textContent = `${slide.category} • ${slide.photoLabel}`;
-  if (titleEl) titleEl.textContent = slide.title;
-  if (pillEl) pillEl.textContent = totalSlides > 1 ? `Shuffle (${totalSlides})` : "Featured";
+  if (badgeEl) badgeEl.textContent = slide.category || "NS ACCESSORIES";
+  if (titleEl) titleEl.textContent = slide.title || "Bracelet";
 }
 
 function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
@@ -5271,6 +5462,15 @@ const DEFAULT_CONSOLE_INFO = {
   note: "Custom online stores, web applications, and digital experiences."
 };
 
+function normalizeExternalUrl(val) {
+  let clean = (val || "").trim();
+  if (!clean) return "";
+  if (!/^https?:\/\//i.test(clean)) {
+    clean = "https://" + clean;
+  }
+  return clean;
+}
+
 function getConsoleInfo() {
   try {
     const saved = JSON.parse(localStorage.getItem("ns_console_info") || "null");
@@ -5278,6 +5478,16 @@ function getConsoleInfo() {
   } catch {
     return { ...DEFAULT_CONSOLE_INFO };
   }
+}
+
+function applyConsoleInfoData(infoObj) {
+  const merged = { ...DEFAULT_CONSOLE_INFO, ...(infoObj || {}) };
+  try {
+    localStorage.setItem("ns_console_info", JSON.stringify(merged));
+  } catch {}
+  renderConsoleInfoCard();
+  populateAdminConsoleForm();
+  refreshSocialIconsState();
 }
 
 function renderConsoleInfoCard() {
@@ -5298,7 +5508,8 @@ function renderConsoleInfoCard() {
       </div>
     `);
   }
-  const waUrl = (info.whatsapp || "").trim() || ((info.phone || "").trim() ? `https://wa.me/${info.phone.trim().replace(/\D/g, "")}` : "");
+  const waRaw = (info.whatsapp || "").trim() || ((info.phone || "").trim() ? `https://wa.me/${info.phone.trim().replace(/\D/g, "")}` : "");
+  const waUrl = normalizeExternalUrl(waRaw);
   if (waUrl) {
     rows.push(`
       <div class="contact-card-item">
@@ -5317,7 +5528,7 @@ function renderConsoleInfoCard() {
     ["Website", info.website]
   ];
   linkFields.forEach(([label, val]) => {
-    const clean = (val || "").trim();
+    const clean = normalizeExternalUrl(val);
     if (clean) {
       rows.push(`
         <div class="contact-card-item">
@@ -5340,7 +5551,7 @@ function renderConsoleInfoCard() {
       </div>
     </div>
     ${info.note ? `<p style="margin:0 0 16px;font-size:13.5px;color:var(--ink);background:var(--bg);padding:12px 14px;border-radius:var(--r-sharp-xs);border:1px solid var(--line)">${escapeHtml(info.note)}</p>` : ""}
-    ${rows.length ? rows.join("") : '<div class="empty-msg" style="padding:18px 8px">No contact links added yet. Sign in to Admin → Console Info to add phone, WhatsApp, Instagram, Facebook, or TikTok links.</div>'}
+    ${rows.length ? rows.join("") : '<div class="empty-msg" style="padding:18px 8px">No contact links published yet.</div>'}
   `;
 }
 
@@ -5358,29 +5569,59 @@ function populateAdminConsoleForm() {
   setVal("admConsoleNote", info.note);
 }
 
-function saveConsoleInfoFromAdmin() {
+async function saveSharedConsoleInfo(nextInfo) {
+  const existing = await fetchStoreSettingsRow();
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .update({ console_info: nextInfo })
+      .eq("id", existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .insert([{
+        logo_url: (typeof logoValue === "string" ? logoValue : "") || "",
+        hero_images: DEFAULT_HERO_PHOTOS,
+        console_info: nextInfo
+      }]);
+    if (error) throw error;
+  }
+}
+
+async function saveConsoleInfoFromAdmin() {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
   const nextInfo = {
     name: (document.getElementById("admConsoleName")?.value || "").trim() || "KONSOWAH",
     role: (document.getElementById("admConsoleRole")?.value || "").trim(),
     phone: (document.getElementById("admConsolePhone")?.value || "").trim(),
-    whatsapp: (document.getElementById("admConsoleWhatsapp")?.value || "").trim(),
-    instagram: (document.getElementById("admConsoleInstagram")?.value || "").trim(),
-    facebook: (document.getElementById("admConsoleFacebook")?.value || "").trim(),
-    tiktok: (document.getElementById("admConsoleTiktok")?.value || "").trim(),
-    website: (document.getElementById("admConsoleWebsite")?.value || "").trim(),
+    whatsapp: normalizeExternalUrl(document.getElementById("admConsoleWhatsapp")?.value || ""),
+    instagram: normalizeExternalUrl(document.getElementById("admConsoleInstagram")?.value || ""),
+    facebook: normalizeExternalUrl(document.getElementById("admConsoleFacebook")?.value || ""),
+    tiktok: normalizeExternalUrl(document.getElementById("admConsoleTiktok")?.value || ""),
+    website: normalizeExternalUrl(document.getElementById("admConsoleWebsite")?.value || ""),
     note: (document.getElementById("admConsoleNote")?.value || "").trim()
   };
-  localStorage.setItem("ns_console_info", JSON.stringify(nextInfo));
-  renderConsoleInfoCard();
-  showToast("Console info saved ✓");
+  try {
+    await saveSharedConsoleInfo(nextInfo);
+    applyConsoleInfoData(nextInfo);
+    showToast("Console info & social links saved for everyone ✓");
+  } catch (err) {
+    alert("Could not save Console Info to database: " + (err.message || err));
+  }
 }
 
-function openContactInfoPage(ev) {
+async function openContactInfoPage(ev) {
   if (ev) ev.preventDefault();
   closeCart();
   closeTrackPage();
   closeCategoryPage();
+  try {
+    const row = await fetchStoreSettingsRow();
+    if (row && row.console_info && typeof row.console_info === "object") {
+      applyConsoleInfoData(row.console_info);
+    }
+  } catch {}
   renderConsoleInfoCard();
   document.getElementById("contactInfoPage").classList.add("show");
   document.getElementById("contactInfoPage").scrollTop = 0;
@@ -5390,59 +5631,62 @@ function closeContactInfoPage() {
   document.getElementById("contactInfoPage").classList.remove("show");
 }
 
-function getSocialLinksMap() {
-  try {
-    return JSON.parse(localStorage.getItem("ns_footer_social_links") || "{}") || {};
-  } catch {
-    return {};
-  }
-}
-
-function saveSocialLinksMap(map) {
-  localStorage.setItem("ns_footer_social_links", JSON.stringify(map));
-  refreshSocialIconsState();
+function getStoreSocialLinksMap() {
+  const info = getConsoleInfo();
+  const waFromPhone = (info.phone || "").trim()
+    ? `https://wa.me/${info.phone.trim().replace(/\D/g, "")}`
+    : "";
+  return {
+    facebook: normalizeExternalUrl(info.facebook),
+    whatsapp: normalizeExternalUrl(info.whatsapp || waFromPhone),
+    tiktok: normalizeExternalUrl(info.tiktok),
+    instagram: normalizeExternalUrl(info.instagram)
+  };
 }
 
 function refreshSocialIconsState() {
-  const map = getSocialLinksMap();
+  const map = getStoreSocialLinksMap();
   const keys = ["facebook", "whatsapp", "tiktok", "instagram"];
-  let setCount = 0;
   keys.forEach(k => {
     const btn = document.getElementById("socIcon-" + k);
     if (!btn) return;
     const url = (map[k] || "").trim();
+    const niceLabel = k.charAt(0).toUpperCase() + k.slice(1);
     if (url) {
       btn.classList.add("has-link");
-      btn.title = `${k.charAt(0).toUpperCase() + k.slice(1)} — ${url} (Click to open)`;
-      setCount++;
+      btn.title = isAdmin ? `${niceLabel} — ${url} (Click to edit)` : `Open ${niceLabel}`;
     } else {
       btn.classList.remove("has-link");
-      btn.title = `${k.charAt(0).toUpperCase() + k.slice(1)} — Click to add link`;
+      btn.title = isAdmin ? `${niceLabel} — Set link in Admin → Console Info` : `${niceLabel}`;
     }
   });
   const hint = document.getElementById("footerSocialHint");
   if (hint) {
-    hint.textContent = setCount > 0
-      ? "Click an icon to open its page. Admin can edit links from Admin → Console Info."
-      : "Click any icon to set its link.";
+    hint.textContent = isAdmin
+      ? "Admin mode: Click an icon or go to Console Info to set official store links."
+      : "Follow NS Accessories on our official pages.";
   }
 }
 
 let activeSocialPlatform = null;
 
 function handleSocialIconClick(platform) {
-  const map = getSocialLinksMap();
+  const map = getStoreSocialLinksMap();
   const existingUrl = (map[platform] || "").trim();
-  if (existingUrl && !isAdmin) {
-    window.open(existingUrl, "_blank", "noopener,noreferrer");
+  const label = platform.charAt(0).toUpperCase() + platform.slice(1);
+
+  if (!isAdmin) {
+    if (existingUrl) {
+      window.open(existingUrl, "_blank", "noopener,noreferrer");
+    } else {
+      showToast(`${label} link is managed by store admin.`);
+    }
     return;
   }
+
   activeSocialPlatform = platform;
-  const label = platform.charAt(0).toUpperCase() + platform.slice(1);
-  document.getElementById("socialModalTitle").textContent = existingUrl ? `${label} Link` : `Add ${label} Link`;
-  document.getElementById("socialModalSubtitle").textContent = existingUrl
-    ? `Saved link for ${label}. Open it below or update the URL.`
-    : `Paste your ${label} page URL below.`;
+  document.getElementById("socialModalTitle").textContent = existingUrl ? `Edit Store ${label} Link` : `Set Store ${label} Link`;
+  document.getElementById("socialModalSubtitle").textContent = "This official link is shared with all visitors from Console Info.";
   const inp = document.getElementById("socialModalInput");
   inp.value = existingUrl;
   const openBtn = document.getElementById("socialModalOpenBtn");
@@ -5461,27 +5705,35 @@ function closeSocialLinkModal() {
   activeSocialPlatform = null;
 }
 
-function saveSocialLinkFromModal() {
+async function saveSocialLinkFromModal() {
+  if (!isAdmin) { alert("Sign in as Admin first."); closeSocialLinkModal(); return; }
   if (!activeSocialPlatform) return;
-  let val = (document.getElementById("socialModalInput").value || "").trim();
-  if (val && !/^https?:\/\//i.test(val)) {
-    val = "https://" + val;
+  const val = normalizeExternalUrl(document.getElementById("socialModalInput").value || "");
+  const info = getConsoleInfo();
+  info[activeSocialPlatform] = val;
+  try {
+    await saveSharedConsoleInfo(info);
+    applyConsoleInfoData(info);
+    showToast("Official store link saved ✓");
+    closeSocialLinkModal();
+  } catch (err) {
+    alert("Could not save link: " + (err.message || err));
   }
-  const map = getSocialLinksMap();
-  if (val) map[activeSocialPlatform] = val;
-  else delete map[activeSocialPlatform];
-  saveSocialLinksMap(map);
-  showToast("Social link saved ✓");
-  closeSocialLinkModal();
 }
 
-function clearSocialLinkFromModal() {
+async function clearSocialLinkFromModal() {
+  if (!isAdmin) { alert("Sign in as Admin first."); closeSocialLinkModal(); return; }
   if (!activeSocialPlatform) return;
-  const map = getSocialLinksMap();
-  delete map[activeSocialPlatform];
-  saveSocialLinksMap(map);
-  showToast("Link cleared ✓");
-  closeSocialLinkModal();
+  const info = getConsoleInfo();
+  info[activeSocialPlatform] = "";
+  try {
+    await saveSharedConsoleInfo(info);
+    applyConsoleInfoData(info);
+    showToast("Link cleared ✓");
+    closeSocialLinkModal();
+  } catch (err) {
+    alert("Could not clear link: " + (err.message || err));
+  }
 }
 
 function mapDbProduct(row) {
@@ -5606,6 +5858,7 @@ function applyAdminSessionUI() {
   document.getElementById("adminStrip").classList.toggle("active", isAdmin);
   document.getElementById("adminPanel").classList.toggle("active", isAdmin);
   renderReviews();
+  refreshSocialIconsState();
   if (isAdmin) renderAdminPanel();
 }
 

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NS ACCESSORIES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -994,8 +994,9 @@
       text-transform: uppercase;
     }
     .sale-badge {
-      background: linear-gradient(135deg, var(--pistachio-deep), var(--pistachio));
-      color: #fffdf9;
+      background: linear-gradient(135deg, #6e1124, #3b0712);
+      color: #fff8fa;
+      border: 1px solid rgba(227, 180, 80, 0.35);
       border-radius: var(--r-sharp-xs);
       padding: 4px 10px;
       font-size: 10px;
@@ -3547,6 +3548,219 @@
       margin-top: 6px;
     }
 
+  
+    /* =====================================================================
+       MOBILE & ALL-PAGES FULL VISIBILITY, ALIGNMENT & SAFE-AREA POLISH
+       ===================================================================== */
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Full-screen overlay views (Categories, Checkout, Track Order, Write Review, Console Info) */
+    .category-page,
+    .checkout-page,
+    .track-page,
+    .contact-page,
+    .review-overlay-page {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-top: calc(18px + env(safe-area-inset-top, 0px));
+      padding-right: calc(14px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(14px + env(safe-area-inset-left, 0px));
+    }
+
+    @media (min-width: 901px) {
+      .category-page,
+      .checkout-page,
+      .track-page,
+      .contact-page,
+      .review-overlay-page {
+        padding-top: 28px;
+        padding-right: 24px;
+        padding-bottom: 84px;
+        padding-left: 24px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      /* Prevent sticky overlay headers from eating vertical space or clipping titles on phones */
+      .category-page-head,
+      .checkout-head,
+      .track-page-head,
+      .review-overlay-head {
+        position: static;
+        top: auto;
+        z-index: auto;
+        background: transparent;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-top: 0;
+        padding-bottom: 12px;
+      }
+
+      .category-page-head h2,
+      .checkout-head h2,
+      .track-page-head h2,
+      .review-overlay-head h2 {
+        font-size: clamp(24px, 7vw, 30px);
+        line-height: 1.12;
+      }
+
+      /* Clean 3-column action bar on category page: count + Cart + Back to Store */
+      .category-page-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .category-page-actions .sec-meta {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .category-page-cart-btn,
+      .category-page-actions .checkout-back-btn {
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+
+      /* Horizontal scrollable category filter pills so all categories fit cleanly on 1 line */
+      .category-switch-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 8px;
+        padding-bottom: 4px;
+        margin-bottom: 14px;
+      }
+      .category-switch-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .cat-page-pill {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 7px 13px;
+        font-size: 11.5px;
+      }
+
+      /* Product cards & action buttons side-by-side when space allows */
+      .card-body {
+        padding: 14px;
+      }
+      .card-title {
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      .card-desc {
+        font-size: 12.5px;
+        line-height: 1.55;
+        margin-bottom: 12px;
+      }
+      .card-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+      }
+      .card-actions .btn-add {
+        flex: 1 1 auto;
+        width: auto;
+        padding: 10px 12px;
+      }
+      .card-actions .btn-info {
+        flex: 0 0 auto;
+        width: auto;
+        padding: 10px 14px;
+      }
+
+      /* Keep floating cart compact & clear of bottom safe area */
+      .floating-cart-btn {
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 11px;
+        font-size: 11px;
+        gap: 6px;
+        z-index: 43;
+      }
+      .floating-cart-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      /* Checkout & Tracking inputs & buttons */
+      .checkout-panel,
+      .contact-page .checkout-panel,
+      .review-overlay-card {
+        padding: 15px 14px;
+        margin-bottom: 14px;
+      }
+      .coupon-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .coupon-row input {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .coupon-apply-btn,
+      .coupon-clear-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+
+      .track-quick-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      /* Modals & Drawer safe viewport sizing */
+      .modal-layer {
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      .modal-card,
+      .login-card {
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      }
+      .drawer {
+        height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+    }
+
+    @media (max-width: 400px) {
+      .category-page-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+      .category-page-actions .sec-meta {
+        grid-column: 1 / -1;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3807,36 +4021,6 @@
                 </div>
                 <button type="button" class="del-btn" style="align-self:flex-start" onclick="removeSharedLogo()">Remove Logo</button>
               </div>
-            </div>
-          </div>
-
-          <div class="admin-card">
-            <h3>✨ Hero Showcase Photos (2 Staggered Photos)</h3>
-            <p class="note-txt" style="margin:0 0 12px">Set the two staggered hero photos shown on the right side of the top banner (one slightly higher, one slightly lower) without auto-swapping.</p>
-            <div class="inp-row">
-              <div class="inp-group">
-                <label for="admHeroFile1">Photo 1 (Higher) — Upload</label>
-                <input id="admHeroFile1" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 0)">
-              </div>
-              <div class="inp-group">
-                <label for="admHeroUrl1">Photo 1 URL</label>
-                <input id="admHeroUrl1" placeholder="https://example.com/hero-1.jpg" oninput="handleHeroPhotoUrlInput()">
-              </div>
-            </div>
-            <div class="inp-row">
-              <div class="inp-group">
-                <label for="admHeroFile2">Photo 2 (Lower) — Upload</label>
-                <input id="admHeroFile2" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 1)">
-              </div>
-              <div class="inp-group">
-                <label for="admHeroUrl2">Photo 2 URL</label>
-                <input id="admHeroUrl2" placeholder="https://example.com/hero-2.jpg" oninput="handleHeroPhotoUrlInput()">
-              </div>
-            </div>
-            <div class="preview-strip" id="admHeroPreview" style="margin-bottom:12px"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveHeroPhotosFromAdmin()">Save Hero Photos ✓</button>
-              <button type="button" class="del-btn" style="padding:10px 14px" onclick="resetHeroPhotosToDefault()">Reset Default</button>
             </div>
           </div>
 
@@ -4634,7 +4818,7 @@ function openTrackPage(ev, presetEmail = "") {
   }
   setTrackMode("orders");
   initTrackingLinks();
-  document.getElementById("trackPage").classList.add("show");
+  document.getElementById("trackPage").classList.add("show"); syncFloatingCartVisibility();
   document.getElementById("trackPage").scrollTop = 0;
   if (window.location.hash !== "#track-order") {
     history.replaceState(null, "", "#track-order");
@@ -4645,7 +4829,7 @@ function openTrackPage(ev, presetEmail = "") {
 }
 
 function closeTrackPage() {
-  document.getElementById("trackPage").classList.remove("show");
+  document.getElementById("trackPage").classList.remove("show"); syncFloatingCartVisibility();
   if (window.location.hash === "#track-order") {
     history.replaceState(null, "", window.location.pathname + window.location.search);
   }
@@ -4908,9 +5092,6 @@ async function loadSharedLogo() {
       return;
     }
     applyLogo(data.logo_url || "");
-    if (Array.isArray(data.hero_images) && data.hero_images.length >= 2) {
-      applyHeroPhotos(data.hero_images);
-    }
     if (typeof data.all_category_image === "string") {
       applyAllCategoryCover(data.all_category_image);
     } else {
@@ -5232,23 +5413,26 @@ function renderAdminCategoriesList() {
   }).join("");
 }
 
-const DEFAULT_HERO_PHOTOS = [
-  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
-];
-let heroPhotos = ["", ""];
-let pendingHeroUploads = ["", ""];
 let heroShuffleQueue = [];
 let heroCurrentSlide = null;
 let heroActiveLayerIdx = 0;
 let heroShuffleTimer = null;
+
+function setHeroShowcaseVisible(visible) {
+  const box = document.getElementById("heroSingleStage");
+  if (!box) return;
+  box.style.display = visible ? "" : "none";
+}
 
 function buildHeroSlidesFromProducts() {
   const slides = [];
   const seenUrls = new Set();
 
   (products || []).forEach(p => {
-    const imgs = getImgs(p);
+    const imgs = Array.isArray(p.images) && p.images.length
+      ? p.images.slice(0, 4)
+      : (p.image_url ? [p.image_url] : []);
+
     imgs.forEach((src, idx) => {
       const clean = String(src || "").trim();
       if (!clean || seenUrls.has(clean)) return;
@@ -5256,22 +5440,14 @@ function buildHeroSlidesFromProducts() {
       slides.push({
         src: clean,
         productId: p.id,
-        title: p.name || "NS Piece",
-        category: p.category || "Collection",
+        title: p.name || "",
+        category: p.category || "",
         photoLabel: imgs.length > 1 ? `Photo ${idx + 1}/${imgs.length}` : "Featured Piece"
       });
     });
   });
 
-  if (slides.length > 0) return slides;
-
-  return DEFAULT_HERO_PHOTOS.map((src, i) => ({
-    src,
-    productId: null,
-    title: i === 0 ? "Signature Gold Edit" : "Curated Daily Piece",
-    category: "NS Accessories",
-    photoLabel: "Showcase"
-  }));
+  return slides;
 }
 
 function refillShuffledQueue(slides, excludeSrc = "") {
@@ -5293,18 +5469,22 @@ function pickNextRandomHeroSlide() {
   return heroShuffleQueue.shift() || slides[0];
 }
 
-function updateHeroCaption(slide, totalSlides) {
+function updateHeroCaption(slide) {
   const badgeEl = document.getElementById("heroStageBadge");
   const titleEl = document.getElementById("heroStageTitle");
   if (!slide) return;
-  if (badgeEl) badgeEl.textContent = slide.category || "NS ACCESSORIES";
-  if (titleEl) titleEl.textContent = slide.title || "Bracelet";
+  if (badgeEl) badgeEl.textContent = slide.category || "";
+  if (titleEl) titleEl.textContent = slide.title || "";
 }
 
-function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
-  if (!slide) return;
+function showHeroSlideWithTransition(slide, instant = false) {
+  if (!slide) {
+    setHeroShowcaseVisible(false);
+    return;
+  }
+  setHeroShowcaseVisible(true);
   heroCurrentSlide = slide;
-  updateHeroCaption(slide, totalSlides);
+  updateHeroCaption(slide);
 
   const img1 = document.getElementById("heroImg1");
   const img2 = document.getElementById("heroImg2");
@@ -5315,7 +5495,7 @@ function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
 
   if (instant || !outgoing.getAttribute("src")) {
     outgoing.src = slide.src;
-    outgoing.alt = slide.title;
+    outgoing.alt = slide.title || "NS Accessories";
     outgoing.classList.remove("is-exiting");
     outgoing.classList.add("is-active");
     img2.classList.remove("is-active", "is-exiting");
@@ -5325,7 +5505,7 @@ function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
   }
 
   const applyCrossfade = () => {
-    incoming.alt = slide.title;
+    incoming.alt = slide.title || "NS Accessories";
     incoming.classList.remove("is-exiting");
     void incoming.offsetWidth;
     incoming.classList.add("is-active");
@@ -5346,10 +5526,12 @@ function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
 }
 
 function stepRandomHeroSlide(instant = false) {
-  const slides = buildHeroSlidesFromProducts();
   const nextSlide = pickNextRandomHeroSlide();
-  if (!nextSlide) return;
-  showHeroSlideWithTransition(nextSlide, slides.length, instant);
+  if (!nextSlide) {
+    setHeroShowcaseVisible(false);
+    return;
+  }
+  showHeroSlideWithTransition(nextSlide, instant);
 }
 
 function openHeroFeaturedProduct() {
@@ -5358,116 +5540,23 @@ function openHeroFeaturedProduct() {
   }
 }
 
-function applyHeroPhotos(photosArr) {
-  const p1 = (photosArr?.[0] || "").trim();
-  const p2 = (photosArr?.[1] || "").trim();
-  heroPhotos = [p1, p2];
-  populateAdminHeroInputs();
-  syncHeroShowcaseImage(true);
-}
-
-function populateAdminHeroInputs() {
-  const u1 = document.getElementById("admHeroUrl1");
-  const u2 = document.getElementById("admHeroUrl2");
-  const prev = document.getElementById("admHeroPreview");
-  if (u1 && !pendingHeroUploads[0]) {
-    u1.value = heroPhotos[0].startsWith("data:") ? "" : heroPhotos[0];
-  }
-  if (u2 && !pendingHeroUploads[1]) {
-    u2.value = heroPhotos[1].startsWith("data:") ? "" : heroPhotos[1];
-  }
-  if (prev) {
-    const show1 = pendingHeroUploads[0] || (u1?.value.trim()) || heroPhotos[0];
-    const show2 = pendingHeroUploads[1] || (u2?.value.trim()) || heroPhotos[1];
-    prev.innerHTML = `
-      <img src="${escapeHtml(show1)}" alt="Hero Photo 1 preview">
-      <img src="${escapeHtml(show2)}" alt="Hero Photo 2 preview">
-    `;
-  }
-}
-
-function handleHeroPhotoFile(e, slotIdx) {
-  const file = (e.target.files || [])[0];
-  if (!file) { pendingHeroUploads[slotIdx] = ""; populateAdminHeroInputs(); return; }
-  resizeImageToDataUrl(file, 950, 0.84).then(dataUrl => {
-    pendingHeroUploads[slotIdx] = dataUrl;
-    populateAdminHeroInputs();
-  });
-}
-
-function handleHeroPhotoUrlInput() {
-  populateAdminHeroInputs();
-}
-
-async function saveSharedHeroImages(nextPhotos) {
-  const existing = await fetchStoreSettingsRow();
-  if (existing && existing.id !== undefined && existing.id !== null) {
-    const { error } = await sb
-      .from("ns_store_settings")
-      .update({ hero_images: nextPhotos })
-      .eq("id", existing.id);
-    if (error) throw error;
-  } else {
-    const { error } = await sb
-      .from("ns_store_settings")
-      .insert([{
-        logo_url: logoValue || "",
-        hero_images: nextPhotos
-      }]);
-    if (error) throw error;
-  }
-}
-
-async function saveHeroPhotosFromAdmin() {
-  if (!isAdmin) { alert("Sign in as Admin first."); return; }
-  const u1 = document.getElementById("admHeroUrl1").value.trim();
-  const u2 = document.getElementById("admHeroUrl2").value.trim();
-  const raw1 = pendingHeroUploads[0] || u1 || heroPhotos[0];
-  const raw2 = pendingHeroUploads[1] || u2 || heroPhotos[1];
-
-  try {
-    showToast("Saving hero photos for everyone...");
-    const uploaded = await uploadProductImagesToStorage([raw1, raw2], "hero-showcase");
-    const nextPhotos = [uploaded[0] || heroPhotos[0] || "", uploaded[1] || heroPhotos[1] || ""];
-
-    await saveSharedHeroImages(nextPhotos);
-
-    pendingHeroUploads = ["", ""];
-    document.getElementById("admHeroFile1").value = "";
-    document.getElementById("admHeroFile2").value = "";
-    applyHeroPhotos(nextPhotos);
-    showToast("Hero photos updated for everyone ✓");
-  } catch (err) {
-    alert("Could not save hero photos to database: " + (err.message || err));
-  }
-}
-
-async function resetHeroPhotosToDefault() {
-  if (!isAdmin) { alert("Sign in as Admin first."); return; }
-  pendingHeroUploads = ["", ""];
-  if (document.getElementById("admHeroFile1")) document.getElementById("admHeroFile1").value = "";
-  if (document.getElementById("admHeroFile2")) document.getElementById("admHeroFile2").value = "";
-  localStorage.removeItem("ns_hero_photos_v1");
-  try {
-    await saveSharedHeroImages(DEFAULT_HERO_PHOTOS);
-    applyHeroPhotos(DEFAULT_HERO_PHOTOS);
-    showToast("Hero photos reset to default for everyone ✓");
-  } catch (err) {
-    alert("Could not reset hero photos: " + (err.message || err));
-  }
-}
-
 function syncHeroShowcaseImage(instant = false) {
   const slides = buildHeroSlidesFromProducts();
-  if (!slides.length) return;
+  if (!slides.length) {
+    heroCurrentSlide = null;
+    heroShuffleQueue = [];
+    setHeroShowcaseVisible(false);
+    return;
+  }
+  setHeroShowcaseVisible(true);
   if (!heroCurrentSlide || !slides.some(s => s.src === heroCurrentSlide.src)) {
     const first = slides[Math.floor(Math.random() * slides.length)];
     refillShuffledQueue(slides, first.src);
-    showHeroSlideWithTransition(first, slides.length, true);
+    showHeroSlideWithTransition(first, true);
   } else {
-    updateHeroCaption(heroCurrentSlide, slides.length);
+    updateHeroCaption(heroCurrentSlide);
     if (instant) {
-      showHeroSlideWithTransition(heroCurrentSlide, slides.length, true);
+      showHeroSlideWithTransition(heroCurrentSlide, true);
     }
   }
 }
@@ -5629,6 +5718,20 @@ function renderFooterCollectionLinks() {
   }).join("");
 }
 
+function syncFloatingCartVisibility() {
+  const floatBtn = document.getElementById("floatingCartBtn");
+  if (!floatBtn) return;
+  const anyOverlayOpen = Boolean(
+    document.getElementById("categoryPage")?.classList.contains("show") ||
+    document.getElementById("checkoutPage")?.classList.contains("show") ||
+    document.getElementById("trackPage")?.classList.contains("show") ||
+    document.getElementById("contactInfoPage")?.classList.contains("show") ||
+    document.getElementById("reviewOverlayPage")?.classList.contains("show") ||
+    document.getElementById("drawer")?.classList.contains("open")
+  );
+  floatBtn.style.display = anyOverlayOpen ? "none" : "";
+}
+
 function openCategoryPage(catName) {
   const available = getAllAvailableCategories();
   const matched = available.find(c => c.toLowerCase() === String(catName || ALL_CATEGORY).toLowerCase()) || ALL_CATEGORY;
@@ -5637,13 +5740,13 @@ function openCategoryPage(catName) {
   closeTrackPage();
   closeContactInfoPage();
   renderCategoryPageContent(matched);
-  document.getElementById("categoryPage").classList.add("show");
+  document.getElementById("categoryPage").classList.add("show"); syncFloatingCartVisibility();
   document.getElementById("categoryPage").scrollTop = 0;
   updateCategoryPageCartBadge();
 }
 
 function closeCategoryPage() {
-  document.getElementById("categoryPage").classList.remove("show");
+  document.getElementById("categoryPage").classList.remove("show"); syncFloatingCartVisibility();
 }
 
 function renderCategoryPageContent(catName) {
@@ -6041,12 +6144,12 @@ async function openContactInfoPage(ev) {
     }
   } catch {}
   renderConsoleInfoCard();
-  document.getElementById("contactInfoPage").classList.add("show");
+  document.getElementById("contactInfoPage").classList.add("show"); syncFloatingCartVisibility();
   document.getElementById("contactInfoPage").scrollTop = 0;
 }
 
 function closeContactInfoPage() {
-  document.getElementById("contactInfoPage").classList.remove("show");
+  document.getElementById("contactInfoPage").classList.remove("show"); syncFloatingCartVisibility();
 }
 
 function getStoreSocialLinksMap() {
@@ -7339,13 +7442,13 @@ function renderCart() {
 }
 
 function openCart() {
-  document.getElementById("overlay").classList.add("show");
-  document.getElementById("drawer").classList.add("open");
+  document.getElementById("overlay").classList.add("show"); syncFloatingCartVisibility();
+  document.getElementById("drawer").classList.add("open"); syncFloatingCartVisibility();
 }
 
 function closeCart() {
-  document.getElementById("overlay").classList.remove("show");
-  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show"); syncFloatingCartVisibility();
+  document.getElementById("drawer").classList.remove("open"); syncFloatingCartVisibility();
 }
 
 function openCheckoutPage() {
@@ -7362,12 +7465,12 @@ function openCheckoutPage() {
   closeContactInfoPage();
   resetOrderConfirmation();
   renderCheckout();
-  document.getElementById("checkoutPage").classList.add("show");
+  document.getElementById("checkoutPage").classList.add("show"); syncFloatingCartVisibility();
   document.getElementById("checkoutPage").scrollTop = 0;
 }
 
 function closeCheckoutPage() {
-  document.getElementById("checkoutPage").classList.remove("show");
+  document.getElementById("checkoutPage").classList.remove("show"); syncFloatingCartVisibility();
 }
 
 function backToCartFromCheckout() {
@@ -8039,6 +8142,7 @@ renderCart();
 renderReviews();
 
 (async function initStore() {
+  setHeroShowcaseVisible(false);
   const { data: { session } } = await sb.auth.getSession();
   isAdmin = Boolean(session?.user);
   applyAdminSessionUI();

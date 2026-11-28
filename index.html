@@ -955,7 +955,7 @@
       border-color: var(--pistachio);
       background-color: #fbfdf9;
     }
-    .card.is-sale { border-color: var(--pistachio-line); }
+    .card.is-sale { border-color: rgba(94, 19, 38, 0.48); }
     .card-media {
       position: relative;
       aspect-ratio: 4 / 3;
@@ -994,13 +994,15 @@
       text-transform: uppercase;
     }
     .sale-badge {
-      background: linear-gradient(135deg, var(--pistachio-deep), var(--pistachio));
-      color: #fffdf9;
+      background: linear-gradient(135deg, #5e1326, #380714);
+      color: #fff9fc;
+      border: 1px solid rgba(227, 180, 80, 0.55);
       border-radius: var(--r-sharp-xs);
       padding: 4px 10px;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px -4px rgba(56, 7, 20, 0.55);
     }
     .out-overlay {
       position: absolute;
@@ -3723,6 +3725,158 @@
         padding-top: 16px;
       }
     }
+
+    /* =========================================================================
+       MOBILE ALIGNMENT, ZERO-CLIPPING & BURGUNDY SALE BADGE REFINEMENTS
+       ========================================================================= */
+    .card-title, .card-desc, .manage-item-title, .checkout-item-name {
+      unicode-bidi: plaintext;
+    }
+    .card-title {
+      line-height: 1.35;
+      padding-bottom: 2px;
+    }
+    .card.is-sale .save-chip {
+      background: #f9eef2;
+      color: #5e1326;
+      border-color: rgba(94, 19, 38, 0.32);
+    }
+    .card.is-sale .card-price.sale-active,
+    #modal .pd-info .card-price.sale-active {
+      color: #5e1326 !important;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-page, .track-page, .category-page, .contact-page, .review-overlay-page {
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .category-page-head, .checkout-head, .track-page-head, .review-overlay-head {
+        position: static !important;
+        background: transparent !important;
+        width: 100% !important;
+        padding: 0 0 14px 0 !important;
+        margin: 0 0 16px 0 !important;
+        gap: 12px !important;
+      }
+      .category-page-head > div:first-child,
+      .checkout-head > div:first-child,
+      .track-page-head > div:first-child {
+        width: 100%;
+      }
+      .category-page-head h2, .checkout-head h2, .track-page-head h2 {
+        font-size: 26px !important;
+        line-height: 1.15;
+      }
+      .category-page-actions {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+      }
+      .category-page-actions .sec-meta {
+        font-size: 12px !important;
+        white-space: nowrap;
+      }
+      .category-page-actions .category-page-cart-btn,
+      .category-page-actions .checkout-back-btn {
+        padding: 7px 11px !important;
+        font-size: 11.5px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .category-switch-bar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 16px !important;
+      }
+      .cat-page-pill {
+        padding: 7px 13px !important;
+        font-size: 11.5px !important;
+      }
+      .grid-products {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+      }
+      .card {
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .card-body {
+        padding: 15px 14px 16px !important;
+      }
+      .card-actions {
+        display: grid !important;
+        grid-template-columns: 1.35fr 0.85fr !important;
+        gap: 8px !important;
+      }
+      .card-actions .btn-add,
+      .card-actions .btn-info {
+        width: 100% !important;
+        padding: 10px 10px !important;
+        text-align: center;
+      }
+      /* Fix header & hero alignment on phones */
+      .nav {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      .brand-name {
+        font-size: 15px !important;
+      }
+      .track-trigger, .cart-trigger {
+        padding: 6px 9px !important;
+        font-size: 11px !important;
+      }
+      .hero-top-stack {
+        gap: 14px !important;
+        margin-bottom: 20px !important;
+      }
+      .hero-info-card {
+        padding: 20px 16px !important;
+      }
+      .hero-info-card .hero-actions {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .category-showcase-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px !important;
+      }
+      .cat-photo-card {
+        height: 235px !important;
+      }
+      .sec-head {
+        margin: 34px 0 16px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
+      }
+      .checkout-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+      }
+      .checkout-panel {
+        padding: 16px 14px !important;
+        margin-bottom: 14px !important;
+      }
+      .pay-methods {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+      }
+      .pay-opt {
+        font-size: 12px !important;
+        padding: 10px 6px !important;
+      }
+    }
+
   </style>
 </head>
 <body>

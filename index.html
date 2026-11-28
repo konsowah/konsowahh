@@ -994,9 +994,8 @@
       text-transform: uppercase;
     }
     .sale-badge {
-      background: linear-gradient(135deg, #6e1124, #3b0712);
-      color: #fff8fa;
-      border: 1px solid rgba(227, 180, 80, 0.35);
+      background: linear-gradient(135deg, var(--pistachio-deep), var(--pistachio));
+      color: #fffdf9;
       border-radius: var(--r-sharp-xs);
       padding: 4px 10px;
       font-size: 10px;
@@ -3812,6 +3811,36 @@
           </div>
 
           <div class="admin-card">
+            <h3>✨ Hero Showcase Photos (2 Staggered Photos)</h3>
+            <p class="note-txt" style="margin:0 0 12px">Set the two staggered hero photos shown on the right side of the top banner (one slightly higher, one slightly lower) without auto-swapping.</p>
+            <div class="inp-row">
+              <div class="inp-group">
+                <label for="admHeroFile1">Photo 1 (Higher) — Upload</label>
+                <input id="admHeroFile1" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 0)">
+              </div>
+              <div class="inp-group">
+                <label for="admHeroUrl1">Photo 1 URL</label>
+                <input id="admHeroUrl1" placeholder="https://example.com/hero-1.jpg" oninput="handleHeroPhotoUrlInput()">
+              </div>
+            </div>
+            <div class="inp-row">
+              <div class="inp-group">
+                <label for="admHeroFile2">Photo 2 (Lower) — Upload</label>
+                <input id="admHeroFile2" type="file" accept="image/*" onchange="handleHeroPhotoFile(event, 1)">
+              </div>
+              <div class="inp-group">
+                <label for="admHeroUrl2">Photo 2 URL</label>
+                <input id="admHeroUrl2" placeholder="https://example.com/hero-2.jpg" oninput="handleHeroPhotoUrlInput()">
+              </div>
+            </div>
+            <div class="preview-strip" id="admHeroPreview" style="margin-bottom:12px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveHeroPhotosFromAdmin()">Save Hero Photos ✓</button>
+              <button type="button" class="del-btn" style="padding:10px 14px" onclick="resetHeroPhotosToDefault()">Reset Default</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
             <h3>➕ Add New Product</h3>
             <div class="inp-group">
               <label for="admName">Product Name *</label>
@@ -4879,6 +4908,9 @@ async function loadSharedLogo() {
       return;
     }
     applyLogo(data.logo_url || "");
+    if (Array.isArray(data.hero_images) && data.hero_images.length >= 2) {
+      applyHeroPhotos(data.hero_images);
+    }
     if (typeof data.all_category_image === "string") {
       applyAllCategoryCover(data.all_category_image);
     } else {
@@ -5200,26 +5232,23 @@ function renderAdminCategoriesList() {
   }).join("");
 }
 
+const DEFAULT_HERO_PHOTOS = [
+  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
+];
+let heroPhotos = ["", ""];
+let pendingHeroUploads = ["", ""];
 let heroShuffleQueue = [];
 let heroCurrentSlide = null;
 let heroActiveLayerIdx = 0;
 let heroShuffleTimer = null;
-
-function setHeroShowcaseVisible(visible) {
-  const box = document.getElementById("heroSingleStage");
-  if (!box) return;
-  box.style.display = visible ? "" : "none";
-}
 
 function buildHeroSlidesFromProducts() {
   const slides = [];
   const seenUrls = new Set();
 
   (products || []).forEach(p => {
-    const imgs = Array.isArray(p.images) && p.images.length
-      ? p.images.slice(0, 4)
-      : (p.image_url ? [p.image_url] : []);
-
+    const imgs = getImgs(p);
     imgs.forEach((src, idx) => {
       const clean = String(src || "").trim();
       if (!clean || seenUrls.has(clean)) return;
@@ -5227,14 +5256,22 @@ function buildHeroSlidesFromProducts() {
       slides.push({
         src: clean,
         productId: p.id,
-        title: p.name || "",
-        category: p.category || "",
+        title: p.name || "NS Piece",
+        category: p.category || "Collection",
         photoLabel: imgs.length > 1 ? `Photo ${idx + 1}/${imgs.length}` : "Featured Piece"
       });
     });
   });
 
-  return slides;
+  if (slides.length > 0) return slides;
+
+  return DEFAULT_HERO_PHOTOS.map((src, i) => ({
+    src,
+    productId: null,
+    title: i === 0 ? "Signature Gold Edit" : "Curated Daily Piece",
+    category: "NS Accessories",
+    photoLabel: "Showcase"
+  }));
 }
 
 function refillShuffledQueue(slides, excludeSrc = "") {
@@ -5256,22 +5293,18 @@ function pickNextRandomHeroSlide() {
   return heroShuffleQueue.shift() || slides[0];
 }
 
-function updateHeroCaption(slide) {
+function updateHeroCaption(slide, totalSlides) {
   const badgeEl = document.getElementById("heroStageBadge");
   const titleEl = document.getElementById("heroStageTitle");
   if (!slide) return;
-  if (badgeEl) badgeEl.textContent = slide.category || "";
-  if (titleEl) titleEl.textContent = slide.title || "";
+  if (badgeEl) badgeEl.textContent = slide.category || "NS ACCESSORIES";
+  if (titleEl) titleEl.textContent = slide.title || "Bracelet";
 }
 
-function showHeroSlideWithTransition(slide, instant = false) {
-  if (!slide) {
-    setHeroShowcaseVisible(false);
-    return;
-  }
-  setHeroShowcaseVisible(true);
+function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
+  if (!slide) return;
   heroCurrentSlide = slide;
-  updateHeroCaption(slide);
+  updateHeroCaption(slide, totalSlides);
 
   const img1 = document.getElementById("heroImg1");
   const img2 = document.getElementById("heroImg2");
@@ -5282,7 +5315,7 @@ function showHeroSlideWithTransition(slide, instant = false) {
 
   if (instant || !outgoing.getAttribute("src")) {
     outgoing.src = slide.src;
-    outgoing.alt = slide.title || "NS Accessories";
+    outgoing.alt = slide.title;
     outgoing.classList.remove("is-exiting");
     outgoing.classList.add("is-active");
     img2.classList.remove("is-active", "is-exiting");
@@ -5292,7 +5325,7 @@ function showHeroSlideWithTransition(slide, instant = false) {
   }
 
   const applyCrossfade = () => {
-    incoming.alt = slide.title || "NS Accessories";
+    incoming.alt = slide.title;
     incoming.classList.remove("is-exiting");
     void incoming.offsetWidth;
     incoming.classList.add("is-active");
@@ -5313,12 +5346,10 @@ function showHeroSlideWithTransition(slide, instant = false) {
 }
 
 function stepRandomHeroSlide(instant = false) {
+  const slides = buildHeroSlidesFromProducts();
   const nextSlide = pickNextRandomHeroSlide();
-  if (!nextSlide) {
-    setHeroShowcaseVisible(false);
-    return;
-  }
-  showHeroSlideWithTransition(nextSlide, instant);
+  if (!nextSlide) return;
+  showHeroSlideWithTransition(nextSlide, slides.length, instant);
 }
 
 function openHeroFeaturedProduct() {
@@ -5327,23 +5358,116 @@ function openHeroFeaturedProduct() {
   }
 }
 
+function applyHeroPhotos(photosArr) {
+  const p1 = (photosArr?.[0] || "").trim();
+  const p2 = (photosArr?.[1] || "").trim();
+  heroPhotos = [p1, p2];
+  populateAdminHeroInputs();
+  syncHeroShowcaseImage(true);
+}
+
+function populateAdminHeroInputs() {
+  const u1 = document.getElementById("admHeroUrl1");
+  const u2 = document.getElementById("admHeroUrl2");
+  const prev = document.getElementById("admHeroPreview");
+  if (u1 && !pendingHeroUploads[0]) {
+    u1.value = heroPhotos[0].startsWith("data:") ? "" : heroPhotos[0];
+  }
+  if (u2 && !pendingHeroUploads[1]) {
+    u2.value = heroPhotos[1].startsWith("data:") ? "" : heroPhotos[1];
+  }
+  if (prev) {
+    const show1 = pendingHeroUploads[0] || (u1?.value.trim()) || heroPhotos[0];
+    const show2 = pendingHeroUploads[1] || (u2?.value.trim()) || heroPhotos[1];
+    prev.innerHTML = `
+      <img src="${escapeHtml(show1)}" alt="Hero Photo 1 preview">
+      <img src="${escapeHtml(show2)}" alt="Hero Photo 2 preview">
+    `;
+  }
+}
+
+function handleHeroPhotoFile(e, slotIdx) {
+  const file = (e.target.files || [])[0];
+  if (!file) { pendingHeroUploads[slotIdx] = ""; populateAdminHeroInputs(); return; }
+  resizeImageToDataUrl(file, 950, 0.84).then(dataUrl => {
+    pendingHeroUploads[slotIdx] = dataUrl;
+    populateAdminHeroInputs();
+  });
+}
+
+function handleHeroPhotoUrlInput() {
+  populateAdminHeroInputs();
+}
+
+async function saveSharedHeroImages(nextPhotos) {
+  const existing = await fetchStoreSettingsRow();
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .update({ hero_images: nextPhotos })
+      .eq("id", existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .insert([{
+        logo_url: logoValue || "",
+        hero_images: nextPhotos
+      }]);
+    if (error) throw error;
+  }
+}
+
+async function saveHeroPhotosFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const u1 = document.getElementById("admHeroUrl1").value.trim();
+  const u2 = document.getElementById("admHeroUrl2").value.trim();
+  const raw1 = pendingHeroUploads[0] || u1 || heroPhotos[0];
+  const raw2 = pendingHeroUploads[1] || u2 || heroPhotos[1];
+
+  try {
+    showToast("Saving hero photos for everyone...");
+    const uploaded = await uploadProductImagesToStorage([raw1, raw2], "hero-showcase");
+    const nextPhotos = [uploaded[0] || heroPhotos[0] || "", uploaded[1] || heroPhotos[1] || ""];
+
+    await saveSharedHeroImages(nextPhotos);
+
+    pendingHeroUploads = ["", ""];
+    document.getElementById("admHeroFile1").value = "";
+    document.getElementById("admHeroFile2").value = "";
+    applyHeroPhotos(nextPhotos);
+    showToast("Hero photos updated for everyone ✓");
+  } catch (err) {
+    alert("Could not save hero photos to database: " + (err.message || err));
+  }
+}
+
+async function resetHeroPhotosToDefault() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  pendingHeroUploads = ["", ""];
+  if (document.getElementById("admHeroFile1")) document.getElementById("admHeroFile1").value = "";
+  if (document.getElementById("admHeroFile2")) document.getElementById("admHeroFile2").value = "";
+  localStorage.removeItem("ns_hero_photos_v1");
+  try {
+    await saveSharedHeroImages(DEFAULT_HERO_PHOTOS);
+    applyHeroPhotos(DEFAULT_HERO_PHOTOS);
+    showToast("Hero photos reset to default for everyone ✓");
+  } catch (err) {
+    alert("Could not reset hero photos: " + (err.message || err));
+  }
+}
+
 function syncHeroShowcaseImage(instant = false) {
   const slides = buildHeroSlidesFromProducts();
-  if (!slides.length) {
-    heroCurrentSlide = null;
-    heroShuffleQueue = [];
-    setHeroShowcaseVisible(false);
-    return;
-  }
-  setHeroShowcaseVisible(true);
+  if (!slides.length) return;
   if (!heroCurrentSlide || !slides.some(s => s.src === heroCurrentSlide.src)) {
     const first = slides[Math.floor(Math.random() * slides.length)];
     refillShuffledQueue(slides, first.src);
-    showHeroSlideWithTransition(first, true);
+    showHeroSlideWithTransition(first, slides.length, true);
   } else {
-    updateHeroCaption(heroCurrentSlide);
+    updateHeroCaption(heroCurrentSlide, slides.length);
     if (instant) {
-      showHeroSlideWithTransition(heroCurrentSlide, true);
+      showHeroSlideWithTransition(heroCurrentSlide, slides.length, true);
     }
   }
 }
@@ -7915,7 +8039,6 @@ renderCart();
 renderReviews();
 
 (async function initStore() {
-  setHeroShowcaseVisible(false);
   const { data: { session } } = await sb.auth.getSession();
   isAdmin = Boolean(session?.user);
   applyAdminSessionUI();

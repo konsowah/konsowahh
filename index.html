@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NS ACCESSORIES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3548,219 +3548,6 @@
       margin-top: 6px;
     }
 
-  
-    /* =====================================================================
-       MOBILE & ALL-PAGES FULL VISIBILITY, ALIGNMENT & SAFE-AREA POLISH
-       ===================================================================== */
-    html, body {
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: clip;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* Full-screen overlay views (Categories, Checkout, Track Order, Write Review, Console Info) */
-    .category-page,
-    .checkout-page,
-    .track-page,
-    .contact-page,
-    .review-overlay-page {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      max-width: 100vw;
-      height: 100dvh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding-top: calc(18px + env(safe-area-inset-top, 0px));
-      padding-right: calc(14px + env(safe-area-inset-right, 0px));
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-      padding-left: calc(14px + env(safe-area-inset-left, 0px));
-    }
-
-    @media (min-width: 901px) {
-      .category-page,
-      .checkout-page,
-      .track-page,
-      .contact-page,
-      .review-overlay-page {
-        padding-top: 28px;
-        padding-right: 24px;
-        padding-bottom: 84px;
-        padding-left: 24px;
-      }
-    }
-
-    @media (max-width: 900px) {
-      /* Prevent sticky overlay headers from eating vertical space or clipping titles on phones */
-      .category-page-head,
-      .checkout-head,
-      .track-page-head,
-      .review-overlay-head {
-        position: static;
-        top: auto;
-        z-index: auto;
-        background: transparent;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        margin-bottom: 14px;
-        padding-top: 0;
-        padding-bottom: 12px;
-      }
-
-      .category-page-head h2,
-      .checkout-head h2,
-      .track-page-head h2,
-      .review-overlay-head h2 {
-        font-size: clamp(24px, 7vw, 30px);
-        line-height: 1.12;
-      }
-
-      /* Clean 3-column action bar on category page: count + Cart + Back to Store */
-      .category-page-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .category-page-actions .sec-meta {
-        font-size: 12px;
-        white-space: nowrap;
-      }
-
-      .category-page-cart-btn,
-      .category-page-actions .checkout-back-btn {
-        justify-content: center;
-        padding: 8px 10px;
-        font-size: 11.5px;
-        white-space: nowrap;
-      }
-
-      /* Horizontal scrollable category filter pills so all categories fit cleanly on 1 line */
-      .category-switch-bar {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        gap: 8px;
-        padding-bottom: 4px;
-        margin-bottom: 14px;
-      }
-      .category-switch-bar::-webkit-scrollbar {
-        display: none;
-      }
-      .cat-page-pill {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 7px 13px;
-        font-size: 11.5px;
-      }
-
-      /* Product cards & action buttons side-by-side when space allows */
-      .card-body {
-        padding: 14px;
-      }
-      .card-title {
-        font-size: 17px;
-        line-height: 1.3;
-      }
-      .card-desc {
-        font-size: 12.5px;
-        line-height: 1.55;
-        margin-bottom: 12px;
-      }
-      .card-actions {
-        display: flex;
-        flex-direction: row;
-        gap: 8px;
-      }
-      .card-actions .btn-add {
-        flex: 1 1 auto;
-        width: auto;
-        padding: 10px 12px;
-      }
-      .card-actions .btn-info {
-        flex: 0 0 auto;
-        width: auto;
-        padding: 10px 14px;
-      }
-
-      /* Keep floating cart compact & clear of bottom safe area */
-      .floating-cart-btn {
-        right: calc(12px + env(safe-area-inset-right, 0px));
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        padding: 8px 11px;
-        font-size: 11px;
-        gap: 6px;
-        z-index: 43;
-      }
-      .floating-cart-btn svg {
-        width: 15px;
-        height: 15px;
-      }
-
-      /* Checkout & Tracking inputs & buttons */
-      .checkout-panel,
-      .contact-page .checkout-panel,
-      .review-overlay-card {
-        padding: 15px 14px;
-        margin-bottom: 14px;
-      }
-      .coupon-row {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 6px;
-      }
-      .coupon-row input {
-        min-width: 0;
-        flex: 1 1 auto;
-      }
-      .coupon-apply-btn,
-      .coupon-clear-btn {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 8px 11px;
-        font-size: 12px;
-      }
-
-      .track-quick-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-
-      /* Modals & Drawer safe viewport sizing */
-      .modal-layer {
-        padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
-      }
-      .modal-card,
-      .login-card {
-        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-      }
-      .drawer {
-        height: 100dvh;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-    }
-
-    @media (max-width: 400px) {
-      .category-page-actions {
-        grid-template-columns: 1fr 1fr;
-      }
-      .category-page-actions .sec-meta {
-        grid-column: 1 / -1;
-      }
-    }
-
   </style>
 </head>
 <body>
@@ -4818,7 +4605,7 @@ function openTrackPage(ev, presetEmail = "") {
   }
   setTrackMode("orders");
   initTrackingLinks();
-  document.getElementById("trackPage").classList.add("show"); syncFloatingCartVisibility();
+  document.getElementById("trackPage").classList.add("show");
   document.getElementById("trackPage").scrollTop = 0;
   if (window.location.hash !== "#track-order") {
     history.replaceState(null, "", "#track-order");
@@ -4829,7 +4616,7 @@ function openTrackPage(ev, presetEmail = "") {
 }
 
 function closeTrackPage() {
-  document.getElementById("trackPage").classList.remove("show"); syncFloatingCartVisibility();
+  document.getElementById("trackPage").classList.remove("show");
   if (window.location.hash === "#track-order") {
     history.replaceState(null, "", window.location.pathname + window.location.search);
   }
@@ -5718,20 +5505,6 @@ function renderFooterCollectionLinks() {
   }).join("");
 }
 
-function syncFloatingCartVisibility() {
-  const floatBtn = document.getElementById("floatingCartBtn");
-  if (!floatBtn) return;
-  const anyOverlayOpen = Boolean(
-    document.getElementById("categoryPage")?.classList.contains("show") ||
-    document.getElementById("checkoutPage")?.classList.contains("show") ||
-    document.getElementById("trackPage")?.classList.contains("show") ||
-    document.getElementById("contactInfoPage")?.classList.contains("show") ||
-    document.getElementById("reviewOverlayPage")?.classList.contains("show") ||
-    document.getElementById("drawer")?.classList.contains("open")
-  );
-  floatBtn.style.display = anyOverlayOpen ? "none" : "";
-}
-
 function openCategoryPage(catName) {
   const available = getAllAvailableCategories();
   const matched = available.find(c => c.toLowerCase() === String(catName || ALL_CATEGORY).toLowerCase()) || ALL_CATEGORY;
@@ -5740,13 +5513,13 @@ function openCategoryPage(catName) {
   closeTrackPage();
   closeContactInfoPage();
   renderCategoryPageContent(matched);
-  document.getElementById("categoryPage").classList.add("show"); syncFloatingCartVisibility();
+  document.getElementById("categoryPage").classList.add("show");
   document.getElementById("categoryPage").scrollTop = 0;
   updateCategoryPageCartBadge();
 }
 
 function closeCategoryPage() {
-  document.getElementById("categoryPage").classList.remove("show"); syncFloatingCartVisibility();
+  document.getElementById("categoryPage").classList.remove("show");
 }
 
 function renderCategoryPageContent(catName) {
@@ -6144,12 +5917,12 @@ async function openContactInfoPage(ev) {
     }
   } catch {}
   renderConsoleInfoCard();
-  document.getElementById("contactInfoPage").classList.add("show"); syncFloatingCartVisibility();
+  document.getElementById("contactInfoPage").classList.add("show");
   document.getElementById("contactInfoPage").scrollTop = 0;
 }
 
 function closeContactInfoPage() {
-  document.getElementById("contactInfoPage").classList.remove("show"); syncFloatingCartVisibility();
+  document.getElementById("contactInfoPage").classList.remove("show");
 }
 
 function getStoreSocialLinksMap() {
@@ -7442,13 +7215,13 @@ function renderCart() {
 }
 
 function openCart() {
-  document.getElementById("overlay").classList.add("show"); syncFloatingCartVisibility();
-  document.getElementById("drawer").classList.add("open"); syncFloatingCartVisibility();
+  document.getElementById("overlay").classList.add("show");
+  document.getElementById("drawer").classList.add("open");
 }
 
 function closeCart() {
-  document.getElementById("overlay").classList.remove("show"); syncFloatingCartVisibility();
-  document.getElementById("drawer").classList.remove("open"); syncFloatingCartVisibility();
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("drawer").classList.remove("open");
 }
 
 function openCheckoutPage() {
@@ -7465,12 +7238,12 @@ function openCheckoutPage() {
   closeContactInfoPage();
   resetOrderConfirmation();
   renderCheckout();
-  document.getElementById("checkoutPage").classList.add("show"); syncFloatingCartVisibility();
+  document.getElementById("checkoutPage").classList.add("show");
   document.getElementById("checkoutPage").scrollTop = 0;
 }
 
 function closeCheckoutPage() {
-  document.getElementById("checkoutPage").classList.remove("show"); syncFloatingCartVisibility();
+  document.getElementById("checkoutPage").classList.remove("show");
 }
 
 function backToCartFromCheckout() {

@@ -3486,6 +3486,67 @@
       }
     }
 
+  
+    /* Delivered Write Review CTA in customer order tracking */
+    .delivered-review-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .delivered-review-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pistachio-deep);
+    }
+    .write-review-delivered-btn {
+      background: linear-gradient(135deg, var(--ns-plum), var(--ns-plum-deep));
+      color: #fff9fc;
+      border: 1px solid rgba(227, 180, 80, 0.65);
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px -8px rgba(31, 6, 30, 0.5);
+    }
+    .write-review-delivered-btn:hover {
+      background: linear-gradient(135deg, var(--ns-burgundy), var(--ns-plum-deep));
+      border-color: var(--ns-pistachio-bright);
+      transform: translateY(-1px);
+    }
+
+    /* Console Info badge under name + extra websites */
+    .console-role-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: var(--pistachio-pale);
+      color: var(--pistachio-deep);
+      border: 1px solid var(--pistachio-line);
+    }
+    .console-extra-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+
   </style>
 </head>
 <body>
@@ -3910,26 +3971,50 @@
     <div id="adminTabConsole" style="display:none">
       <div class="admin-card">
         <h3>🖥️ Developer Personal Info (Shown when clicking "POWERED BY KONSOWAH")</h3>
-        <p class="note-txt" style="margin:0 0 12px">Personal developer details only — completely separate from Store Social Media links.</p>
+        <p class="note-txt" style="margin:0 0 12px">Personal developer details, role badge under name, and direct contact links (such as WhatsApp or Facebook for DMs).</p>
         <div class="inp-row">
           <div class="inp-group">
             <label for="admConsoleName">Developer Name</label>
             <input id="admConsoleName" placeholder="e.g. KONSOWAH">
           </div>
           <div class="inp-group">
+            <label for="admConsoleBadge">Badge Under Name (e.g. Web Developer)</label>
+            <input id="admConsoleBadge" placeholder="e.g. Web Developer">
+          </div>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
             <label for="admConsolePhone">Developer Phone Number</label>
             <input id="admConsolePhone" type="tel" placeholder="e.g. 01xxxxxxxxx">
           </div>
-        </div>
-        <div class="inp-group">
-          <label for="admConsoleWebsite">Developer Website / Portfolio Link</label>
-          <input id="admConsoleWebsite" type="url" placeholder="https://...">
+          <div class="inp-group">
+            <label for="admConsoleWebsite">Developer Website / Portfolio Link</label>
+            <input id="admConsoleWebsite" type="url" placeholder="https://...">
+          </div>
         </div>
         <div class="inp-group">
           <label for="admConsoleNote">Developer Note / Bio</label>
           <textarea id="admConsoleNote" rows="2" placeholder="Personal developer bio or note..."></textarea>
         </div>
-        <button type="button" class="btn-add" style="width:100%;padding:11px" onclick="saveConsoleInfoFromAdmin()">Save Developer Console Info ✓</button>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <h3 style="margin-bottom:6px">🔗 Extra Websites &amp; Direct DM Links</h3>
+          <p class="note-txt" style="margin:0 0 10px">Add extra links like your WhatsApp link or Facebook page link so people can DM you for work.</p>
+          <div id="admConsoleExtraLinksList"></div>
+          <div class="inp-row" style="margin-top:10px">
+            <div class="inp-group" style="margin-bottom:0">
+              <label for="admConsoleExtraLabel">Link Label (e.g. WhatsApp, Facebook Page)</label>
+              <input id="admConsoleExtraLabel" placeholder="e.g. WhatsApp or Facebook Page">
+            </div>
+            <div class="inp-group" style="margin-bottom:0">
+              <label for="admConsoleExtraUrl">Link URL or Number</label>
+              <input id="admConsoleExtraUrl" placeholder="https://wa.me/201... or https://facebook.com/...">
+            </div>
+          </div>
+          <button type="button" class="sale-edit-btn" style="margin-top:8px;padding:7px 14px" onclick="addConsoleExtraWebsite()">+ Add Link to List</button>
+        </div>
+
+        <button type="button" class="btn-add" style="width:100%;padding:11px;margin-top:14px" onclick="saveConsoleInfoFromAdmin()">Save Developer Console Info ✓</button>
       </div>
     </div>
 
@@ -5592,9 +5677,11 @@ function renderCategoryPageContent(catName) {
 
 const DEFAULT_CONSOLE_INFO = {
   name: "KONSOWAH",
+  badge: "",
   phone: "",
   website: "",
-  note: ""
+  note: "",
+  extraWebsites: []
 };
 
 const DEFAULT_STORE_SOCIAL = {
@@ -5605,6 +5692,8 @@ const DEFAULT_STORE_SOCIAL = {
   extraSocialLabel: "",
   extraSocialUrl: ""
 };
+
+let draftConsoleExtraWebsites = [];
 
 function normalizeExternalUrl(val) {
   let clean = (val || "").trim();
@@ -5625,18 +5714,49 @@ function normalizeWhatsappUrl(val) {
   return digits ? `https://wa.me/${digits}` : raw;
 }
 
+function normalizeExtraWebsiteUrl(label, rawUrl) {
+  const cleanLabel = (label || "").trim();
+  const cleanUrl = (rawUrl || "").trim();
+  if (!cleanUrl) return "";
+  const combined = `${cleanLabel} ${cleanUrl}`.toLowerCase();
+  if (
+    combined.includes("whatsapp") ||
+    cleanUrl.toLowerCase().includes("wa.me") ||
+    (!/^https?:\/\//i.test(cleanUrl) && !cleanUrl.includes(".") && !cleanUrl.includes("/") && /^\+?\d[\d\s-]{5,}$/.test(cleanUrl))
+  ) {
+    return normalizeWhatsappUrl(cleanUrl);
+  }
+  return normalizeExternalUrl(cleanUrl);
+}
+
+function sanitizeExtraWebsites(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map(item => {
+      if (!item || typeof item !== "object") return null;
+      const rawUrl = (item.url || "").trim();
+      const label = (item.label || "").trim() || "Website Link";
+      const url = normalizeExtraWebsiteUrl(label, rawUrl);
+      if (!url) return null;
+      return { label, url };
+    })
+    .filter(Boolean);
+}
+
 function getConsoleInfo() {
   try {
     const saved = JSON.parse(localStorage.getItem("ns_console_info") || "null");
-    if (!saved || typeof saved !== "object") return { ...DEFAULT_CONSOLE_INFO };
+    if (!saved || typeof saved !== "object") return { ...DEFAULT_CONSOLE_INFO, extraWebsites: [] };
     return {
       name: saved.name || "KONSOWAH",
+      badge: saved.badge || "",
       phone: saved.phone || "",
       website: saved.website || "",
-      note: saved.note || ""
+      note: saved.note || "",
+      extraWebsites: sanitizeExtraWebsites(saved.extraWebsites)
     };
   } catch {
-    return { ...DEFAULT_CONSOLE_INFO };
+    return { ...DEFAULT_CONSOLE_INFO, extraWebsites: [] };
   }
 }
 
@@ -5653,9 +5773,11 @@ function applyConsoleInfoData(infoObj) {
   const src = (infoObj && typeof infoObj === "object") ? infoObj : {};
   const devOnly = {
     name: src.name || "KONSOWAH",
+    badge: src.badge || "",
     phone: src.phone || "",
     website: src.website || "",
-    note: src.note || ""
+    note: src.note || "",
+    extraWebsites: sanitizeExtraWebsites(src.extraWebsites)
   };
   const socialFromPayload = {
     instagram: src.instagram || "",
@@ -5714,11 +5836,29 @@ function renderConsoleInfoCard() {
     `);
   }
 
+  const extras = sanitizeExtraWebsites(info.extraWebsites);
+  extras.forEach(item => {
+    rows.push(`
+      <div class="contact-card-item">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">${escapeHtml(item.label)}</div>
+          <a class="contact-val-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.url)}</a>
+        </div>
+        <a class="btn-info" style="text-decoration:none;padding:6px 12px" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+      </div>
+    `);
+  });
+
+  const badgeHtml = (info.badge || "").trim()
+    ? `<div><span class="console-role-badge">${escapeHtml(info.badge.trim())}</span></div>`
+    : "";
+
   box.innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
       <div class="login-icon" style="margin:0;width:44px;height:44px;font-size:20px">🖥️</div>
       <div>
         <h3 style="margin:0;font-size:20px;font-weight:800;color:var(--brown-deep)">${escapeHtml(info.name || "KONSOWAH")}</h3>
+        ${badgeHtml}
       </div>
     </div>
     ${info.note ? `<p style="margin:0 0 16px;font-size:13.5px;color:var(--ink);background:var(--bg);padding:12px 14px;border-radius:var(--r-sharp-xs);border:1px solid var(--line)">${escapeHtml(info.note)}</p>` : ""}
@@ -5726,13 +5866,60 @@ function renderConsoleInfoCard() {
   `;
 }
 
+function renderAdminConsoleExtraLinksList() {
+  const wrap = document.getElementById("admConsoleExtraLinksList");
+  if (!wrap) return;
+  if (!draftConsoleExtraWebsites.length) {
+    wrap.innerHTML = '<div class="empty-msg" style="padding:10px 8px;font-size:12px">No extra links added yet. Add a WhatsApp or Facebook link below.</div>';
+    return;
+  }
+  wrap.innerHTML = draftConsoleExtraWebsites.map((item, idx) => `
+    <div class="console-extra-link-row">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:12.5px;font-weight:800;color:var(--brown-deep)">${escapeHtml(item.label)}</div>
+        <div style="font-size:11.5px;color:var(--muted);word-break:break-all">${escapeHtml(item.url)}</div>
+      </div>
+      <button type="button" class="del-btn" style="padding:4px 10px;font-size:11px" onclick="removeConsoleExtraWebsite(${idx})">Remove</button>
+    </div>
+  `).join("");
+}
+
+function addConsoleExtraWebsite() {
+  const labelInp = document.getElementById("admConsoleExtraLabel");
+  const urlInp = document.getElementById("admConsoleExtraUrl");
+  const rawLabel = (labelInp?.value || "").trim();
+  const rawUrl = (urlInp?.value || "").trim();
+  if (!rawUrl) {
+    alert("Enter a website or link URL first.");
+    return;
+  }
+  const normalizedUrl = normalizeExtraWebsiteUrl(rawLabel, rawUrl);
+  if (!normalizedUrl) {
+    alert("Enter a valid link URL or WhatsApp number.");
+    return;
+  }
+  const label = rawLabel || (normalizedUrl.includes("wa.me") ? "WhatsApp" : "Website Link");
+  draftConsoleExtraWebsites.push({ label, url: normalizedUrl });
+  if (labelInp) labelInp.value = "";
+  if (urlInp) urlInp.value = "";
+  renderAdminConsoleExtraLinksList();
+}
+
+function removeConsoleExtraWebsite(idx) {
+  draftConsoleExtraWebsites.splice(idx, 1);
+  renderAdminConsoleExtraLinksList();
+}
+
 function populateAdminConsoleForm() {
   const info = getConsoleInfo();
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
   setVal("admConsoleName", info.name);
+  setVal("admConsoleBadge", info.badge);
   setVal("admConsolePhone", info.phone);
   setVal("admConsoleWebsite", info.website);
   setVal("admConsoleNote", info.note);
+  draftConsoleExtraWebsites = sanitizeExtraWebsites(info.extraWebsites);
+  renderAdminConsoleExtraLinksList();
 }
 
 function populateAdminSocialForm() {
@@ -5769,9 +5956,11 @@ async function saveSharedConsoleInfo(nextInfo) {
 function buildCombinedStoragePayload(devPart, socialPart) {
   return {
     name: devPart.name || "KONSOWAH",
+    badge: devPart.badge || "",
     phone: devPart.phone || "",
     website: devPart.website || "",
     note: devPart.note || "",
+    extraWebsites: sanitizeExtraWebsites(devPart.extraWebsites),
     instagram: socialPart.instagram || "",
     facebook: socialPart.facebook || "",
     tiktok: socialPart.tiktok || "",
@@ -5783,16 +5972,33 @@ function buildCombinedStoragePayload(devPart, socialPart) {
 
 async function saveConsoleInfoFromAdmin() {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const pendingLabel = (document.getElementById("admConsoleExtraLabel")?.value || "").trim();
+  const pendingUrl = (document.getElementById("admConsoleExtraUrl")?.value || "").trim();
+  const mergedExtras = [...draftConsoleExtraWebsites];
+  if (pendingUrl) {
+    const normalizedPending = normalizeExtraWebsiteUrl(pendingLabel, pendingUrl);
+    if (normalizedPending) {
+      mergedExtras.push({
+        label: pendingLabel || (normalizedPending.includes("wa.me") ? "WhatsApp" : "Website Link"),
+        url: normalizedPending
+      });
+    }
+  }
+
   const devPart = {
     name: (document.getElementById("admConsoleName")?.value || "").trim() || "KONSOWAH",
+    badge: (document.getElementById("admConsoleBadge")?.value || "").trim(),
     phone: (document.getElementById("admConsolePhone")?.value || "").trim(),
     website: normalizeExternalUrl(document.getElementById("admConsoleWebsite")?.value || ""),
-    note: (document.getElementById("admConsoleNote")?.value || "").trim()
+    note: (document.getElementById("admConsoleNote")?.value || "").trim(),
+    extraWebsites: sanitizeExtraWebsites(mergedExtras)
   };
   const socialPart = getStoreSocialData();
   const payload = buildCombinedStoragePayload(devPart, socialPart);
   try {
     await saveSharedConsoleInfo(payload);
+    if (document.getElementById("admConsoleExtraLabel")) document.getElementById("admConsoleExtraLabel").value = "";
+    if (document.getElementById("admConsoleExtraUrl")) document.getElementById("admConsoleExtraUrl").value = "";
     applyConsoleInfoData(payload);
     showToast("Developer Console Info saved ✓");
   } catch (err) {
@@ -7507,6 +7713,13 @@ async function searchOrdersByEmail() {
   resBox.innerHTML = rows.map(o => {
     const itemsList = (Array.isArray(o.items) ? o.items : []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(", ");
     const estDate = o.estimated_delivery_date ? String(o.estimated_delivery_date).slice(0, 10) : "";
+    const isDelivered = String(o.status || "").toLowerCase() === "delivered";
+    const deliveredReviewHtml = isDelivered
+      ? `<div class="delivered-review-box">
+           <span class="delivered-review-note">✓ Delivered</span>
+           <button type="button" class="write-review-delivered-btn" onclick="openWriteReviewForDeliveredOrder('${escapeHtml(o.customer_name || "")}')">Write Review</button>
+         </div>`
+      : "";
     return `
       <div class="track-order-item">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
@@ -7517,9 +7730,19 @@ async function searchOrdersByEmail() {
         <div style="margin-bottom:4px"><b>Items:</b> ${itemsList}</div>
         <div style="margin-bottom:4px"><b>Estimated Delivery:</b> ${estDate ? `<span style="color:var(--ok);font-weight:800">${escapeHtml(estDate)}</span>` : `<span style="color:var(--muted)">Will be scheduled shortly</span>`}</div>
         <div><b>Total:</b> <b>${money(o.total)}</b></div>
+        ${deliveredReviewHtml}
       </div>
     `;
   }).join("");
+}
+
+function openWriteReviewForDeliveredOrder(customerName = "") {
+  closeTrackPage();
+  openAddReviewForm(null);
+  const nameInp = document.getElementById("reviewName");
+  if (nameInp && customerName && !nameInp.value.trim()) {
+    nameInp.value = customerName;
+  }
 }
 
 function openAddReviewForm(ev) {

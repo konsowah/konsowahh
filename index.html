@@ -4394,6 +4394,381 @@
     .hero-showcase-box.hero-pending { visibility: hidden !important; }
   .hero-showcase-box.hero-empty { display: none !important; }
   .rev-summary-left.rev-pending { visibility: hidden !important; }
+
+/* =========================================================
+   FULL DEDICATED PRODUCT DETAIL PAGE (PDP)
+   ========================================================= */
+.product-detail-page {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(56,16,54,.09), transparent 38%),
+    radial-gradient(circle at 90% 8%, rgba(124,176,107,.09), transparent 40%),
+    linear-gradient(180deg, #faf6f8 0%, #f2e8ef 100%);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 110px;
+}
+.product-detail-page.show { display: block; }
+.pdp-shell { max-width: 1120px; margin: 0 auto; }
+
+.pdp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #ccb5c5;
+}
+.pdp-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ns-muted);
+}
+.pdp-breadcrumb button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ns-plum);
+  font-weight: 800;
+  text-decoration: underline;
+}
+.pdp-breadcrumb button:hover { color: var(--ns-pistachio-deep); }
+
+.pdp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 32px;
+  align-items: start;
+}
+.pdp-gallery-stage {
+  position: relative;
+  aspect-ratio: 4 / 4.2;
+  background: #fffdfe;
+  border: 1px solid #b08fa7;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--ns-shadow);
+}
+.pdp-gallery-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdp-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.pdp-thumbs button {
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 2px solid #ccb5c5;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.pdp-thumbs button.active { border-color: var(--ns-pistachio); }
+.pdp-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+
+.pdp-stock-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ns-pistachio-deep);
+  margin-bottom: 8px;
+}
+.pdp-stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ns-pistachio);
+}
+.pdp-stock-line.out { color: var(--danger); }
+.pdp-stock-line.out .pdp-stock-dot { background: var(--danger); }
+
+.pdp-title {
+  margin: 0 0 10px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(32px, 4.5vw, 44px);
+  line-height: 1.08;
+  font-weight: 700;
+  color: var(--ns-plum-deep);
+}
+.pdp-lead-desc {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ns-muted);
+}
+.pdp-price-note {
+  font-size: 12.5px;
+  color: var(--ns-muted);
+  margin: -6px 0 18px;
+  font-weight: 600;
+}
+
+.pdp-qty-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ns-plum-deep);
+  margin-bottom: 7px;
+}
+.pdp-qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #b08fa7;
+  background: #fffdfe;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+.pdp-qty-control button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ns-plum-deep);
+}
+.pdp-qty-control button:hover { background: var(--ns-pistachio-pale); color: var(--ns-pistachio-deep); }
+.pdp-qty-control span {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.pdp-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.pdp-btn-bag {
+  width: 100%;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--ns-plum), var(--ns-plum-deep));
+  color: #fff9fc;
+  border: 1px solid rgba(227,180,80,.65);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+.pdp-btn-bag:hover {
+  background: linear-gradient(135deg, var(--ns-burgundy), var(--ns-plum-deep));
+  border-color: var(--ns-pistachio-bright);
+}
+.pdp-btn-buy {
+  width: 100%;
+  padding: 14px 18px;
+  background: #fffdfe;
+  color: var(--ns-plum-deep);
+  border: 1.5px solid var(--ns-plum-deep);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.pdp-btn-buy:hover {
+  background: var(--ns-pistachio-pale);
+  border-color: var(--ns-pistachio);
+  color: var(--ns-pistachio-deep);
+}
+
+.pdp-policy-notice {
+  background: #fcf8fa;
+  border: 1px solid #ccb5c5;
+  border-left: 3px solid var(--ns-gold);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ns-muted);
+  margin-bottom: 18px;
+}
+
+.pdp-accordions {
+  border-top: 1px solid #ccb5c5;
+  margin-top: 8px;
+}
+.pdp-acc-item { border-bottom: 1px solid #ccb5c5; }
+.pdp-acc-btn {
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 15px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ns-plum-deep);
+  text-align: left;
+}
+.pdp-acc-panel {
+  display: none;
+  padding: 0 4px 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ns-muted);
+}
+.pdp-acc-item.open .pdp-acc-panel { display: block; }
+.pdp-acc-panel ul { margin: 0; padding-left: 18px; }
+.pdp-acc-panel li { margin-bottom: 5px; }
+
+.pdp-section-box {
+  margin-top: 38px;
+  background: #fffdfe;
+  border: 1px solid #b08fa7;
+  border-radius: 6px;
+  padding: 24px 22px;
+  box-shadow: var(--ns-shadow);
+}
+.pdp-fbt-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.pdp-fbt-card {
+  position: relative;
+  border: 1.5px solid #ccb5c5;
+  border-radius: 6px;
+  padding: 10px;
+  background: #fcf8fa;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.pdp-fbt-card.checked {
+  border-color: var(--ns-pistachio);
+  background: var(--ns-pistachio-pale);
+}
+.pdp-fbt-check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #fff;
+  border: 1.5px solid #b08fa7;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #fff;
+}
+.pdp-fbt-card.checked .pdp-fbt-check {
+  background: var(--ns-gold);
+  border-color: var(--ns-gold);
+}
+.pdp-fbt-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.pdp-fbt-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid #ccb5c5;
+}
+.pdp-btn-bundle {
+  background: linear-gradient(135deg, var(--ns-gold), #8f6218);
+  color: #fffdf9;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 26px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.pdp-look-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+}
+.pdp-look-chip {
+  padding: 6px 12px;
+  border: 1px solid #b08fa7;
+  border-radius: 4px;
+  background: #fcf8fa;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ns-plum-deep);
+}
+.pdp-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.pdp-spec-tile {
+  background: #fcf8fa;
+  border: 1px solid #ccb5c5;
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+.pdp-spec-tile span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ns-burgundy);
+  margin-bottom: 4px;
+}
+.pdp-spec-tile strong {
+  font-size: 13.5px;
+  color: var(--ns-plum-deep);
+}
+
+.pdp-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 46;
+  background: rgba(252, 248, 250, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1.5px solid #b08fa7;
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 -10px 26px -16px rgba(31, 6, 30, 0.35);
+}
+.product-detail-page.show .pdp-sticky-bar { display: flex; }
+
+@media (max-width: 820px) {
+  .pdp-hero-grid { grid-template-columns: 1fr; gap: 20px; }
+  .pdp-fbt-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdp-specs-grid { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -5380,6 +5755,12 @@
   </div>
 </section>
 
+<section class="product-detail-page" id="productDetailPage" aria-label="Product Detail Page">
+  <div class="pdp-shell" id="pdpContent"></div>
+  <div class="pdp-sticky-bar" id="pdpStickyBar"></div>
+</section>
+
+
 <section class="contact-page" id="contactInfoPage" aria-label="Powered By Konsowah Info Card">
   <div class="track-shell" style="max-width:640px">
     <div class="track-page-head">
@@ -5594,6 +5975,7 @@ function syncBodyScrollLock() {
     document.getElementById("checkoutPage")?.classList.contains("show") ||
     document.getElementById("trackPage")?.classList.contains("show") ||
     document.getElementById("categoryPage")?.classList.contains("show") ||
+    document.getElementById("productDetailPage")?.classList.contains("show") ||
     document.getElementById("contactInfoPage")?.classList.contains("show") ||
     document.getElementById("reviewOverlayPage")?.classList.contains("show") ||
     document.getElementById("modalWrap")?.classList.contains("show") ||
@@ -9306,70 +9688,351 @@ setInterval(() => {
   products.forEach(p => { if (!hoveredSet.has(p.id) && getImgs(p).length > 1) swapCardImage(p); });
 }, 2600);
 
+let pdpProductId = null;
+let pdpImgIndex = 0;
+let pdpQuantity = 1;
+let pdpSelectedBundleIds = new Set();
+
 function openDetails(id) {
-  const p = products.find(item => item.id === id);
+  const p = products.find(item => String(item.id) === String(id));
   if (!p) return;
-  activeModalId = id;
-  activeModalImg = (cardIdxMap[id] || 0) % getImgs(p).length;
-  renderDetailsModal(p);
-  document.getElementById("modalWrap").classList.add("show");
-}
+  pdpProductId = p.id;
+  pdpImgIndex = (cardIdxMap[p.id] || 0) % getImgs(p).length;
+  pdpQuantity = 1;
 
-function renderDetailsModal(p) {
-  const imgs = getImgs(p);
-  activeModalImg = activeModalImg % imgs.length;
-  const st = getStock(p);
-  const out = st <= 0;
-  const s = getSaleInfo(p);
-  const stockClass = out ? "out" : st <= 3 ? "low" : "";
-  const stockText = out ? "Out of Stock" : st <= 3 ? `Hurry, only ${st} left in stock!` : `In Stock (${st} available)`;
+  const companions = products
+    .filter(item => String(item.id) !== String(p.id) && getStock(item) > 0)
+    .slice(0, 2);
+  pdpSelectedBundleIds = new Set([String(p.id), ...companions.map(c => String(c.id))]);
 
-  document.getElementById("modal").innerHTML = `
-    <div class="pd-head">
-      <h2 class="pd-title">${escapeHtml(p.name)}</h2>
-      <button type="button" class="x-btn pd-close" onclick="closeDetails()" aria-label="Close">×</button>
-    </div>
-    <div class="pd-body">
-      <div class="pd-media">
-        <div class="stage">
-          <img src="${escapeHtml(imgs[activeModalImg])}" alt="${escapeHtml(p.name)}">
-          ${imgs.length > 1 ? `
-            <button type="button" class="arrow-btn prev-pos" onclick="stepModalImg(-1)" aria-label="Previous photo">‹</button>
-            <button type="button" class="arrow-btn next-pos" onclick="stepModalImg(1)" aria-label="Next photo">›</button>
-          ` : ""}
-          <span class="stage-tag">${activeModalImg + 1} / ${imgs.length}</span>
-        </div>
-        ${imgs.length > 1 ? `<div class="strip">${imgs.map((src, i) => `<button type="button" class="${i === activeModalImg ? "active" : ""}" onclick="pickModalImg(${i})"><img src="${escapeHtml(src)}" alt="Thumbnail ${i + 1}"></button>`).join("")}</div>` : ""}
-      </div>
-      <div class="pd-info">
-        <div class="card-cat">${escapeHtml(p.category)}${s.hasSale ? ` • ${escapeHtml(s.badgeText)}` : ""}</div>
-        ${priceHtml(p, true)}
-        <div class="pd-stock ${stockClass}">${stockText}</div>
-        <p class="pd-desc">${escapeHtml(p.desc)}</p>
-        <button type="button" class="btn-add pd-add" onclick="addToCart(${p.id});closeDetails();" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "Add to Cart"}</button>
-      </div>
-    </div>
-  `;
-}
+  closeCart();
+  closeTrackPage();
+  closeContactInfoPage();
+  renderProductDetailPage(p);
 
-function stepModalImg(dir) {
-  const p = products.find(item => item.id === activeModalId);
-  if (!p) return;
-  const len = getImgs(p).length;
-  activeModalImg = (activeModalImg + dir + len) % len;
-  renderDetailsModal(p);
-}
-
-function pickModalImg(i) {
-  const p = products.find(item => item.id === activeModalId);
-  if (!p) return;
-  activeModalImg = i;
-  renderDetailsModal(p);
+  const page = document.getElementById("productDetailPage");
+  page.classList.add("show");
+  page.scrollTop = 0;
+  if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
 }
 
 function closeDetails() {
-  document.getElementById("modalWrap").classList.remove("show");
-  activeModalId = null;
+  const page = document.getElementById("productDetailPage");
+  if (page) page.classList.remove("show");
+  const modalWrap = document.getElementById("modalWrap");
+  if (modalWrap) modalWrap.classList.remove("show");
+  pdpProductId = null;
+  if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
+}
+
+function stepPdpImg(dir) {
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  const len = getImgs(p).length;
+  pdpImgIndex = (pdpImgIndex + dir + len) % len;
+  renderProductDetailPage(p);
+}
+
+function pickPdpImg(idx) {
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  pdpImgIndex = idx;
+  renderProductDetailPage(p);
+}
+
+function changePdpQty(delta) {
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  const maxSt = Math.max(1, getStock(p));
+  pdpQuantity = Math.max(1, Math.min(maxSt, pdpQuantity + delta));
+  const valEl = document.getElementById("pdpQtyValue");
+  if (valEl) valEl.textContent = pdpQuantity;
+}
+
+function addPdpItemToCart(openCheckoutAfter = false) {
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  const st = getStock(p);
+  if (st <= 0) { showToast("This item is currently out of stock"); return; }
+  const found = cart.find(item => String(item.id) === String(p.id));
+  const currentQty = found ? found.qty : 0;
+  const addable = Math.min(pdpQuantity, st - currentQty);
+  if (addable <= 0) { showToast(`Only ${st} available in stock`); return; }
+
+  if (found) {
+    found.qty += addable;
+    found.snapshot = makeProductSnapshot(p);
+  } else {
+    cart.push({ id: p.id, qty: addable, snapshot: makeProductSnapshot(p) });
+  }
+  saveCart();
+  renderCart();
+  if (openCheckoutAfter) {
+    closeDetails();
+    openCheckoutPage();
+  } else {
+    showToast(`Added ${addable} × ${p.name} to Cart ✓`);
+  }
+}
+
+function toggleFbtSelection(prodId) {
+  const key = String(prodId);
+  if (pdpSelectedBundleIds.has(key)) pdpSelectedBundleIds.delete(key);
+  else pdpSelectedBundleIds.add(key);
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (p) renderProductDetailPage(p);
+}
+
+function addSelectedBundleToCart() {
+  let addedCount = 0;
+  pdpSelectedBundleIds.forEach(idStr => {
+    const item = products.find(pr => String(pr.id) === idStr);
+    if (!item || getStock(item) <= 0) return;
+    const found = cart.find(c => String(c.id) === idStr);
+    if (found) {
+      if (found.qty + 1 <= getStock(item)) {
+        found.qty += 1;
+        found.snapshot = makeProductSnapshot(item);
+        addedCount++;
+      }
+    } else {
+      cart.push({ id: item.id, qty: 1, snapshot: makeProductSnapshot(item) });
+      addedCount++;
+    }
+  });
+  saveCart();
+  renderCart();
+  if (addedCount > 0) showToast(`Added ${addedCount} matching pieces to Cart ✓`);
+}
+
+function renderProductDetailPage(p) {
+  const imgs = getImgs(p);
+  pdpImgIndex = pdpImgIndex % imgs.length;
+  const st = getStock(p);
+  const out = st <= 0;
+  const s = getSaleInfo(p);
+
+  const companions = products
+    .filter(item => String(item.id) !== String(p.id) && getStock(item) > 0)
+    .slice(0, 2);
+  const bundleItems = [p, ...companions];
+  let bundleTotal = 0;
+  let selectedCount = 0;
+  bundleItems.forEach(b => {
+    if (pdpSelectedBundleIds.has(String(b.id))) {
+      bundleTotal += getSaleInfo(b).finalPrice;
+      selectedCount++;
+    }
+  });
+
+  const relatedItems = products
+    .filter(item => String(item.id) !== String(p.id))
+    .slice(0, 4);
+
+  const latestReviews = (reviews || []).slice(0, 3);
+
+  document.getElementById("pdpContent").innerHTML = `
+    <div class="pdp-topbar">
+      <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
+        <button type="button" onclick="closeDetails(); closeCategoryPage();">Home</button>
+        <span>/</span>
+        <button type="button" onclick="closeDetails(); openCategoryPage('${jsAttrStr(p.category)}');">${escapeHtml(p.category)}</button>
+        <span>/</span>
+        <span>${escapeHtml(p.name)}</span>
+      </nav>
+      <button type="button" class="checkout-back-btn" onclick="closeDetails()">← Back</button>
+    </div>
+
+    <div class="pdp-hero-grid">
+      <div>
+        <div class="pdp-gallery-stage">
+          <img src="${escapeHtml(imgs[pdpImgIndex])}" alt="${escapeHtml(p.name)}">
+          ${imgs.length > 1 ? `
+            <button type="button" class="arrow-btn prev-pos" onclick="stepPdpImg(-1)">‹</button>
+            <button type="button" class="arrow-btn next-pos" onclick="stepPdpImg(1)">›</button>
+          ` : ""}
+          <span class="stage-tag">${pdpImgIndex + 1} / ${imgs.length}</span>
+        </div>
+        ${imgs.length > 1 ? `
+          <div class="pdp-thumbs">
+            ${imgs.map((src, idx) => `
+              <button type="button" class="${idx === pdpImgIndex ? "active" : ""}" onclick="pickPdpImg(${idx})">
+                <img src="${escapeHtml(src)}" alt="Photo ${idx + 1}">
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+
+      <div>
+        <div class="pdp-stock-line ${out ? "out" : ""}">
+          <span class="pdp-stock-dot"></span>
+          <span>${out ? "Out of stock" : `In stock (${st} available)`}</span>
+        </div>
+        <h1 class="pdp-title">${escapeHtml(p.name)}</h1>
+        <p class="pdp-lead-desc">${escapeHtml(p.desc || "A polished accessory selected for refined everyday styling, gifting moments, and quiet premium shine.")}</p>
+
+        ${priceHtml(p, true)}
+        <div class="pdp-price-note">Includes premium packaging, pouch, and care details</div>
+
+        <label class="pdp-qty-label">Quantity</label>
+        <div class="pdp-qty-control">
+          <button type="button" onclick="changePdpQty(-1)" ${out ? "disabled" : ""}>−</button>
+          <span id="pdpQtyValue">${pdpQuantity}</span>
+          <button type="button" onclick="changePdpQty(1)" ${out ? "disabled" : ""}>+</button>
+        </div>
+
+        <div class="pdp-cta-stack">
+          <button type="button" class="pdp-btn-bag" onclick="addPdpItemToCart(false)" ${out ? "disabled" : ""}>
+            ${out ? "Out of Stock" : "🛍️ Add to Cart"}
+          </button>
+          <button type="button" class="pdp-btn-buy" onclick="addPdpItemToCart(true)" ${out ? "disabled" : ""}>
+            BUY IT NOW
+          </button>
+        </div>
+
+        <div class="pdp-policy-notice">
+          Please review size, color, and product details before checkout. Defective, damaged, missing, or wrong items are handled according to store policy.
+        </div>
+
+        <div class="pdp-accordions">
+          <div class="pdp-acc-item open">
+            <button type="button" class="pdp-acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>Product details</span><span>− / +</span>
+            </button>
+            <div class="pdp-acc-panel">
+              ${escapeHtml(p.desc || "Curated NS Accessories piece crafted for everyday elegance and effortless layering.")}
+            </div>
+          </div>
+
+          <div class="pdp-acc-item open">
+            <button type="button" class="pdp-acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>Materials and quality</span><span>− / +</span>
+            </button>
+            <div class="pdp-acc-panel">
+              <ul>
+                <li>Premium gold-plated or silver-plated finish</li>
+                <li>Crafted with a smooth polished surface and refined detail</li>
+                <li>Flexible or easy-to-wear sizing where applicable</li>
+                <li>Inspected before packing and shipping</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pdp-acc-item">
+            <button type="button" class="pdp-acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>Care instructions</span><span>− / +</span>
+            </button>
+            <div class="pdp-acc-panel">
+              Keep away from perfume, lotion, water, sweat, chemicals, sanitizers, and cleaning products. Put the piece on after beauty products, take it off before showering or sleeping, and store it in its pouch or box.
+            </div>
+          </div>
+
+          <div class="pdp-acc-item">
+            <button type="button" class="pdp-acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>Delivery and payment</span><span>− / +</span>
+            </button>
+            <div class="pdp-acc-panel">
+              Cash on delivery &amp; InstaPay / Telda are available across Egypt. Delivery timing and fees appear at checkout by governorate (Free shipping on orders 2,000+ EGP).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${bundleItems.length > 1 ? `
+      <div class="pdp-section-box">
+        <span class="sec-kicker">PAIRS BEAUTIFULLY</span>
+        <h2 style="margin:2px 0 4px;font-size:30px;color:var(--ns-plum-deep)">Frequently bought together</h2>
+        <p style="margin:0;font-size:13px;color:var(--ns-muted)">Select the matching pieces you want and add the set in one step.</p>
+
+        <div class="pdp-fbt-row">
+          ${bundleItems.map((b, i) => {
+            const isChecked = pdpSelectedBundleIds.has(String(b.id));
+            const bSale = getSaleInfo(b);
+            return `
+              <div class="pdp-fbt-card ${isChecked ? "checked" : ""}" onclick="toggleFbtSelection('${jsAttrStr(b.id)}')">
+                <span class="pdp-fbt-check">${isChecked ? "✓" : ""}</span>
+                <img src="${escapeHtml(getImgs(b)[0])}" alt="${escapeHtml(b.name)}">
+                <div style="font-weight:800;font-size:13.5px;color:var(--ns-plum-deep)">${i === 0 ? "This piece" : escapeHtml(b.name)}</div>
+                <div style="font-size:11.5px;color:var(--ns-muted)">${escapeHtml(b.category)}</div>
+                <div style="font-weight:800;font-size:14px;color:var(--ns-burgundy);margin-top:4px">${money(bSale.finalPrice)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="pdp-fbt-summary">
+          <div>
+            <div style="font-size:12px;color:var(--ns-muted);font-weight:700">Total price (${selectedCount} selected):</div>
+            <div style="font-size:22px;font-weight:800;color:var(--ns-plum-deep)">${money(bundleTotal)}</div>
+          </div>
+          <button type="button" class="pdp-btn-bundle" onclick="addSelectedBundleToCart()" ${selectedCount === 0 ? "disabled" : ""}>
+            Add all ${selectedCount} to Cart
+          </button>
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="pdp-section-box">
+      <span class="sec-kicker">CURATED PAIRING</span>
+      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">Complete the look.</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">Selected pieces to layer beautifully, gift easily, and complete the same polished shine.</p>
+      <div class="pdp-look-chips">
+        <span class="pdp-look-chip">✦ Selected to layer well</span>
+        <span class="pdp-look-chip">✦ Gift-ready packaging</span>
+        <span class="pdp-look-chip">✦ Cash on delivery &amp; InstaPay</span>
+      </div>
+      <div class="grid-products">
+        ${relatedItems.map(productCardHTML).join("")}
+      </div>
+    </div>
+
+    <div class="pdp-section-box">
+      <span class="sec-kicker">SCALE AND STYLING</span>
+      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">See the real feel before you order.</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">Clear photos, close details, and accurate descriptions so you can judge shine, size, and styling before checkout.</p>
+      <div class="pdp-specs-grid">
+        <div class="pdp-spec-tile"><span>Fit</span><strong>Flexible / easy to wear</strong></div>
+        <div class="pdp-spec-tile"><span>Best for</span><strong>Daily looks, gifts, and occasions</strong></div>
+        <div class="pdp-spec-tile"><span>Before shipping</span><strong>Checked and packed carefully</strong></div>
+      </div>
+    </div>
+
+    <div class="pdp-section-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <span class="sec-kicker">CUSTOMER PROOF</span>
+          <h2 style="margin:2px 0 0;font-size:28px;color:var(--ns-plum-deep)">Real reviews only.</h2>
+        </div>
+        <button type="button" class="rev-write-btn" onclick="openAddReviewForm(null)">Write a Review</button>
+      </div>
+      <div class="reviews-grid">
+        ${latestReviews.length ? latestReviews.map(r => `
+          <div class="rev-card">
+            <div>
+              <div class="rev-card-top">
+                <strong>${escapeHtml(r.name)}</strong>
+                <span class="rev-date">${escapeHtml(r.date || "")}</span>
+              </div>
+              <span class="stars">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
+              <p>${escapeHtml(r.text)}</p>
+            </div>
+          </div>
+        `).join("") : '<div class="empty-msg" style="grid-column:1/-1">No customer reviews yet.</div>'}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("pdpStickyBar").innerHTML = `
+    <div>
+      <div style="font-weight:800;font-size:14px;color:var(--ns-plum-deep)">${escapeHtml(p.name)}</div>
+      <div style="font-weight:800;font-size:13px;color:var(--ns-burgundy)">${money(s.finalPrice)}</div>
+    </div>
+    <button type="button" class="btn-add" style="padding:10px 22px;max-width:200px" onclick="addPdpItemToCart(false)" ${out ? "disabled" : ""}>
+      ${out ? "Out of Stock" : "Add to Cart"}
+    </button>
+  `;
 }
 
 function addToCart(id) {

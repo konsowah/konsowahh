@@ -893,16 +893,23 @@
       color: var(--brown-deep);
     }
     .cat-photo-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 6px;
-      padding-top: 7px;
-      border-top: 1px solid rgba(203, 180, 148, 0.55);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(203, 180, 148, 0.55);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+   }
+   .cat-photo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+   }
     .cat-photo-cta {
       color: var(--brown);
       font-weight: 800;
@@ -6739,7 +6746,9 @@ function renderCategoryShowcase() {
     const count = getProductsForCategory(catName).length;
     const title = isAll ? "ALL" : catName;
     const kicker = isAll ? "Complete Catalog" : "Collection";
-    const sub = isAll ? "Explore every piece across all categories" : `Explore ${catName.toLowerCase()} & statement pieces`;
+    const sub = isAll
+      ? "Explore every piece across all categories"
+      : `Explore ${catName.toLowerCase()} & statement pieces`;
     const mediaHtml = renderCategoryCardMedia(catName, title);
     return `
       <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
@@ -6747,12 +6756,14 @@ function renderCategoryShowcase() {
         <div class="cat-photo-scrim">
           <div class="cat-photo-badge-row">
             <span class="cat-photo-kicker">${escapeHtml(kicker)}</span>
-            <span class="cat-photo-pill">${count} ${count === 1 ? "piece" : "pieces"}</span>
           </div>
           <h3 class="cat-photo-title">${escapeHtml(title)}</h3>
           <div class="cat-photo-sub">
             <span>${escapeHtml(sub)}</span>
-            <span class="cat-photo-cta">Explore →</span>
+            <span class="cat-photo-actions">
+              <span class="cat-photo-pill">${count} ${count === 1 ? "piece" : "pieces"}</span>
+              <span class="cat-photo-cta">Explore →</span>
+            </span>
           </div>
         </div>
       </article>

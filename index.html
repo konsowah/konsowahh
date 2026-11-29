@@ -799,14 +799,24 @@
       overflow: hidden;
       background: var(--bg-warm, #f6f0e6);
     }
+    .cat-conveyor-track {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
     .cat-photo-strip-slice {
       position: relative;
-      flex: 1 1 0;
-      min-width: 0;
+      flex: 0 0 33.3333%;
+      width: 33.3333%;
+      min-width: 33.3333%;
       height: 100%;
       overflow: hidden;
       border-right: 1px solid rgba(255, 253, 249, 0.36);
-      transition: flex 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      filter: brightness(0.97);
+      transition: filter 0.25s ease;
     }
     .cat-photo-strip-slice:last-child {
       border-right: 0;
@@ -819,11 +829,13 @@
       display: block;
     }
     .cat-photo-card:hover .cat-photo-strip-slice {
-      filter: brightness(0.95);
+      filter: brightness(1.02);
     }
-    .cat-photo-card:hover .cat-photo-strip-slice:hover {
-      flex: 1.45 1 0;
-      filter: brightness(1.04);
+    @media (prefers-reduced-motion: reduce) {
+      .cat-conveyor-track {
+        transform: none !important;
+        transition: none !important;
+      }
     }
     .cat-mode-badge {
       display: inline-flex;
@@ -848,14 +860,14 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      backdrop-filter: blur(1.5px);
-      -webkit-backdrop-filter: blur(1.5px);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
       background: rgba(255, 253, 249, 0.06);
       transition: backdrop-filter 0.26s ease, background 0.26s ease;
     }
     .cat-photo-card:hover .cat-photo-blur-layer {
-      backdrop-filter: blur(1.5px);
-      -webkit-backdrop-filter: blur(1.5px);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
       background: rgba(237, 245, 234, 0.08);
     }
 
@@ -4700,6 +4712,34 @@
           </div>
         </div>
 
+        <div class="admin-card" style="margin-top:14px">
+          <h3>🔥 إدارة كاتيجوري العروض (Sales) — الاسم والصورة</h3>
+          <p class="note-txt" style="margin:0 0 10px">عدّل اسم العرض الذي يظهر للعملاء (الافتراضي <b>Sales</b>) مع الحفاظ على ربطه التلقائي بالمنتجات المخفضة، واختر بين <b>3 صور متحركة لليمين</b> أو <b>تثبيت صورة واحدة</b>.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button type="button" class="sale-edit-btn cat-mode-btn-active" id="salesModeStripBtn" onclick="setSalesCategoryDisplayMode('strip')">🎞️ عرض متحرك (3 صور لليمين)</button>
+            <button type="button" class="sale-edit-btn" id="salesModeFixedBtn" onclick="setSalesCategoryDisplayMode('fixed')">📌 تثبيت صورة واحدة</button>
+          </div>
+          <div class="inp-row">
+            <div class="inp-group">
+              <label for="admSalesCatLabel">اسم العرض للعملاء (Sales)</label>
+              <input id="admSalesCatLabel" placeholder="مثال: Sales أو عروض وتخفيضات" oninput="refreshSalesCategoryFormPreview()">
+            </div>
+            <div class="inp-group">
+              <label for="admSalesCatFile">رفع صورة ثابتة لـ Sales</label>
+              <input id="admSalesCatFile" type="file" accept="image/*" onchange="handleSalesCategoryFileInput(event)">
+            </div>
+          </div>
+          <div class="inp-group">
+            <label for="admSalesCatUrl">أو رابط صورة ثابتة لـ Sales (URL)</label>
+            <input id="admSalesCatUrl" placeholder="https://example.com/sales-cover.jpg" oninput="refreshSalesCategoryFormPreview()">
+          </div>
+          <div class="preview-strip" id="admSalesCatPreview" style="margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveSalesCategorySettingsFromAdmin()">💾 حفظ إعدادات Sales للجميع ✓</button>
+            <button type="button" class="del-btn" style="padding:10px 12px" onclick="clearSalesCategoryCoverFromAdmin()">إزالة الصورة والعودة للعرض المتحرك</button>
+          </div>
+        </div>
+
         <div class="admin-card">
           <h3>📋 قائمة الأقسام وصورها</h3>
           <div class="manage-list" id="admCategoriesList" style="max-height:430px"></div>
@@ -6036,6 +6076,22 @@ async function loadSharedLogo() {
     } else {
       applyAllCategoryCover("");
     }
+    const salesLabelFromDb = typeof data.sales_category_label === "string"
+      ? data.sales_category_label
+      : (data.console_info && typeof data.console_info.salesCategoryLabel === "string"
+          ? data.console_info.salesCategoryLabel
+          : "Sales");
+    const salesImgFromDb = typeof data.sales_category_image === "string"
+      ? data.sales_category_image
+      : (data.console_info && typeof data.console_info.salesCategoryImage === "string"
+          ? data.console_info.salesCategoryImage
+          : "");
+    const salesModeFromDb = typeof data.sales_category_mode === "string"
+      ? data.sales_category_mode
+      : (data.console_info && typeof data.console_info.salesCategoryMode === "string"
+          ? data.console_info.salesCategoryMode
+          : (salesImgFromDb ? "fixed" : "strip"));
+    applySalesCategorySettings(salesLabelFromDb, salesImgFromDb, salesModeFromDb);
     if (data.console_info && typeof data.console_info === "object") {
       applyConsoleInfoData(data.console_info);
     } else {
@@ -6154,9 +6210,22 @@ async function loadCategoriesFromDatabase() {
 }
 
 const SALES_CATEGORY = "Sales";
+let customSalesCategoryLabel = "Sales";
+let customSalesCategoryPhoto = "";
+let customSalesCategoryMode = "strip";
+let uploadedSalesCategoryImg = "";
 
 function isSalesCategoryName(name) {
-  return String(name || "").trim().toLowerCase() === SALES_CATEGORY.toLowerCase();
+  const clean = String(name || "").trim().toLowerCase();
+  if (!clean) return false;
+  if (clean === SALES_CATEGORY.toLowerCase()) return true;
+  const activeLabel = String(customSalesCategoryLabel || "").trim().toLowerCase();
+  return Boolean(activeLabel && clean === activeLabel);
+}
+
+function getSalesDisplayLabel() {
+  const clean = String(customSalesCategoryLabel || "").trim();
+  return clean || SALES_CATEGORY;
 }
 
 function getAllAvailableCategories() {
@@ -6674,6 +6743,9 @@ function getCategoryDisplayMode(catName) {
   if ((catName || "").toUpperCase() === ALL_CATEGORY) {
     return customAllCategoryMode === "fixed" && customAllCategoryPhoto ? "fixed" : "strip";
   }
+  if (isSalesCategoryName(catName)) {
+    return customSalesCategoryMode === "fixed" && customSalesCategoryPhoto ? "fixed" : "strip";
+  }
   const catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
   const localMode = catObj ? localCategoryModeOverrides[catObj.id] : null;
   const dbMode = catObj && (catObj.image_mode === "fixed" || catObj.image_mode === "strip") ? catObj.image_mode : null;
@@ -6721,28 +6793,213 @@ async function pinCategoryPhotoFromAdmin(catId, catName) {
   showToast(`ارفع أو أدخل رابط صورة لقسم "${catName}" لتثبيتها.`);
 }
 
+function syncSalesModeButtonsUi() {
+  const stripBtn = document.getElementById("salesModeStripBtn");
+  const fixedBtn = document.getElementById("salesModeFixedBtn");
+  const isFixed = customSalesCategoryMode === "fixed" && Boolean((customSalesCategoryPhoto || "").trim());
+  if (stripBtn) stripBtn.classList.toggle("cat-mode-btn-active", !isFixed);
+  if (fixedBtn) fixedBtn.classList.toggle("cat-mode-btn-active", isFixed);
+}
+
+function populateAdminSalesCategoryForm() {
+  const labelInp = document.getElementById("admSalesCatLabel");
+  if (labelInp && document.activeElement !== labelInp) {
+    labelInp.value = getSalesDisplayLabel();
+  }
+  const urlInp = document.getElementById("admSalesCatUrl");
+  if (urlInp && !uploadedSalesCategoryImg && document.activeElement !== urlInp) {
+    urlInp.value = (customSalesCategoryPhoto || "").startsWith("data:") ? "" : (customSalesCategoryPhoto || "");
+  }
+  syncSalesModeButtonsUi();
+  refreshSalesCategoryFormPreview();
+}
+
+function refreshSalesCategoryFormPreview() {
+  const prev = document.getElementById("admSalesCatPreview");
+  if (!prev) return;
+  const urlVal = document.getElementById("admSalesCatUrl")?.value.trim() || "";
+  const saleItems = getProductsForCategory(SALES_CATEGORY);
+  const fallbackSaleImg = saleItems.length ? (getRealImgs(saleItems[0])[0] || "") : (products.length ? (getRealImgs(products[0])[0] || "") : "");
+  const activeSrc = uploadedSalesCategoryImg || urlVal || customSalesCategoryPhoto || fallbackSaleImg;
+  prev.innerHTML = activeSrc ? `<img src="${escapeHtml(activeSrc)}" alt="Sales cover preview">` : "";
+}
+
+function handleSalesCategoryFileInput(e) {
+  const file = (e.target.files || [])[0];
+  if (!file) { uploadedSalesCategoryImg = ""; refreshSalesCategoryFormPreview(); return; }
+  resizeImageToDataUrl(file, 950, 0.82).then(dataUrl => {
+    uploadedSalesCategoryImg = dataUrl;
+    refreshSalesCategoryFormPreview();
+  });
+}
+
+function applySalesCategorySettings(labelVal, imgVal, modeVal = null) {
+  const cleanLabel = String(labelVal || "").trim() || SALES_CATEGORY;
+  const cleanImg = String(imgVal || "").trim();
+  customSalesCategoryLabel = cleanLabel;
+  customSalesCategoryPhoto = cleanImg;
+  if (modeVal === "strip" || modeVal === "fixed") {
+    customSalesCategoryMode = modeVal === "fixed" && cleanImg ? "fixed" : "strip";
+  } else {
+    customSalesCategoryMode = cleanImg ? "fixed" : "strip";
+  }
+  populateAdminSalesCategoryForm();
+  renderCategoryShowcase();
+  renderFooterCollectionLinks();
+  if (typeof syncSideNavDrawer === "function") syncSideNavDrawer();
+  if (document.getElementById("categoryPage")?.classList.contains("show") && activeCategoryPage) {
+    renderCategoryPageContent(activeCategoryPage);
+  }
+}
+
+async function saveSharedSalesCategorySettings(labelVal, imgVal, modeVal) {
+  const cleanLabel = String(labelVal || "").trim() || SALES_CATEGORY;
+  const cleanImg = String(imgVal || "").trim();
+  const effectiveMode = modeVal === "fixed" && cleanImg ? "fixed" : "strip";
+  const existing = await fetchStoreSettingsRow();
+  const mergedConsoleInfo = {
+    ...(existing && existing.console_info && typeof existing.console_info === "object" ? existing.console_info : getStoreConsoleData()),
+    salesCategoryLabel: cleanLabel,
+    salesCategoryImage: cleanImg,
+    salesCategoryMode: effectiveMode
+  };
+
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const payload = {
+      sales_category_label: cleanLabel,
+      sales_category_image: cleanImg,
+      sales_category_mode: effectiveMode,
+      console_info: mergedConsoleInfo
+    };
+    const { error } = await sb
+      .from("ns_store_settings")
+      .update(payload)
+      .eq("id", existing.id);
+    if (error && /sales_category_/i.test(error.message || "")) {
+      const { error: fallbackErr } = await sb
+        .from("ns_store_settings")
+        .update({ console_info: mergedConsoleInfo })
+        .eq("id", existing.id);
+      if (fallbackErr) throw fallbackErr;
+    } else if (error) {
+      throw error;
+    }
+  } else {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .insert([{
+        logo_url: logoValue || "",
+        console_info: mergedConsoleInfo
+      }]);
+    if (error) throw error;
+  }
+}
+
+async function setSalesCategoryDisplayMode(mode) {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  if (mode === "fixed") {
+    const urlVal = document.getElementById("admSalesCatUrl")?.value.trim() || "";
+    const candidate = uploadedSalesCategoryImg || urlVal || customSalesCategoryPhoto;
+    if (!candidate) {
+      alert("ارفع صورة أو أدخل رابط صورة لقسم Sales لتثبيتها.");
+      return;
+    }
+    await saveSalesCategorySettingsFromAdmin();
+    return;
+  }
+  try {
+    const labelVal = document.getElementById("admSalesCatLabel")?.value.trim() || getSalesDisplayLabel();
+    await saveSharedSalesCategorySettings(labelVal, customSalesCategoryPhoto || "", "strip");
+    applySalesCategorySettings(labelVal, customSalesCategoryPhoto || "", "strip");
+    showToast(`تم تفعيل العرض المتحرك (3 صور لليمين) لقسم "${labelVal}" ✓`);
+  } catch (err) {
+    alert("تعذر تحديث وضع قسم Sales: " + (err.message || err));
+  }
+}
+
+async function saveSalesCategorySettingsFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const labelVal = document.getElementById("admSalesCatLabel")?.value.trim() || getSalesDisplayLabel();
+  const urlVal = document.getElementById("admSalesCatUrl")?.value.trim() || "";
+  const rawImg = uploadedSalesCategoryImg || urlVal || customSalesCategoryPhoto;
+  const desiredMode = rawImg && customSalesCategoryMode !== "strip" ? "fixed" : (rawImg ? "fixed" : "strip");
+
+  try {
+    showToast("جاري حفظ إعدادات قسم Sales للجميع...");
+    let finalImg = rawImg;
+    if (rawImg && rawImg.startsWith("data:")) {
+      const uploaded = await uploadProductImagesToStorage([rawImg], "categories/sales-cover");
+      finalImg = uploaded[0] || rawImg;
+    }
+    await saveSharedSalesCategorySettings(labelVal, finalImg, desiredMode);
+    uploadedSalesCategoryImg = "";
+    const fileEl = document.getElementById("admSalesCatFile");
+    if (fileEl) fileEl.value = "";
+    applySalesCategorySettings(labelVal, finalImg, desiredMode);
+    showToast(`تم حفظ إعدادات "${labelVal}" للجميع ✓`);
+  } catch (err) {
+    alert("تعذر حفظ إعدادات Sales: " + (err.message || err));
+  }
+}
+
+async function clearSalesCategoryCoverFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  uploadedSalesCategoryImg = "";
+  const fileEl = document.getElementById("admSalesCatFile");
+  const urlEl = document.getElementById("admSalesCatUrl");
+  if (fileEl) fileEl.value = "";
+  if (urlEl) urlEl.value = "";
+  const labelVal = document.getElementById("admSalesCatLabel")?.value.trim() || getSalesDisplayLabel();
+  try {
+    await saveSharedSalesCategorySettings(labelVal, "", "strip");
+    applySalesCategorySettings(labelVal, "", "strip");
+    showToast(`تمت إزالة الصورة والعودة للعرض المتحرك لقسم "${labelVal}" ✓`);
+  } catch (err) {
+    alert("تعذر إزالة صورة Sales: " + (err.message || err));
+  }
+}
+
 function getCategoryStripImages(catName) {
   const list = getProductsForCategory(catName);
   const seen = new Set();
   const slices = [];
 
+  const pushUniqueImg = (src, alt) => {
+    const clean = String(src || "").trim();
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    slices.push({ src: clean, alt: alt || catName });
+  };
+
   list.forEach(p => {
     const imgs = getRealImgs(p);
-    const firstImg = (imgs[0] || "").trim();
-    if (firstImg && !seen.has(firstImg)) {
-      seen.add(firstImg);
-      slices.push({ src: firstImg, alt: p.name || catName });
-    }
+    if (imgs[0]) pushUniqueImg(imgs[0], p.name || catName);
   });
 
-  if (!isSalesCategoryName(catName) && !slices.length) {
-    products.forEach(p => {
-      const firstImg = (getRealImgs(p)[0] || "").trim();
-      if (firstImg && !seen.has(firstImg)) {
-        seen.add(firstImg);
-        slices.push({ src: firstImg, alt: p.name || catName });
-      }
+  if (slices.length < 3) {
+    list.forEach(p => {
+      getRealImgs(p).slice(1).forEach(extraImg => {
+        if (slices.length < 3) pushUniqueImg(extraImg, p.name || catName);
+      });
     });
+  }
+
+  if (slices.length < 3) {
+    products.forEach(p => {
+      getRealImgs(p).forEach(img => {
+        if (slices.length < 3) pushUniqueImg(img, p.name || catName);
+      });
+    });
+  }
+
+  if (slices.length > 0 && slices.length < 3) {
+    const baseLen = slices.length;
+    let cursor = 0;
+    while (slices.length < 3) {
+      const ref = slices[cursor % baseLen];
+      slices.push({ src: ref.src, alt: ref.alt });
+      cursor++;
+    }
   }
 
   return slices;
@@ -6759,13 +7016,16 @@ function renderCategoryCardMedia(catName, title) {
 
   const slices = getCategoryStripImages(catName);
   if (slices.length > 0) {
+    const trackItems = slices.length >= 3 ? [...slices, ...slices.slice(0, 3)] : slices;
     return `
       <div class="cat-photo-strip" aria-label="${escapeHtml(title)} products strip">
-        ${slices.map(sl => `
-          <div class="cat-photo-strip-slice">
-            <img src="${escapeHtml(sl.src)}" alt="${escapeHtml(sl.alt)}">
-          </div>
-        `).join("")}
+        <div class="cat-conveyor-track" data-cat-track="${escapeHtml(catName)}">
+          ${trackItems.map(sl => `
+            <div class="cat-photo-strip-slice">
+              <img src="${escapeHtml(sl.src)}" alt="${escapeHtml(sl.alt)}">
+            </div>
+          `).join("")}
+        </div>
       </div>
     `;
   }
@@ -6783,6 +7043,12 @@ function getCategoryCoverPhoto(catName) {
     const firstProdImg = products.length ? (getRealImgs(products[0])[0] || "") : "";
     return firstProdImg || "";
   }
+  if (isSalesCategoryName(catName)) {
+    if (customSalesCategoryPhoto) return customSalesCategoryPhoto;
+    const saleProd = getProductsForCategory(SALES_CATEGORY)[0];
+    if (saleProd) return getRealImgs(saleProd)[0] || "";
+    return "";
+  }
   const catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
   if (catObj && (catObj.image_url || "").trim()) return catObj.image_url.trim();
   const prodInCat = products.find(p => p.category.toLowerCase() === catName.toLowerCase());
@@ -6791,20 +7057,90 @@ function getCategoryCoverPhoto(catName) {
 }
 
 let storeDataLoaded = false;
+let categoryConveyorRafId = null;
+let categoryConveyorLastTs = 0;
+
+function stopCategoryConveyorLoop() {
+  if (categoryConveyorRafId !== null) {
+    cancelAnimationFrame(categoryConveyorRafId);
+    categoryConveyorRafId = null;
+  }
+  categoryConveyorLastTs = 0;
+}
+
+function startCategoryConveyorLoop() {
+  stopCategoryConveyorLoop();
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || document.hidden) return;
+
+  const tracks = Array.from(document.querySelectorAll(".cat-conveyor-track"));
+  if (!tracks.length) return;
+
+  const stateMap = new WeakMap();
+  const speedPxPerSec = 60;
+
+  tracks.forEach(track => {
+    const slices = track.querySelectorAll(".cat-photo-strip-slice");
+    if (slices.length < 4) return;
+    const halfCount = Math.floor(slices.length / 2);
+    let cycleWidth = 0;
+    for (let i = 0; i < halfCount; i++) {
+      cycleWidth += slices[i].getBoundingClientRect().width;
+    }
+    if (cycleWidth <= 0) return;
+    const initOffset = -cycleWidth;
+    stateMap.set(track, { offset: initOffset, cycleWidth });
+    track.style.transform = `translate3d(${initOffset.toFixed(2)}px, 0, 0)`;
+  });
+
+  const tick = (ts) => {
+    if (document.hidden) {
+      categoryConveyorRafId = null;
+      return;
+    }
+    if (!categoryConveyorLastTs) categoryConveyorLastTs = ts;
+    const dt = Math.min(0.05, Math.max(0, (ts - categoryConveyorLastTs) / 1000));
+    categoryConveyorLastTs = ts;
+
+    tracks.forEach(track => {
+      const st = stateMap.get(track);
+      if (!st || st.cycleWidth <= 0) return;
+      st.offset += speedPxPerSec * dt;
+      if (st.offset >= 0) {
+        st.offset -= st.cycleWidth;
+      }
+      track.style.transform = `translate3d(${st.offset.toFixed(2)}px, 0, 0)`;
+    });
+
+    categoryConveyorRafId = requestAnimationFrame(tick);
+  };
+
+  categoryConveyorRafId = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopCategoryConveyorLoop();
+  } else if (storeDataLoaded) {
+    startCategoryConveyorLoop();
+  }
+});
 
 function renderCategoryShowcase() {
   const grid = document.getElementById("categoryShowcaseGrid");
   if (!grid) return;
   if (!storeDataLoaded) {
+    stopCategoryConveyorLoop();
     grid.innerHTML = "";
     return;
   }
   const allCats = getAllAvailableCategories();
+  const salesLabel = getSalesDisplayLabel();
   grid.innerHTML = allCats.map(catName => {
     const isAll = catName.toUpperCase() === ALL_CATEGORY;
     const isSales = isSalesCategoryName(catName);
     const count = getProductsForCategory(catName).length;
-    const title = isAll ? "ALL" : (isSales ? "Sales" : catName);
+    const title = isAll ? "ALL" : (isSales ? salesLabel : catName);
     const kicker = isAll ? "Complete Catalog" : (isSales ? "Special Offers" : "Collection");
     const sub = isAll
       ? "Explore every piece across all categories"
@@ -6832,14 +7168,16 @@ function renderCategoryShowcase() {
       </article>
     `;
   }).join("");
+  requestAnimationFrame(() => startCategoryConveyorLoop());
 }
 
 function renderFooterCollectionLinks() {
   const wrap = document.getElementById("footerCollectionLinks");
   if (!wrap) return;
   const allCats = getAllAvailableCategories();
+  const salesLabel = getSalesDisplayLabel();
   wrap.innerHTML = allCats.map(catName => {
-    const label = catName.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(catName) ? "Sales" : catName);
+    const label = catName.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(catName) ? salesLabel : catName);
     return `<button type="button" class="footer-col-link" onclick="openCategoryPage('${jsAttrStr(catName)}')">${escapeHtml(label)}</button>`;
   }).join("");
 }
@@ -6871,13 +7209,14 @@ function renderCategoryPageContent(catName) {
   const pillsEl = document.getElementById("categoryPagePills");
   const gridEl = document.getElementById("categoryPageGrid");
 
-  if (titleEl) titleEl.textContent = isAll ? "ALL PIECES" : (isSales ? "SALES COLLECTION" : catName);
+  const salesLabel = getSalesDisplayLabel();
+  if (titleEl) titleEl.textContent = isAll ? "ALL PIECES" : (isSales ? `${salesLabel.toUpperCase()} COLLECTION` : catName);
   if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
 
   if (pillsEl) {
     pillsEl.innerHTML = available.map(name => {
       const active = name.toLowerCase() === catName.toLowerCase() ? "active" : "";
-      const label = name.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(name) ? "Sales" : name);
+      const label = name.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(name) ? salesLabel : name);
       return `<button type="button" class="cat-page-pill ${active}" onclick="openCategoryPage('${jsAttrStr(name)}')">${escapeHtml(label)}</button>`;
     }).join("");
   }
@@ -9872,7 +10211,7 @@ function syncSideNavDrawer() {
     const allCats = typeof getAllAvailableCategories === "function" ? getAllAvailableCategories() : ["ALL"];
     catListEl.innerHTML = allCats.map(catName => {
       const isAll = String(catName).toUpperCase() === "ALL";
-      const label = isAll ? "ALL" : catName;
+      const label = isAll ? "ALL" : (typeof isSalesCategoryName === "function" && isSalesCategoryName(catName) ? getSalesDisplayLabel() : catName);
       const count = typeof getProductsForCategory === "function" ? getProductsForCategory(catName).length : 0;
       return `
         <button type="button" class="side-nav-cat-btn" onclick="closeSideNav(); openCategoryPage('${jsAttrStr(catName)}');">

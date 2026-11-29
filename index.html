@@ -788,6 +788,61 @@
       transition: transform 0.55s ease;
     }
     .cat-photo-card:hover img { transform: scale(1.04); }
+    
+    .cat-photo-strip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      overflow: hidden;
+      background: var(--bg-warm, #f6f0e6);
+    }
+    .cat-photo-strip-slice {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+      border-right: 1px solid rgba(255, 253, 249, 0.36);
+      transition: flex 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    }
+    .cat-photo-strip-slice:last-child {
+      border-right: 0;
+    }
+    .cat-photo-strip-slice img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .cat-photo-card:hover .cat-photo-strip-slice {
+      filter: brightness(0.95);
+    }
+    .cat-photo-card:hover .cat-photo-strip-slice:hover {
+      flex: 1.45 1 0;
+      filter: brightness(1.04);
+    }
+    .cat-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(56, 16, 54, 0.08);
+      color: var(--brown-deep, #241409);
+      border: 1px solid rgba(56, 16, 54, 0.16);
+    }
+    .cat-mode-btn-active {
+      background: var(--ns-burgundy, #5e1326) !important;
+      color: #fffdf9 !important;
+      border-color: var(--ns-burgundy, #5e1326) !important;
+    }
+
     .cat-photo-scrim {
       position: absolute;
       inset: 0;
@@ -969,7 +1024,9 @@
     .card-media img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center;
+      display: block;
       transition: transform 0.35s ease, opacity 0.35s ease;
     }
     .card:hover .card-media img { transform: none; }
@@ -1925,7 +1982,9 @@
       position: relative;
     }
     .stage { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-sharp-xs); overflow: hidden; background: var(--bg-warm); border: 1px solid var(--line); margin-bottom: 12px; }
-    .stage img { width: 100%; height: 100%; object-fit: contain; }
+    .stage img { width: 100%; height: 100%; object-fit: cover;
+      object-position: center;
+      display: block; }
     .arrow-btn {
       position: absolute;
       top: 50%;
@@ -2036,7 +2095,9 @@
       background: var(--bg-warm);
       overflow: hidden;
     }
-    .img-editor-tile img { width: 100%; height: 100%; object-fit: contain; }
+    .img-editor-tile img { width: 100%; height: 100%; object-fit: cover;
+      object-position: center;
+      display: block; }
     .img-tile-badge {
       position: absolute;
       left: 4px;
@@ -4584,8 +4645,12 @@
         </div>
 
         <div class="admin-card" style="margin-top:14px">
-          <h3>🌟 صورة قسم (ALL) — تظهر للجميع</h3>
-          <p class="note-txt" style="margin:0 0 10px">اختر أو ارفع صورة مخصصة لكارت <b>ALL</b> ليراها جميع الزوار.</p>
+          <h3>🌟 عرض قسم (ALL) — تعدد صور المنتجات أو تثبيت صورة</h3>
+          <p class="note-txt" style="margin:0 0 10px">اختر <b>تعدد</b> لعرض صور المنتجات متجاورة بالطول داخل كارت <b>ALL</b>، أو اختر <b>تثبيت صورة</b> لتثبيت صورة واحدة للجميع.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button type="button" class="sale-edit-btn cat-mode-btn-active" id="allModeStripBtn" onclick="setAllCategoryDisplayMode('strip')">🎞️ تعدد (صور المنتجات بالطول)</button>
+            <button type="button" class="sale-edit-btn" id="allModeFixedBtn" onclick="setAllCategoryDisplayMode('fixed')">📌 تثبيت صورة واحدة</button>
+          </div>
           <div class="inp-row">
             <div class="inp-group">
               <label for="admAllCatFile">رفع صورة ALL</label>
@@ -4598,8 +4663,8 @@
           </div>
           <div class="preview-strip" id="admAllCatPreview" style="margin-bottom:10px"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveAllCategoryCoverFromAdmin()">حفظ صورة ALL للجميع ✓</button>
-            <button type="button" class="del-btn" style="padding:10px 12px" onclick="clearAllCategoryCoverFromAdmin()">إزالة الصورة المخصصة</button>
+            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveAllCategoryCoverFromAdmin()">📌 تثبيت وحفظ صورة ALL للجميع ✓</button>
+            <button type="button" class="del-btn" style="padding:10px 12px" onclick="clearAllCategoryCoverFromAdmin()">إزالة الصورة والعودة للتعدد</button>
           </div>
         </div>
 
@@ -6231,17 +6296,21 @@ function renderAdminCategoriesList() {
     const sampleProd = products.find(p => p.category.toLowerCase() === c.name.toLowerCase());
     const imgSrc = c.image_url || (sampleProd ? getImgs(sampleProd)[0] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23381036'/%3E%3C/svg%3E");
     const itemsInCat = products.filter(p => p.category.toLowerCase() === c.name.toLowerCase()).length;
+    const activeMode = getCategoryDisplayMode(c.name);
+    const modeLabel = activeMode === "fixed" ? "📌 صورة مثبتة" : "🎞️ تعدد (صور المنتجات بالطول)";
     return `
       <div class="manage-item">
         <div class="manage-item-info">
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}">
           <div>
-            <div style="font-weight:800;font-size:13.5px;color:var(--brown-deep)">${escapeHtml(c.name)}</div>
-            <div style="font-size:11.5px;color:var(--muted)">${itemsInCat} ${itemsInCat === 1 ? "منتج" : "منتجات"} • ${c.image_url ? "صورة مخصصة" : "صورة افتراضية"}</div>
+            <div style="font-weight:800;font-size:13.5px;color:var(--brown-deep)">${escapeHtml(c.name)} <span class="cat-mode-badge">${modeLabel}</span></div>
+            <div style="font-size:11.5px;color:var(--muted)">${itemsInCat} ${itemsInCat === 1 ? "منتج" : "منتجات"} • ${c.image_url ? "صورة محفوظة متاحة" : "تعتمد على صور المنتجات"}</div>
           </div>
         </div>
         <div class="manage-item-actions">
-          <button type="button" class="sale-edit-btn" onclick="startEditCategory(${c.id})">✏️ تعديل الاسم والصورة</button>
+          <button type="button" class="sale-edit-btn ${activeMode === "strip" ? "cat-mode-btn-active" : ""}" onclick="setCategoryDisplayMode(${c.id}, '${jsAttrStr(c.name)}', 'strip')">🎞️ تعدد</button>
+          <button type="button" class="sale-edit-btn ${activeMode === "fixed" ? "cat-mode-btn-active" : ""}" onclick="pinCategoryPhotoFromAdmin(${c.id}, '${jsAttrStr(c.name)}')">📌 تثبيت صورة</button>
+          <button type="button" class="sale-edit-btn" onclick="startEditCategory(${c.id})">✏️ تعديل</button>
           <button type="button" class="sale-edit-btn" onclick="openCategoryPage('${jsAttrStr(c.name)}')">فتح الصفحة</button>
           <button type="button" class="del-btn" onclick="deleteCategoryById(${c.id}, '${jsAttrStr(c.name)}')">حذف</button>
         </div>
@@ -6389,11 +6458,28 @@ function startHeroShuffleLoop() {
 }
 
 let customAllCategoryPhoto = "";
+let customAllCategoryMode = "strip";
 let uploadedAllCategoryImg = "";
+const localCategoryModeOverrides = {};
 
-function applyAllCategoryCover(src) {
+function syncAllModeButtonsUi() {
+  const stripBtn = document.getElementById("allModeStripBtn");
+  const fixedBtn = document.getElementById("allModeFixedBtn");
+  if (stripBtn) stripBtn.classList.toggle("cat-mode-btn-active", customAllCategoryMode !== "fixed");
+  if (fixedBtn) fixedBtn.classList.toggle("cat-mode-btn-active", customAllCategoryMode === "fixed");
+}
+
+function applyAllCategoryCover(src, modeOverride = null) {
   customAllCategoryPhoto = (src || "").trim();
+  if (modeOverride === "strip" || modeOverride === "fixed") {
+    customAllCategoryMode = modeOverride;
+  } else if (customAllCategoryPhoto) {
+    customAllCategoryMode = "fixed";
+  } else {
+    customAllCategoryMode = "strip";
+  }
   populateAdminAllCategoryForm();
+  syncAllModeButtonsUi();
   renderCategoryShowcase();
   if (document.getElementById("categoryPage")?.classList.contains("show") && activeCategoryPage) {
     renderCategoryPageContent(activeCategoryPage);
@@ -6405,6 +6491,7 @@ function populateAdminAllCategoryForm() {
   if (urlInp && !uploadedAllCategoryImg) {
     urlInp.value = customAllCategoryPhoto.startsWith("data:") ? "" : customAllCategoryPhoto;
   }
+  syncAllModeButtonsUi();
   refreshAllCategoryFormPreview();
 }
 
@@ -6425,15 +6512,28 @@ function handleAllCategoryFileInput(e) {
   });
 }
 
-async function saveSharedAllCategoryCover(src) {
+async function saveSharedAllCategoryCover(src, modeValue = null) {
   const clean = (src || "").trim();
+  const effectiveMode = modeValue || (clean ? "fixed" : "strip");
   const existing = await fetchStoreSettingsRow();
+  const payload = {
+    all_category_image: clean,
+    all_category_mode: effectiveMode
+  };
   if (existing && existing.id !== undefined && existing.id !== null) {
     const { error } = await sb
       .from("ns_store_settings")
-      .update({ all_category_image: clean })
+      .update(payload)
       .eq("id", existing.id);
-    if (error) throw error;
+    if (error && /all_category_mode/i.test(error.message || "")) {
+      const { error: fallbackErr } = await sb
+        .from("ns_store_settings")
+        .update({ all_category_image: clean })
+        .eq("id", existing.id);
+      if (fallbackErr) throw fallbackErr;
+    } else if (error) {
+      throw error;
+    }
   } else {
     const { error } = await sb
       .from("ns_store_settings")
@@ -6445,21 +6545,44 @@ async function saveSharedAllCategoryCover(src) {
   }
 }
 
+async function setAllCategoryDisplayMode(mode) {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  if (mode === "fixed") {
+    const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
+    const candidate = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? getImgs(products[0])[0] : "");
+    if (!candidate) {
+      alert("ارفع صورة أو أدخل رابط صورة لقسم ALL لتثبيتها.");
+      return;
+    }
+    await saveAllCategoryCoverFromAdmin();
+    return;
+  }
+  try {
+    customAllCategoryMode = "strip";
+    await saveSharedAllCategoryCover(customAllCategoryPhoto || "", "strip");
+    syncAllModeButtonsUi();
+    renderCategoryShowcase();
+    showToast("تم تفعيل وضع التعدد (صور المنتجات بالطول) لقسم ALL ✓");
+  } catch (err) {
+    alert("تعذر تحديث وضع قسم ALL: " + (err.message || err));
+  }
+}
+
 async function saveAllCategoryCoverFromAdmin() {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
   const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
   const raw = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto;
   if (!raw) { alert("ارفع صورة أو أدخل رابط صورة لقسم ALL أولاً."); return; }
   try {
-    showToast("جاري حفظ صورة ALL للجميع...");
+    showToast("جاري تثبيت وحفظ صورة ALL للجميع...");
     const uploaded = await uploadProductImagesToStorage([raw], "categories/all-cover");
     const finalUrl = uploaded[0] || raw;
-    await saveSharedAllCategoryCover(finalUrl);
+    await saveSharedAllCategoryCover(finalUrl, "fixed");
     uploadedAllCategoryImg = "";
     const fileEl = document.getElementById("admAllCatFile");
     if (fileEl) fileEl.value = "";
-    applyAllCategoryCover(finalUrl);
-    showToast("تم حفظ صورة قسم ALL للجميع ✓");
+    applyAllCategoryCover(finalUrl, "fixed");
+    showToast("تم تثبيت صورة قسم ALL للجميع ✓");
   } catch (err) {
     alert("تعذر حفظ صورة ALL: " + (err.message || err));
   }
@@ -6473,12 +6596,119 @@ async function clearAllCategoryCoverFromAdmin() {
   if (fileEl) fileEl.value = "";
   if (urlEl) urlEl.value = "";
   try {
-    await saveSharedAllCategoryCover("");
-    applyAllCategoryCover("");
-    showToast("تمت إزالة الصورة المخصصة لقسم ALL ✓");
+    await saveSharedAllCategoryCover("", "strip");
+    applyAllCategoryCover("", "strip");
+    showToast("تمت إزالة الصورة المثبتة والعودة للتعدد لقسم ALL ✓");
   } catch (err) {
     alert("تعذر إزالة الصورة: " + (err.message || err));
   }
+}
+
+function getCategoryDisplayMode(catName) {
+  if ((catName || "").toUpperCase() === ALL_CATEGORY) {
+    return customAllCategoryMode === "fixed" && customAllCategoryPhoto ? "fixed" : "strip";
+  }
+  const catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
+  const localMode = catObj ? localCategoryModeOverrides[catObj.id] : null;
+  const dbMode = catObj && (catObj.image_mode === "fixed" || catObj.image_mode === "strip") ? catObj.image_mode : null;
+  const chosenMode = localMode || dbMode || "strip";
+  if (chosenMode === "fixed" && catObj && (catObj.image_url || "").trim()) {
+    return "fixed";
+  }
+  return "strip";
+}
+
+async function setCategoryDisplayMode(catId, catName, mode) {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  if (mode === "fixed") {
+    const cat = categories.find(c => c.id === catId);
+    const hasImg = !!(cat && (cat.image_url || "").trim());
+    if (!hasImg) {
+      startEditCategory(catId);
+      showToast(`اختر أو ارفع صورة لقسم "${catName}" ثم اضغط حفظ التعديلات لتثبيتها.`);
+      return;
+    }
+  }
+  localCategoryModeOverrides[catId] = mode;
+  const { error } = await sb
+    .from("ns_categories")
+    .update({ image_mode: mode })
+    .eq("id", catId);
+  if (error && !/image_mode/i.test(error.message || "")) {
+    alert("تعذر تحديث وضع القسم: " + error.message);
+    return;
+  }
+  await loadCategoriesFromDatabase();
+  showToast(mode === "fixed"
+    ? `تم تثبيت صورة قسم "${catName}" ✓`
+    : `تم تفعيل وضع التعدد (صور المنتجات بالطول) لقسم "${catName}" ✓`);
+}
+
+async function pinCategoryPhotoFromAdmin(catId, catName) {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const cat = categories.find(c => c.id === catId);
+  if (cat && (cat.image_url || "").trim()) {
+    await setCategoryDisplayMode(catId, catName, "fixed");
+    return;
+  }
+  startEditCategory(catId);
+  showToast(`ارفع أو أدخل رابط صورة لقسم "${catName}" لتثبيتها.`);
+}
+
+function getCategoryStripImages(catName) {
+  const list = getProductsForCategory(catName);
+  const seen = new Set();
+  const slices = [];
+
+  list.forEach(p => {
+    const imgs = getImgs(p);
+    const firstImg = (imgs[0] || "").trim();
+    if (firstImg && !seen.has(firstImg)) {
+      seen.add(firstImg);
+      slices.push({ src: firstImg, alt: p.name || catName });
+    }
+  });
+
+  if (!slices.length) {
+    products.forEach(p => {
+      const firstImg = (getImgs(p)[0] || "").trim();
+      if (firstImg && !seen.has(firstImg)) {
+        seen.add(firstImg);
+        slices.push({ src: firstImg, alt: p.name || catName });
+      }
+    });
+  }
+
+  return slices;
+}
+
+function renderCategoryCardMedia(catName, title) {
+  const mode = getCategoryDisplayMode(catName);
+  if (mode === "fixed") {
+    const cover = getCategoryCoverPhoto(catName);
+    if (cover) {
+      return `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">`;
+    }
+  }
+
+  const slices = getCategoryStripImages(catName);
+  if (slices.length > 0) {
+    return `
+      <div class="cat-photo-strip" aria-label="${escapeHtml(title)} products strip">
+        ${slices.map(sl => `
+          <div class="cat-photo-strip-slice">
+            <img src="${escapeHtml(sl.src)}" alt="${escapeHtml(sl.alt)}">
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  const fallbackCover = getCategoryCoverPhoto(catName);
+  if (fallbackCover) {
+    return `<img src="${escapeHtml(fallbackCover)}" alt="${escapeHtml(title)}">`;
+  }
+  return `<div style="width:100%;height:100%;background:linear-gradient(135deg,#381036 0%,#5e1326 55%,#241023 100%);"></div>`;
 }
 
 function getCategoryCoverPhoto(catName) {
@@ -6507,13 +6737,10 @@ function renderCategoryShowcase() {
   grid.innerHTML = allCats.map(catName => {
     const isAll = catName.toUpperCase() === ALL_CATEGORY;
     const count = getProductsForCategory(catName).length;
-    const cover = getCategoryCoverPhoto(catName);
     const title = isAll ? "ALL" : catName;
     const kicker = isAll ? "Complete Catalog" : "Collection";
     const sub = isAll ? "Explore every piece across all categories" : `Explore ${catName.toLowerCase()} & statement pieces`;
-    const mediaHtml = cover
-      ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">`
-      : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#381036 0%,#5e1326 55%,#241023 100%);"></div>`;
+    const mediaHtml = renderCategoryCardMedia(catName, title);
     return `
       <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
         ${mediaHtml}

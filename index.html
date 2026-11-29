@@ -5266,13 +5266,21 @@
 
 </style>
 <style id="ns-floating-right-cluster-and-sections-v2-3-2-4">
-  /* تثبيت زرار الثلاث شرط فوق HOME مباشرة وزرار الكارت تحت HOME مباشرة في منتصف الشاشة يميناً */
+  /* تثبيت الثلاث زراير الثابتة متراصة رأسياً في أقصى اليمين لازقة في حافة الشاشة بحافة ناعمة جداً (3px) */
   .floating-top-controls {
     position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    pointer-events: none !important;
+    top: 50% !important;
+    right: calc(0px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    height: auto !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+    pointer-events: auto !important;
     z-index: 46 !important;
   }
 
@@ -5280,51 +5288,46 @@
   .floating-top-controls .floating-home-btn,
   .floating-top-controls .floating-cart-btn {
     pointer-events: auto !important;
-    position: fixed !important;
-    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
-    left: auto !important;
-  }
-
-  /* زرار الثلاث شرط في منتصف الشاشة يميناً فوق زرار HOME على طول */
-  .floating-top-controls .floating-menu-btn {
-    top: calc(50% - 96px) !important;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
     bottom: auto !important;
+    left: auto !important;
     transform: none !important;
     width: 42px !important;
     height: 42px !important;
     min-width: 42px !important;
     min-height: 42px !important;
     padding: 0 !important;
-    border-radius: 9px !important;
+    border-radius: 3px !important;
+    border-right: 0 !important;
+    margin: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    box-shadow: -4px 4px 14px -6px rgba(24, 8, 23, 0.35) !important;
   }
 
-  /* زرار HOME بنفس استايل المربع بكيرف بسيط جداً في منتصف الشاشة يميناً */
-  .floating-top-controls .floating-home-btn {
-    top: 50% !important;
-    bottom: auto !important;
-    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
-    left: auto !important;
-    transform: translateY(-50%) !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
-    padding: 0 !important;
-    border-radius: 6px !important;
-    border-right: 1px solid rgba(227, 180, 80, 0.65) !important;
-    border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 47 !important;
-  }
-
-  .floating-top-controls .floating-home-btn:hover {
-    transform: translateY(-50%) translateY(-1px) !important;
+  .floating-top-controls .floating-menu-btn:hover,
+  .floating-top-controls .floating-home-btn:hover,
+  .floating-top-controls .floating-cart-btn:hover {
+    transform: translateX(-2px) !important;
     padding-right: 0 !important;
+  }
+
+  .floating-top-controls .floating-menu-btn {
+    background: rgba(251, 247, 249, 0.97) !important;
+    color: var(--ns-plum-deep, #1f061e) !important;
+    border: 1px solid #b99cb0 !important;
+    border-right: 0 !important;
+  }
+
+  .floating-top-controls .floating-home-btn {
+    background: linear-gradient(180deg, rgba(46, 15, 44, 0.98), rgba(24, 6, 23, 1)) !important;
+    color: #fcf7fa !important;
+    border: 1px solid rgba(227, 180, 80, 0.65) !important;
+    border-right: 0 !important;
+    z-index: 47 !important;
   }
 
   .floating-top-controls .floating-home-btn svg {
@@ -5338,21 +5341,12 @@
     display: none !important;
   }
 
-  /* زرار الكارت في منتصف الشاشة يميناً تحت زرار HOME على طول مع العداد داخل زاوية المربع */
   .floating-top-controls .floating-cart-btn {
-    top: calc(50% + 54px) !important;
-    bottom: auto !important;
-    transform: none !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
-    padding: 0 !important;
-    border-radius: 9px !important;
+    background: linear-gradient(135deg, var(--ns-plum, #381036), var(--ns-plum-deep, #1f061e)) !important;
+    color: #fcf7fa !important;
+    border: 1px solid rgba(227, 180, 80, 0.65) !important;
+    border-right: 0 !important;
     overflow: visible !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
   }
 
   .floating-top-controls .floating-cart-btn svg {
@@ -5380,25 +5374,27 @@
 
   /* ضبط الموبايل للحفاظ على نفس الترتيب فوق وتحت HOME في منتصف الشاشة يميناً */
   @media (max-width: 900px) {
+    .floating-top-controls {
+      right: calc(0px + env(safe-area-inset-right, 0px)) !important;
+      gap: 5px !important;
+    }
+
     .floating-top-controls .floating-menu-btn {
-      top: calc(50% - 88px) !important;
-      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
       width: 38px !important;
       height: 38px !important;
       min-width: 38px !important;
       min-height: 38px !important;
-      border-radius: 8px !important;
+      border-radius: 3px !important;
+      border-right: 0 !important;
     }
 
     .floating-top-controls .floating-home-btn {
-      top: 50% !important;
-      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
-      transform: translateY(-50%) !important;
       width: 38px !important;
       height: 38px !important;
       min-width: 38px !important;
       min-height: 38px !important;
-      border-radius: 5px !important;
+      border-radius: 3px !important;
+      border-right: 0 !important;
     }
 
     .floating-top-controls .floating-home-btn:hover {
@@ -5406,13 +5402,12 @@
     }
 
     .floating-top-controls .floating-cart-btn {
-      top: calc(50% + 48px) !important;
-      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
       width: 38px !important;
       height: 38px !important;
       min-width: 38px !important;
       min-height: 38px !important;
-      border-radius: 8px !important;
+      border-radius: 3px !important;
+      border-right: 0 !important;
     }
 
     .floating-top-controls .floating-cart-btn .badge-num {
@@ -5446,28 +5441,28 @@
     margin: 0 0 20px 0;
   }
 
-/* Compact Home card ("home" + icon) on right edge & 2-column mobile categories grid (keeping ALL untouched) */
+/* Edge-flush right cluster with ultra-subtle 3px corner curve */
 .floating-top-controls .floating-home-btn,
 .floating-home-btn {
-  position: fixed !important;
-  top: 50% !important;
-  right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
   left: auto !important;
   bottom: auto !important;
-  transform: translateY(-50%) !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: 40px !important;
-  min-height: 54px !important;
-  padding: 7px 6px !important;
-  border-radius: 8px !important;
+  transform: none !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 3px !important;
   border: 1px solid rgba(227, 180, 80, 0.65) !important;
-  border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
+  border-right: 0 !important;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px !important;
+  gap: 0 !important;
   z-index: 47 !important;
 }
 
@@ -5498,14 +5493,13 @@
 @media (max-width: 900px) {
   .floating-top-controls .floating-home-btn,
   .floating-home-btn {
-    top: 50% !important;
-    right: calc(8px + env(safe-area-inset-right, 0px)) !important;
-    transform: translateY(-50%) !important;
-    min-width: 36px !important;
-    min-height: 48px !important;
-    padding: 6px 5px !important;
-    gap: 2px !important;
-    border-radius: 7px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    border-radius: 3px !important;
+    border-right: 0 !important;
   }
 
   .floating-top-controls .floating-home-btn:hover,
@@ -5585,6 +5579,220 @@
 }
 </style>
 
+<style id="ns-fixed-right-edge-review-style-v3">
+  /* تثبيت الثلاث زراير الثابتة في أقصى اليمين لازقة في حافة الشاشة بنفس ستايل زرار ريفيو (تاب رأسي ملتصق بالحافة مع كيرف بسيط جداً 3px) */
+  .floating-top-controls {
+    position: fixed !important;
+    top: 50% !important;
+    right: calc(0px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    height: auto !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    pointer-events: auto !important;
+    z-index: 46 !important;
+  }
+
+  /* الزرارين المربعين (القائمة والسلة): لازقين في أقصى اليمين وبحافة ناعمة جداً (3px) */
+  .floating-top-controls .floating-menu-btn,
+  .floating-top-controls .floating-cart-btn {
+    pointer-events: auto !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 3px 0 0 3px !important;
+    border-right: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: -6px 6px 20px -6px rgba(24, 8, 23, 0.36) !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease !important;
+  }
+
+  .floating-top-controls .floating-menu-btn {
+    background: linear-gradient(180deg, rgba(46, 15, 44, 0.96), rgba(24, 6, 23, 0.98)) !important;
+    color: #fcf7fa !important;
+    border: 1px solid rgba(227, 180, 80, 0.55) !important;
+    border-right: 0 !important;
+  }
+
+  .floating-top-controls .floating-menu-btn:hover {
+    transform: translateX(-2px) !important;
+    border-color: var(--ns-pistachio-bright, #7cb06b) !important;
+    color: #ffffff !important;
+  }
+
+  .floating-top-controls .floating-menu-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* زرار HOME: هو الوحيد الطويل بنفس ستايل ومقاس زرار ريفيو في الصورة ولازق في الحافة اليمنى بكيرف 3px */
+  .floating-top-controls .floating-home-btn,
+  .floating-home-btn {
+    pointer-events: auto !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 34px !important;
+    height: auto !important;
+    min-width: 34px !important;
+    min-height: 92px !important;
+    padding: 10px 4px !important;
+    margin: 0 !important;
+    border-radius: 3px 0 0 3px !important;
+    border: 1px solid rgba(227, 180, 80, 0.58) !important;
+    border-right: 0 !important;
+    background: linear-gradient(180deg, rgba(46, 15, 44, 0.96), rgba(24, 6, 23, 0.98)) !important;
+    color: #fcf7fa !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    box-shadow: -6px 6px 20px -6px rgba(24, 8, 23, 0.38) !important;
+    z-index: 47 !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease !important;
+  }
+
+  .floating-top-controls .floating-home-btn:hover,
+  .floating-home-btn:hover {
+    transform: translateX(-2px) !important;
+    padding-right: 4px !important;
+    border-color: var(--ns-pistachio-bright, #7cb06b) !important;
+    color: #ffffff !important;
+  }
+
+  .floating-top-controls .floating-home-btn svg,
+  .floating-home-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+    color: var(--ns-gold-bright, #e3b450) !important;
+  }
+
+  .floating-top-controls .floating-home-btn .floating-home-label,
+  .floating-home-btn .floating-home-label {
+    display: block !important;
+    writing-mode: vertical-rl !important;
+    text-orientation: mixed !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase !important;
+    line-height: 1 !important;
+    color: #fcf7fa !important;
+  }
+
+  .floating-top-controls .floating-cart-btn {
+    background: linear-gradient(180deg, rgba(46, 15, 44, 0.96), rgba(24, 6, 23, 0.98)) !important;
+    color: #fcf7fa !important;
+    border: 1px solid rgba(227, 180, 80, 0.55) !important;
+    border-right: 0 !important;
+    overflow: visible !important;
+  }
+
+  .floating-top-controls .floating-cart-btn:hover {
+    transform: translateX(-2px) !important;
+    border-color: var(--ns-pistachio-bright, #7cb06b) !important;
+  }
+
+  .floating-top-controls .floating-cart-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .floating-top-controls .floating-cart-btn .badge-num {
+    position: absolute !important;
+    top: -5px !important;
+    left: -5px !important;
+    right: auto !important;
+    min-width: 16px !important;
+    height: 16px !important;
+    padding: 0 3px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    line-height: 16px !important;
+    border-radius: 3px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  @media (max-width: 900px) {
+    .floating-top-controls {
+      top: 50% !important;
+      right: calc(0px + env(safe-area-inset-right, 0px)) !important;
+      transform: translateY(-50%) !important;
+      gap: 7px !important;
+    }
+
+    .floating-top-controls .floating-menu-btn,
+    .floating-top-controls .floating-cart-btn {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      border-radius: 3px 0 0 3px !important;
+      border-right: 0 !important;
+    }
+
+    .floating-top-controls .floating-home-btn,
+    .floating-home-btn {
+      width: 30px !important;
+      height: auto !important;
+      min-width: 30px !important;
+      min-height: 82px !important;
+      padding: 8px 3px !important;
+      gap: 5px !important;
+      border-radius: 3px 0 0 3px !important;
+      border-right: 0 !important;
+    }
+
+    .floating-top-controls .floating-home-btn:hover,
+    .floating-home-btn:hover {
+      transform: translateX(-2px) !important;
+      padding-right: 3px !important;
+    }
+
+    .floating-top-controls .floating-home-btn svg,
+    .floating-home-btn svg {
+      width: 13px !important;
+      height: 13px !important;
+    }
+
+    .floating-top-controls .floating-home-btn .floating-home-label,
+    .floating-home-btn .floating-home-label {
+      font-size: 8.5px !important;
+      letter-spacing: 1.3px !important;
+    }
+
+    .floating-top-controls .floating-cart-btn svg {
+      width: 15px !important;
+      height: 15px !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="top-ribbon">
@@ -5644,7 +5852,7 @@
       <path d="M3 10.5L12 3l9 7.5"></path>
       <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
     </svg>
-    <span class="floating-home-label">home</span>
+    <span class="floating-home-label">HOME</span>
   </button>
   <button type="button" class="floating-cart-btn" id="floatingCartBtn" onclick="openCart()" aria-label="Open shopping cart" title="Cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">

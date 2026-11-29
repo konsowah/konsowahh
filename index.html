@@ -4616,6 +4616,10 @@
           <label for="customerAddress">Detailed Address *</label>
           <textarea id="customerAddress" rows="3" placeholder="City, area, street, building &amp; apartment" oninput="resetOrderConfirmation()"></textarea>
         </div>
+        <div class="inp-group">
+          <label for="customerNote">Order Note (Optional / اختياري)</label>
+          <textarea id="customerNote" rows="2" placeholder="Optional note for your order, delivery timing, or gift request..." oninput="resetOrderConfirmation()"></textarea>
+        </div>
 
         <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px">Payment Method *</label>
         <div class="pay-methods" role="group" aria-label="Payment options">
@@ -6754,7 +6758,7 @@ function renderAdminOrders() {
         <div style="font-size:13px">
           <b>Customer:</b> ${escapeHtml(o.customer_name)} • <b>Email:</b> ${escapeHtml(o.customer_email || "—")} • <b>Phone:</b> ${escapeHtml(o.customer_phone)}<br>
           <b>Governorate:</b> ${escapeHtml(o.governorate)} • <b>Payment:</b> ${o.payment_method === "instapay" ? "InstaPay / Telda" : "Cash on Delivery"}<br>
-          <b>Address:</b> ${escapeHtml(o.address)}
+          <b>Address:</b> ${escapeHtml(o.address)}${o.order_note ? `<br><b>Order Note:</b> <span style="color:var(--pistachio-deep);font-weight:700">${escapeHtml(o.order_note)}</span>` : ""}
         </div>
         <div class="order-items-box">${itemsHtml}</div>
         <div style="font-size:13px">
@@ -6791,28 +6795,125 @@ function renderAdminOrders() {
   }).join("");
 }
 
+const STOCK_CONSUMING_STATUSES = new Set(["confirmed", "shipped", "delivered"]);
+
+function getOrderItemsArray(order) {
+  if (Array.isArray(order?.items)) return order.items;
+  if (typeof order?.items === "string") {
+    try {
+      const parsed = JSON.parse(order.items);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+async function deductStockForOrderItems(order) {
+  const items = getOrderItemsArray(order);
+  for (const item of items) {
+    const qty = Math.max(0, Number(item.qty) || 0);
+    if (!qty) continue;
+    let prod = products.find(p => String(p.id) === String(item.id));
+    if (!prod && item.name) {
+      prod = products.find(p => String(p.name).trim().toLowerCase() === String(item.name).trim().toLowerCase());
+    }
+    if (!prod) continue;
+    const currentStock = getStock(prod);
+    const nextStock = Math.max(0, currentStock - qty);
+    const { error } = await sb.from("ns_products").update({ stock: nextStock }).eq("id", prod.id);
+    if (error) throw error;
+    prod.stock = nextStock;
+  }
+}
+
+async function restoreStockForOrderItems(order) {
+  const items = getOrderItemsArray(order);
+  for (const item of items) {
+    const qty = Math.max(0, Number(item.qty) || 0);
+    if (!qty) continue;
+    let prod = products.find(p => String(p.id) === String(item.id));
+    if (!prod && item.name) {
+      prod = products.find(p => String(p.name).trim().toLowerCase() === String(item.name).trim().toLowerCase());
+    }
+    if (!prod) continue;
+    const currentStock = getStock(prod);
+    const nextStock = currentStock + qty;
+    const { error } = await sb.from("ns_products").update({ stock: nextStock }).eq("id", prod.id);
+    if (error) throw error;
+    prod.stock = nextStock;
+  }
+}
+
+async function syncOrderStockWithStatus(order, targetStatus) {
+  const normalizedTarget = String(targetStatus || "pending").toLowerCase();
+  const shouldDeduct = STOCK_CONSUMING_STATUSES.has(normalizedTarget);
+  const isCurrentlyDeducted = Boolean(order.stock_deducted);
+
+  if (shouldDeduct && !isCurrentlyDeducted) {
+    // Try RPC first if confirming, or deduct directly and mark stock_deducted = true
+    if (normalizedTarget === "confirmed") {
+      const { data, error } = await sb.rpc("confirm_ns_order", { p_order_id: order.id });
+      if (!error && (!data || data.ok !== false)) {
+        await sb.from("ns_orders").update({ status: normalizedTarget, stock_deducted: true }).eq("id", order.id);
+        return { deducted: true, restored: false };
+      }
+    }
+    await deductStockForOrderItems(order);
+    const { error: updErr } = await sb.from("ns_orders").update({ stock_deducted: true }).eq("id", order.id);
+    if (updErr) throw updErr;
+    return { deducted: true, restored: false };
+  }
+
+  if (normalizedTarget === "cancelled" && isCurrentlyDeducted) {
+    await restoreStockForOrderItems(order);
+    const { error: rstErr } = await sb.from("ns_orders").update({ stock_deducted: false }).eq("id", order.id);
+    if (rstErr) throw rstErr;
+    return { deducted: false, restored: true };
+  }
+
+  return { deducted: false, restored: false };
+}
+
 async function confirmOrderAndDeductStock(orderId) {
   if (!isAdmin) return;
-  const { data, error } = await sb.rpc("confirm_ns_order", { p_order_id: orderId });
-  if (error) { alert("Could not confirm order: " + error.message); return; }
-  if (data && data.ok === false) { alert(data.error || "Could not confirm order."); return; }
-  await Promise.all([loadOrdersFromDatabase(), loadProductsFromDatabase()]);
-  showToast("Order confirmed & stock deducted ✓");
+  const target = orders.find(o => String(o.id) === String(orderId));
+  if (!target) return;
+  try {
+    await syncOrderStockWithStatus(target, "confirmed");
+    const { error } = await sb.from("ns_orders").update({ status: "confirmed", stock_deducted: true }).eq("id", orderId);
+    if (error) throw error;
+    await Promise.all([loadOrdersFromDatabase(), loadProductsFromDatabase()]);
+    renderCart();
+    showToast("تم تأكيد الأوردر وخصم المخزون تلقائياً ✓");
+  } catch (err) {
+    alert("Could not confirm order & deduct stock: " + (err.message || err));
+  }
 }
 
 async function changeOrderStatus(orderId, newStatus) {
   if (!isAdmin) return;
-  if (newStatus === "confirmed") {
-    const target = orders.find(o => String(o.id) === String(orderId));
-    if (target && !target.stock_deducted) {
-      await confirmOrderAndDeductStock(orderId);
-      return;
+  const target = orders.find(o => String(o.id) === String(orderId));
+  if (!target) return;
+
+  try {
+    const stockResult = await syncOrderStockWithStatus(target, newStatus);
+    const { error } = await sb.from("ns_orders").update({ status: newStatus }).eq("id", orderId);
+    if (error) throw error;
+    await Promise.all([loadOrdersFromDatabase(), loadProductsFromDatabase()]);
+    renderCart();
+
+    if (stockResult.restored) {
+      showToast("تم إلغاء الأوردر وإرجاع الكميات للمخزون تلقائياً ✓");
+    } else if (stockResult.deducted) {
+      showToast(`تم تحديث الحالة إلى ${statusLabelText(newStatus)} وخصم المخزون تلقائياً ✓`);
+    } else {
+      showToast("Order status updated to " + statusLabelText(newStatus) + " ✓");
     }
+  } catch (err) {
+    alert("Could not update status: " + (err.message || err));
   }
-  const { error } = await sb.from("ns_orders").update({ status: newStatus }).eq("id", orderId);
-  if (error) { alert("Could not update status: " + error.message); return; }
-  await loadOrdersFromDatabase();
-  showToast("Order status updated to " + statusLabelText(newStatus) + " ✓");
 }
 
 async function updateOrderDeliveryDate(orderId, dateStr) {
@@ -7928,6 +8029,7 @@ function prepareOrderConfirmation() {
   const phone = document.getElementById("customerPhone").value.trim();
   const gov = document.getElementById("customerGovernorate").value;
   const addr = document.getElementById("customerAddress").value.trim();
+  const note = (document.getElementById("customerNote")?.value || "").trim();
 
   if (!name || !email || !phone || !gov || !addr) {
     alert("Please fill in your name, email, phone number, governorate, and detailed address.");
@@ -7965,6 +8067,7 @@ function prepareOrderConfirmation() {
     phone,
     gov,
     addr,
+    note,
     paymentMethod: selectedPayment,
     items: orderItems,
     subtotal: amt.subtotal,
@@ -7980,6 +8083,7 @@ function prepareOrderConfirmation() {
     <div><b>Order ID:</b> ${escapeHtml(orderCode)}</div>
     <div><b>Customer:</b> ${escapeHtml(name)} (${escapeHtml(email.toLowerCase())} • ${escapeHtml(phone)})</div>
     <div><b>Delivery:</b> ${escapeHtml(gov)} — ${escapeHtml(addr)}</div>
+    ${note ? `<div><b>Order Note:</b> ${escapeHtml(note)}</div>` : ""}
     <div><b>Payment:</b> ${selectedPayment === "instapay" ? "InstaPay / Telda (Screenshot attached)" : "Cash on Delivery"}</div>
     <div><b>Items:</b> ${escapeHtml(itemsText)}</div>
     ${amt.discount > 0 ? `<div><b>Coupon (${escapeHtml(pendingOrderData.couponCode)}):</b> -${money(amt.discount)}</div>` : ""}
@@ -8015,7 +8119,7 @@ async function finalizeWebsiteOrder() {
       proofUrl = await uploadProofIfNeeded(pendingOrderData.proofDataUrl, pendingOrderData.orderCode);
     }
 
-    const { error } = await sb.from("ns_orders").insert([{
+    const orderPayload = {
       order_code: pendingOrderData.orderCode,
       customer_name: pendingOrderData.name,
       customer_email: pendingOrderData.email,
@@ -8032,7 +8136,21 @@ async function finalizeWebsiteOrder() {
       proof_url: proofUrl,
       status: "pending",
       stock_deducted: false
-    }]);
+    };
+    if (pendingOrderData.note) {
+      orderPayload.order_note = pendingOrderData.note;
+    }
+
+    let { error } = await sb.from("ns_orders").insert([orderPayload]);
+    if (error && pendingOrderData.note && /order_note|column/i.test(error.message || "")) {
+      const fallbackPayload = {
+        ...orderPayload,
+        address: `${pendingOrderData.addr} | Note: ${pendingOrderData.note}`
+      };
+      delete fallbackPayload.order_note;
+      const retry = await sb.from("ns_orders").insert([fallbackPayload]);
+      error = retry.error;
+    }
 
     if (error) throw error;
 
@@ -8054,6 +8172,8 @@ async function finalizeWebsiteOrder() {
 
     cart = [];
     saveCart();
+    const noteEl = document.getElementById("customerNote");
+    if (noteEl) noteEl.value = "";
     appliedCoupon = null;
     document.getElementById("couponInput").value = "";
     document.getElementById("couponMsg").textContent = "";
@@ -8140,7 +8260,7 @@ async function searchOrdersByEmail() {
         <div style="color:var(--muted);font-size:11.5px;margin-bottom:4px">${new Date(o.created_at).toLocaleString("en-GB")} • ${escapeHtml(o.governorate)}</div>
         <div style="margin-bottom:4px"><b>Items:</b> ${itemsList}</div>
         <div style="margin-bottom:4px"><b>Estimated Delivery:</b> ${estDate ? `<span style="color:var(--ok);font-weight:800">${escapeHtml(estDate)}</span>` : `<span style="color:var(--muted)">Will be scheduled shortly</span>`}</div>
-        <div><b>Total:</b> <b>${money(o.total)}</b></div>
+        <div><b>Total:</b> <b>${money(o.total)}</b></div>${o.order_note ? `<div style="margin-top:4px;font-size:12px;color:var(--muted)"><b>Note:</b> ${escapeHtml(o.order_note)}</div>` : ""}
         ${deliveredReviewHtml}
       </div>
     `;

@@ -5120,7 +5120,125 @@ let categories = [];
 let uploadedCategoryImg = "";
 let activeCategoryPage = "";
 let products = [];
-let cart = JSON.parse(localStorage.getItem("ns_cart") || "[]");
+const CART_STORAGE_KEY = "ns_cart";
+const CART_BACKUP_KEY = "ns_cart_backup";
+const CART_WINDOW_PREFIX = "__NS_CART_V1__:";
+
+function sanitizeCartItems(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const merged = new Map();
+  for (const entry of rawList) {
+    if (!entry || typeof entry !== "object") continue;
+    const id = entry.id;
+    const qty = Math.max(0, parseInt(entry.qty, 10) || 0);
+    if (id === undefined || id === null || id === "" || qty <= 0) continue;
+    const key = String(id);
+    if (merged.has(key)) {
+      const prev = merged.get(key);
+      prev.qty += qty;
+      if (!prev.snapshot && entry.snapshot) prev.snapshot = entry.snapshot;
+    } else {
+      merged.set(key, {
+        id: isNaN(Number(id)) ? id : Number(id),
+        qty,
+        snapshot: entry.snapshot && typeof entry.snapshot === "object" ? entry.snapshot : null
+      });
+    }
+  }
+  return Array.from(merged.values());
+}
+
+function makeProductSnapshot(p) {
+  if (!p) return null;
+  return {
+    id: p.id,
+    name: p.name || "NS Piece",
+    category: p.category || "Collection",
+    price: Number(p.price) || 0,
+    saleType: p.saleType || "none",
+    saleValue: Number(p.saleValue) || 0,
+    stock: Math.max(0, Number(p.stock ?? 99)),
+    images: getImgs(p)
+  };
+}
+
+function loadPersistedCart() {
+  const candidates = [];
+  for (const key of [CART_STORAGE_KEY, CART_BACKUP_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) candidates.push(parsed);
+      }
+    } catch {}
+  }
+  try {
+    if (typeof window.name === "string" && window.name.startsWith(CART_WINDOW_PREFIX)) {
+      const parsed = JSON.parse(window.name.slice(CART_WINDOW_PREFIX.length));
+      if (Array.isArray(parsed) && parsed.length) candidates.push(parsed);
+    }
+  } catch {}
+
+  for (const list of candidates) {
+    const clean = sanitizeCartItems(list);
+    if (clean.length) return clean;
+  }
+  return [];
+}
+
+function persistCartEverywhere(list) {
+  const clean = sanitizeCartItems(list);
+  const serialized = JSON.stringify(clean);
+  try { localStorage.setItem(CART_STORAGE_KEY, serialized); } catch {}
+  try { localStorage.setItem(CART_BACKUP_KEY, serialized); } catch {}
+  try {
+    if (!clean.length) {
+      if (typeof window.name === "string" && window.name.startsWith(CART_WINDOW_PREFIX)) {
+        window.name = "";
+      }
+    } else {
+      window.name = CART_WINDOW_PREFIX + serialized;
+    }
+  } catch {}
+}
+
+function resolveCartProduct(cartEntry) {
+  const live = products.find(pr => String(pr.id) === String(cartEntry.id));
+  if (live) {
+    cartEntry.snapshot = makeProductSnapshot(live);
+    return live;
+  }
+  if (cartEntry.snapshot && typeof cartEntry.snapshot === "object") {
+    return normalizeSaleFields({
+      id: cartEntry.snapshot.id ?? cartEntry.id,
+      name: cartEntry.snapshot.name || "NS Piece",
+      category: cartEntry.snapshot.category || "Collection",
+      price: Number(cartEntry.snapshot.price) || 0,
+      saleType: cartEntry.snapshot.saleType || "none",
+      saleValue: Number(cartEntry.snapshot.saleValue) || 0,
+      stock: Math.max(cartEntry.qty, Number(cartEntry.snapshot.stock ?? 99)),
+      desc: "",
+      images: Array.isArray(cartEntry.snapshot.images) && cartEntry.snapshot.images.length
+        ? cartEntry.snapshot.images
+        : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"]
+    });
+  }
+  return null;
+}
+
+let cart = loadPersistedCart();
+
+function hydrateAndRenderCart() {
+  const persisted = loadPersistedCart();
+  if (persisted.length) {
+    cart = persisted;
+    saveCart();
+  } else if (cart.length) {
+    saveCart();
+  }
+  renderCart();
+}
 let orders = [];
 let coupons = [];
 let appliedCoupon = null;
@@ -6467,6 +6585,7 @@ async function loadProductsFromDatabase() {
     renderCategoryPageContent(activeCategoryPage);
   }
   if (isAdmin) renderAdminManageList();
+  hydrateAndRenderCart();
 }
 
 async function loadOrdersFromDatabase() {
@@ -6524,12 +6643,20 @@ function isCouponUsableForSubtotal(couponRow, subtotal = null) {
 
 async function loadCouponsFromDatabase() {
   if (!sb) return;
+  let rows = null;
   const { data, error } = await sb.from("ns_coupons").select("*").order("created_at", { ascending: false });
-  if (error) {
-    console.warn("Could not load ns_coupons:", error.message);
-    return;
+  if (!error && Array.isArray(data)) {
+    rows = data;
+  } else {
+    const { data: rpcData, error: rpcErr } = await sb.rpc("get_active_ns_coupons");
+    if (!rpcErr && Array.isArray(rpcData)) {
+      rows = rpcData;
+    } else if (error) {
+      console.warn("Could not load ns_coupons:", error.message);
+      return;
+    }
   }
-  coupons = (data || []).map(normalizeCouponRecord);
+  coupons = (rows || []).map(normalizeCouponRecord);
   if (appliedCoupon) {
     const fresh = coupons.find(c => String(c.code || "").toUpperCase() === String(appliedCoupon.code || "").toUpperCase());
     if (!fresh || !isCouponUsableForSubtotal(fresh)) {
@@ -7084,6 +7211,13 @@ async function applyCouponCode() {
     const { data, error } = await sb.from("ns_coupons").select("*").ilike("code", code).maybeSingle();
     if (!error && data) {
       couponData = normalizeCouponRecord(data);
+    } else {
+      const { data: rpcRows, error: rpcErr } = await sb.rpc("validate_ns_coupon", { p_code: code });
+      if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
+        couponData = normalizeCouponRecord(rpcRows[0]);
+      } else if (!rpcErr && rpcRows && typeof rpcRows === "object" && rpcRows.code) {
+        couponData = normalizeCouponRecord(rpcRows);
+      }
     }
   }
 
@@ -7886,41 +8020,55 @@ function closeDetails() {
 }
 
 function addToCart(id) {
-  const p = products.find(item => item.id === id);
+  const p = products.find(item => String(item.id) === String(id));
   if (!p) return;
   const st = getStock(p);
   if (st <= 0) { showToast("This item is currently out of stock"); return; }
-  const found = cart.find(item => item.id === id);
+  const found = cart.find(item => String(item.id) === String(id));
   const currentQty = found ? found.qty : 0;
   if (currentQty + 1 > st) { showToast(`Only ${st} available in stock`); return; }
-  if (found) found.qty++;
-  else cart.push({ id: p.id, qty: 1 });
+  if (found) {
+    found.qty++;
+    found.snapshot = makeProductSnapshot(p);
+  } else {
+    cart.push({ id: p.id, qty: 1, snapshot: makeProductSnapshot(p) });
+  }
   saveCart();
   renderCart();
   showToast("Added to Cart ✓");
 }
 
 function changeQty(id, delta) {
-  const item = cart.find(c => c.id === id);
-  const p = products.find(pr => pr.id === id);
+  const item = cart.find(c => String(c.id) === String(id));
+  const p = products.find(pr => String(pr.id) === String(id));
   if (!item) return;
-  const st = p ? getStock(p) : 99;
+  const st = p ? getStock(p) : Math.max(item.qty + delta, Number(item.snapshot?.stock ?? 99));
   const nextQty = item.qty + delta;
-  if (nextQty <= 0) cart = cart.filter(c => c.id !== id);
+  if (nextQty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
   else if (nextQty > st) { showToast(`Only ${st} available in stock`); return; }
-  else item.qty = nextQty;
+  else {
+    item.qty = nextQty;
+    if (p) item.snapshot = makeProductSnapshot(p);
+  }
   saveCart();
   renderCart();
 }
 
 function removeFromCart(id) {
-  cart = cart.filter(c => c.id !== id);
+  cart = cart.filter(c => String(c.id) !== String(id));
   saveCart();
   renderCart();
 }
 
 function saveCart() {
-  localStorage.setItem("ns_cart", JSON.stringify(cart));
+  cart = sanitizeCartItems(cart).map(item => {
+    const live = products.find(pr => String(pr.id) === String(item.id));
+    return {
+      ...item,
+      snapshot: live ? makeProductSnapshot(live) : item.snapshot
+    };
+  });
+  persistCartEverywhere(cart);
 }
 
 function updateCategoryPageCartBadge() {
@@ -7944,7 +8092,7 @@ function renderCart() {
     drawerList.innerHTML = '<div class="empty-msg">Your cart is empty.<br>Add pieces from any category to get started.</div>';
   } else {
     drawerList.innerHTML = cart.map(c => {
-      const p = products.find(pr => pr.id === c.id);
+      const p = resolveCartProduct(c);
       if (!p) return "";
       const s = getSaleInfo(p);
       const unitPrice = s.finalPrice;
@@ -7978,6 +8126,7 @@ function renderCart() {
 }
 
 function openCart() {
+  hydrateAndRenderCart();
   closeAddReviewForm();
   document.getElementById("overlay").classList.add("show");
   document.getElementById("drawer").classList.add("open");
@@ -7989,6 +8138,7 @@ function closeCart() {
 }
 
 function openCheckoutPage() {
+  hydrateAndRenderCart();
   if (!cart.length) { showToast("Your cart is empty"); return; }
   const saved = JSON.parse(localStorage.getItem("ns_customer_profile") || "null");
   if (saved) {
@@ -8732,7 +8882,8 @@ renderReviews();
     loadSharedLogo(),
     loadCategoriesFromDatabase(),
     loadProductsFromDatabase(),
-    loadReviewsFromDatabase()
+    loadReviewsFromDatabase(),
+    loadCouponsFromDatabase()
   ]);
   storeDataLoaded = true;
   renderCategoryShowcase();
@@ -8747,7 +8898,32 @@ renderReviews();
   } else if (window.location.hash === "#add-review") {
     openAddReviewForm(null);
   }
+
+  try {
+    sb.channel("ns-live-storefront-v7")
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_products" }, () => loadProductsFromDatabase())
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_categories" }, () => loadCategoriesFromDatabase())
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_coupons" }, () => loadCouponsFromDatabase())
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_reviews" }, () => loadReviewsFromDatabase())
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_store_settings" }, () => loadSharedLogo())
+      .on("postgres_changes", { event: "*", schema: "public", table: "ns_orders" }, () => { if (isAdmin) loadOrdersFromDatabase(); })
+      .subscribe();
+  } catch (rtErr) {
+    console.warn("Realtime channel skipped:", rtErr);
+  }
+  hydrateAndRenderCart();
 })();
+
+window.addEventListener("pageshow", () => hydrateAndRenderCart());
+window.addEventListener("focus", () => hydrateAndRenderCart());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) hydrateAndRenderCart();
+});
+window.addEventListener("storage", e => {
+  if (e.key === CART_STORAGE_KEY || e.key === CART_BACKUP_KEY) {
+    hydrateAndRenderCart();
+  }
+});
 </script>
 </body>
 </html>

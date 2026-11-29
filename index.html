@@ -1496,13 +1496,26 @@
     .empty-msg { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 14px; }
     .cart-row {
       display: grid;
-      grid-template-columns: 68px 1fr auto;
+      grid-template-columns: 68px minmax(0, 1fr) auto;
       gap: 12px;
       align-items: center;
-      padding: 12px 0;
+      padding: 14px 0;
       border-bottom: 1px solid var(--line);
     }
-    .cart-thumb { width: 68px; height: 68px; border-radius: var(--r-sharp-xs); overflow: hidden; background: var(--bg-warm); border: 1px solid var(--line); }
+    .cart-row-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cart-item-total {
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+      color: var(--brown-deep);
+    }
+    .cart-thumb { width: 68px; height: 68px; border-radius: var(--r-sharp-xs); overflow: hidden; background: var(--bg-warm); border: 1px solid var(--line); flex-shrink: 0; }
     .cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .qty-box { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
     .qty-box button {
@@ -1519,10 +1532,23 @@
       background: #fef2f2;
       color: var(--danger);
       border: 1px solid #fecaca;
-      border-radius: var(--r-sharp-xs);
-      padding: 6px 10px;
+      border-radius: 5px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      width: fit-content;
+      max-width: none !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px -2px rgba(185, 28, 28, 0.16);
+    }
+    .del-btn:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+      transform: translateY(-1px);
     }
     .drawer-footer { border-top: 1px solid var(--line-strong); padding: 18px 20px 24px; background: var(--bg); }
     .sum-bar { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-bottom: 12px; color: var(--brown-deep); }
@@ -2346,18 +2372,40 @@
       .track-permalink-bar button { width: 100%; }
       .track-results { max-height: none; }
       .checkout-items { max-height: none; }
-      .checkout-item, .cart-row {
+      .checkout-item {
         grid-template-columns: 54px minmax(0, 1fr);
         gap: 10px;
       }
-      .checkout-item img, .cart-thumb {
+      .checkout-item img {
         width: 54px;
         height: 54px;
       }
-      .checkout-item .del-btn, .cart-row .del-btn {
+      .checkout-item .del-btn {
         grid-column: 1 / -1;
         width: 100%;
         text-align: center;
+      }
+      .cart-row {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .cart-thumb {
+        width: 56px;
+        height: 56px;
+      }
+      .cart-row-side {
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .cart-item-total {
+        font-size: 13px;
+      }
+      .cart-row .del-btn {
+        grid-column: auto;
+        width: fit-content !important;
+        padding: 5px 11px;
+        font-size: 11.5px;
       }
       .modal-card { padding: 18px 14px; }
       .modal-card h2 {
@@ -8110,9 +8158,9 @@ function renderCart() {
               <button onclick="changeQty(${p.id},1)">+</button>
             </div>
           </div>
-          <div style="text-align:right">
-            <div style="font-weight:800;font-size:13.5px;margin-bottom:6px">${money(lineTotal)}</div>
-            <button class="del-btn" onclick="removeFromCart(${p.id})">Remove</button>
+          <div class="cart-row-side">
+            <div class="cart-item-total">${money(lineTotal)}</div>
+            <button type="button" class="del-btn" onclick="removeFromCart(${p.id})">Remove</button>
           </div>
         </div>
       `;

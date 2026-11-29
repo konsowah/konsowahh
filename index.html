@@ -4379,7 +4379,10 @@
       overscroll-behavior: contain;
     }
 
-  </style>
+    .hero-showcase-box.hero-pending { visibility: hidden !important; }
+  .hero-showcase-box.hero-empty { display: none !important; }
+  .rev-summary-left.rev-pending { visibility: hidden !important; }
+</style>
 </head>
 <body>
 <div class="top-ribbon">
@@ -4941,14 +4944,14 @@
   </section>
 
   <div class="hero-top-stack" id="heroTopStack">
-    <div class="hero-showcase-box" id="heroSingleStage" onclick="openHeroFeaturedProduct()" title="View featured piece">
+    <div class="hero-showcase-box hero-pending" id="heroSingleStage" onclick="openHeroFeaturedProduct()" title="View featured piece">
       <div class="hero-single-stage">
         <div class="hero-single-frame">
           <img class="hero-single-img is-active" id="heroImg1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="NS Accessories featured piece">
           <img class="hero-single-img" id="heroImg2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="NS Accessories featured piece next">
           <div class="hero-model-overlay" id="heroModelOverlay">
-            <span class="hero-model-cat" id="heroStageBadge">Curated Piece</span>
-            <span class="hero-model-name" id="heroStageTitle">Bracelet</span>
+            <span class="hero-model-cat" id="heroStageBadge"></span>
+            <span class="hero-model-name" id="heroStageTitle"></span>
           </div>
         </div>
       </div>
@@ -4987,8 +4990,8 @@
 
     <div class="rev-summary-banner">
       <div class="rev-summary-top">
-        <div class="rev-summary-left">
-          <div class="rev-avg-score" id="reviewAvgScore">5.0</div>
+        <div class="rev-summary-left rev-pending">
+          <div class="rev-avg-score" id="reviewAvgScore"></div>
           <div class="rev-avg-meta">
             <span class="stars" id="reviewAvgStars" style="margin-bottom:0;font-size:15px;letter-spacing:2px" aria-label="5 out of 5 stars">★★★★★</span>
             <span class="rev-avg-sub" id="reviewAvgSub">Loading reviews...</span>
@@ -5794,7 +5797,7 @@ function makeProductSnapshot(p) {
     saleType: p.saleType || "none",
     saleValue: Number(p.saleValue) || 0,
     stock: Math.max(0, Number(p.stock ?? 99)),
-    images: getImgs(p)
+    images: getRealImgs(p)
   };
 }
 
@@ -5857,7 +5860,7 @@ function resolveCartProduct(cartEntry) {
       desc: "",
       images: Array.isArray(cartEntry.snapshot.images) && cartEntry.snapshot.images.length
         ? cartEntry.snapshot.images
-        : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"]
+        : []
     });
   }
   return null;
@@ -5918,7 +5921,6 @@ function mapDbReview(row) {
 }
 
 async function loadReviewsFromDatabase() {
-  reviewsLoaded = true;
   const { data, error } = await sb
     .from("ns_reviews")
     .select("*")
@@ -5926,6 +5928,7 @@ async function loadReviewsFromDatabase() {
     .order("id", { ascending: false });
   if (error) {
     console.warn("Could not load ns_reviews from Supabase:", error.message);
+    reviewsLoaded = true;
     renderReviews();
     return;
   }
@@ -5934,6 +5937,7 @@ async function loadReviewsFromDatabase() {
   } else {
     reviews = [];
   }
+  reviewsLoaded = true;
   renderReviews();
 }
 
@@ -5944,7 +5948,11 @@ let activeModalImg = 0;
 
 const money = n => Number(n).toLocaleString("en-US") + " " + CURRENCY;
 const getStock = p => Math.max(0, Number(p.stock ?? 0));
-const getImgs = p => Array.isArray(p.images) && p.images.length ? p.images.slice(0, 4) : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"];
+const BLANK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5'%3E%3Crect width='100%25' height='100%25' fill='%23381036'/%3E%3C/svg%3E";
+const LEGACY_STOCK_IMG = "photo-1523275335684-37898b6baf30";
+const isRealImg = src => { const u = String(src || "").trim(); return !!u && !u.includes(LEGACY_STOCK_IMG); };
+const getRealImgs = p => (Array.isArray(p && p.images) ? p.images : []).filter(isRealImg).slice(0, 4);
+const getImgs = p => { const r = getRealImgs(p); return r.length ? r : [BLANK_IMG]; };
 
 function statusLabelText(st) {
   const s = String(st || "pending").toLowerCase();
@@ -6323,7 +6331,7 @@ function renderAdminCategoriesList() {
   }
   list.innerHTML = categories.map(c => {
     const sampleProd = products.find(p => p.category.toLowerCase() === c.name.toLowerCase());
-    const imgSrc = c.image_url || (sampleProd ? getImgs(sampleProd)[0] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23381036'/%3E%3C/svg%3E");
+    const imgSrc = c.image_url || (sampleProd && getRealImgs(sampleProd)[0] ? getRealImgs(sampleProd)[0] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23381036'/%3E%3C/svg%3E");
     const itemsInCat = products.filter(p => p.category.toLowerCase() === c.name.toLowerCase()).length;
     const activeMode = getCategoryDisplayMode(c.name);
     const modeLabel = activeMode === "fixed" ? "📌 صورة مثبتة" : "🎞️ تعدد (صور المنتجات بالطول)";
@@ -6359,7 +6367,7 @@ function buildHeroSlidesFromProducts() {
   const seenUrls = new Set();
 
   (products || []).forEach(p => {
-    const imgs = getImgs(p);
+    const imgs = getRealImgs(p);
     imgs.forEach((src, idx) => {
       const clean = String(src || "").trim();
       if (!clean || seenUrls.has(clean)) return;
@@ -6404,6 +6412,11 @@ function updateHeroCaption(slide, totalSlides) {
   if (titleEl) titleEl.textContent = slide.title || "Bracelet";
 }
 
+function revealHeroBox() {
+  const box = document.getElementById("heroSingleStage");
+  if (box) { box.classList.remove("hero-pending", "hero-empty"); }
+}
+
 function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
   if (!slide) return;
   heroCurrentSlide = slide;
@@ -6416,8 +6429,11 @@ function showHeroSlideWithTransition(slide, totalSlides, instant = false) {
   const incoming = heroActiveLayerIdx === 0 ? img2 : img1;
   const outgoing = heroActiveLayerIdx === 0 ? img1 : img2;
 
-  if (instant || !outgoing.getAttribute("src")) {
+  if (instant || !outgoing.getAttribute("src") || outgoing.src.startsWith("data:image/gif")) {
+    outgoing.onload = revealHeroBox;
+    outgoing.onerror = revealHeroBox;
     outgoing.src = slide.src;
+    if (outgoing.complete && outgoing.naturalWidth > 0) revealHeroBox();
     outgoing.alt = slide.title;
     outgoing.classList.remove("is-exiting");
     outgoing.classList.add("is-active");
@@ -6463,7 +6479,11 @@ function openHeroFeaturedProduct() {
 
 function syncHeroShowcaseImage(instant = false) {
   const slides = buildHeroSlidesFromProducts();
-  if (!slides.length) return;
+  if (!slides.length) {
+    const box = document.getElementById("heroSingleStage");
+    if (box) { box.classList.remove("hero-pending"); box.classList.add("hero-empty"); }
+    return;
+  }
   if (!heroCurrentSlide || !slides.some(s => s.src === heroCurrentSlide.src)) {
     const first = slides[Math.floor(Math.random() * slides.length)];
     refillShuffledQueue(slides, first.src);
@@ -6528,7 +6548,7 @@ function refreshAllCategoryFormPreview() {
   const prev = document.getElementById("admAllCatPreview");
   if (!prev) return;
   const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
-  const activeSrc = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? getImgs(products[0])[0] : "");
+  const activeSrc = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? (getRealImgs(products[0])[0] || "") : "");
   prev.innerHTML = activeSrc ? `<img src="${escapeHtml(activeSrc)}" alt="ALL cover preview">` : "";
 }
 
@@ -6578,7 +6598,7 @@ async function setAllCategoryDisplayMode(mode) {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
   if (mode === "fixed") {
     const urlVal = document.getElementById("admAllCatUrl")?.value.trim() || "";
-    const candidate = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? getImgs(products[0])[0] : "");
+    const candidate = uploadedAllCategoryImg || urlVal || customAllCategoryPhoto || (products.length ? (getRealImgs(products[0])[0] || "") : "");
     if (!candidate) {
       alert("ارفع صورة أو أدخل رابط صورة لقسم ALL لتثبيتها.");
       return;
@@ -6690,7 +6710,7 @@ function getCategoryStripImages(catName) {
   const slices = [];
 
   list.forEach(p => {
-    const imgs = getImgs(p);
+    const imgs = getRealImgs(p);
     const firstImg = (imgs[0] || "").trim();
     if (firstImg && !seen.has(firstImg)) {
       seen.add(firstImg);
@@ -6700,7 +6720,7 @@ function getCategoryStripImages(catName) {
 
   if (!slices.length) {
     products.forEach(p => {
-      const firstImg = (getImgs(p)[0] || "").trim();
+      const firstImg = (getRealImgs(p)[0] || "").trim();
       if (firstImg && !seen.has(firstImg)) {
         seen.add(firstImg);
         slices.push({ src: firstImg, alt: p.name || catName });
@@ -6743,13 +6763,13 @@ function renderCategoryCardMedia(catName, title) {
 function getCategoryCoverPhoto(catName) {
   if (catName.toUpperCase() === ALL_CATEGORY) {
     if (customAllCategoryPhoto) return customAllCategoryPhoto;
-    const firstProdImg = products.length ? getImgs(products[0])[0] : "";
+    const firstProdImg = products.length ? (getRealImgs(products[0])[0] || "") : "";
     return firstProdImg || "";
   }
   const catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
   if (catObj && (catObj.image_url || "").trim()) return catObj.image_url.trim();
   const prodInCat = products.find(p => p.category.toLowerCase() === catName.toLowerCase());
-  if (prodInCat) return getImgs(prodInCat)[0];
+  if (prodInCat) return getRealImgs(prodInCat)[0] || "";
   return "";
 }
 
@@ -8204,8 +8224,9 @@ async function adminAddProduct() {
   if (!name || !price || price <= 0) { alert("Enter a valid product name and original price."); return; }
   if (saleType === "percent" && saleValue > 95) { alert("Sale percentage cannot exceed 95%."); return; }
 
-  let imgs = ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"];
-  if (rawImgs.length) {
+  if (!rawImgs.length) { alert("لم تقم بإضافة صورة للمنتج. يجب إضافة صورة واحدة على الأقل (رفع من الجهاز أو رابط)."); return; }
+  let imgs = [];
+  {
     try {
       showToast("Uploading photos...");
       imgs = await uploadProductImagesToStorage(rawImgs, "products");
@@ -8244,7 +8265,7 @@ function openFullEditModal(id) {
   const p = products.find(item => item.id === id);
   if (!p) return;
   editingFullProductId = id;
-  editingFullImagesList = [...getImgs(p)].slice(0, 4);
+  editingFullImagesList = [...getRealImgs(p)].slice(0, 4);
 
   document.getElementById("fullEditSubTitle").textContent = `رقم المنتج #${p.id} • التعديلات تُحفظ في قاعدة البيانات وتظهر لجميع الزوار فوراً`;
   document.getElementById("editFullName").value = p.name || "";
@@ -8368,9 +8389,12 @@ async function saveFullProductEdit() {
   if (btn) { btn.disabled = true; btn.textContent = "جاري الحفظ..."; }
 
   try {
-    const rawList = editingFullImagesList.length
-      ? editingFullImagesList.slice(0, 4)
-      : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"];
+    const rawList = editingFullImagesList.slice(0, 4);
+    if (!rawList.length) {
+      alert("لم تقم بإضافة صورة للمنتج. يجب إضافة صورة واحدة على الأقل.");
+      if (btn) { btn.disabled = false; btn.textContent = "حفظ جميع التعديلات للجميع ✓"; }
+      return;
+    }
     const finalImgs = await uploadProductImagesToStorage(rawList, "products");
     const normalized = normalizeSaleFields({ price, saleType, saleValue });
 
@@ -8542,7 +8566,7 @@ function openImgEditModal(id) {
   const p = products.find(item => item.id === id);
   if (!p) return;
   editingImagesProductId = id;
-  editingImagesList = [...getImgs(p)].slice(0, 4);
+  editingImagesList = [...getRealImgs(p)].slice(0, 4);
   document.getElementById("imgEditProdTitle").textContent = `${p.name} • ${editingImagesList.length}/4 photos`;
   document.getElementById("addEditImgFiles").value = "";
   document.getElementById("addEditImgUrl").value = "";
@@ -8601,7 +8625,8 @@ async function saveEditedProductImages() {
   if (!isAdmin || editingImagesProductId === null) return;
   const p = products.find(item => item.id === editingImagesProductId);
   if (!p) return;
-  const rawList = editingImagesList.length ? editingImagesList.slice(0, 4) : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75"];
+  const rawList = editingImagesList.slice(0, 4);
+  if (!rawList.length) { alert("لم تقم بإضافة صورة للمنتج. يجب إضافة صورة واحدة على الأقل."); return; }
 
   let finalImgs;
   try {
@@ -9468,11 +9493,16 @@ function renderReviewSummary() {
   const total = reviews.length;
 
   if (countEl) {
-    countEl.textContent = `${total} ${total === 1 ? "review" : "reviews"}`;
+    countEl.textContent = reviewsLoaded ? `${total} ${total === 1 ? "review" : "reviews"}` : "";
+  }
+  const leftBox = document.querySelector(".rev-summary-left");
+  if (leftBox) {
+    if (reviewsLoaded && total > 0) leftBox.classList.remove("rev-pending");
+    else leftBox.classList.add("rev-pending");
   }
   if (!total) {
-    if (avgEl) avgEl.textContent = "5.0";
-    if (starsEl) starsEl.textContent = "★★★★★";
+    if (avgEl) avgEl.textContent = "";
+    if (starsEl) starsEl.textContent = "";
     if (subEl) subEl.textContent = "No customer reviews yet";
     return;
   }

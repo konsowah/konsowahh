@@ -843,10 +843,32 @@
       border-color: var(--ns-burgundy, #5e1326) !important;
     }
 
+    .cat-photo-blur-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      backdrop-filter: blur(3.5px);
+      -webkit-backdrop-filter: blur(3.5px);
+      background: rgba(255, 253, 249, 0.06);
+      transition: backdrop-filter 0.26s ease, background 0.26s ease;
+    }
+    .cat-photo-card:hover .cat-photo-blur-layer {
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      background: rgba(237, 245, 234, 0.08);
+    }
+
     .cat-photo-scrim {
       position: absolute;
       inset: 0;
+      z-index: 2;
       background: linear-gradient(180deg, rgba(255, 253, 249, 0.02) 38%, rgba(255, 250, 241, 0.9) 76%, #fffdf9 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+      filter: none;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -6753,6 +6775,7 @@ function renderCategoryShowcase() {
     return `
       <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
         ${mediaHtml}
+        <div class="cat-photo-blur-layer" aria-hidden="true"></div>
         <div class="cat-photo-scrim">
           <div class="cat-photo-badge-row">
             <span class="cat-photo-kicker">${escapeHtml(kicker)}</span>

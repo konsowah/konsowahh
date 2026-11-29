@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>NS ACCESSORIES</title>
+  <meta name="description" content="NS ACCESSORIES — Curated jewelry and accessories collection with dedicated category pages, instant cart, and direct order tracking." />
+  <meta name="theme-color" content="#381036" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1063,6 +1066,7 @@
       font-size: 13px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -5578,8 +5582,8 @@ function renderAdminCategoriesList() {
         </div>
         <div class="manage-item-actions">
           <button type="button" class="sale-edit-btn" onclick="startEditCategory(${c.id})">✏️ تعديل الاسم والصورة</button>
-          <button type="button" class="sale-edit-btn" onclick="openCategoryPage('${escapeHtml(c.name)}')">فتح الصفحة</button>
-          <button type="button" class="del-btn" onclick="deleteCategoryById(${c.id}, '${escapeHtml(c.name)}')">حذف</button>
+          <button type="button" class="sale-edit-btn" onclick="openCategoryPage('${jsAttrStr(c.name)}')">فتح الصفحة</button>
+          <button type="button" class="del-btn" onclick="deleteCategoryById(${c.id}, '${jsAttrStr(c.name)}')">حذف</button>
         </div>
       </div>
     `;
@@ -5851,7 +5855,7 @@ function renderCategoryShowcase() {
       ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">`
       : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#381036 0%,#5e1326 55%,#241023 100%);"></div>`;
     return `
-      <article class="cat-photo-card" onclick="openCategoryPage('${escapeHtml(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${escapeHtml(catName)}');}">
+      <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
         ${mediaHtml}
         <div class="cat-photo-scrim">
           <div class="cat-photo-badge-row">
@@ -5875,7 +5879,7 @@ function renderFooterCollectionLinks() {
   const allCats = getAllAvailableCategories();
   wrap.innerHTML = allCats.map(catName => {
     const label = catName.toUpperCase() === ALL_CATEGORY ? "ALL" : catName;
-    return `<button type="button" class="footer-col-link" onclick="openCategoryPage('${escapeHtml(catName)}')">${escapeHtml(label)}</button>`;
+    return `<button type="button" class="footer-col-link" onclick="openCategoryPage('${jsAttrStr(catName)}')">${escapeHtml(label)}</button>`;
   }).join("");
 }
 
@@ -5912,7 +5916,7 @@ function renderCategoryPageContent(catName) {
     pillsEl.innerHTML = available.map(name => {
       const active = name.toLowerCase() === catName.toLowerCase() ? "active" : "";
       const label = name.toUpperCase() === ALL_CATEGORY ? "ALL" : name;
-      return `<button type="button" class="cat-page-pill ${active}" onclick="openCategoryPage('${escapeHtml(name)}')">${escapeHtml(label)}</button>`;
+      return `<button type="button" class="cat-page-pill ${active}" onclick="openCategoryPage('${jsAttrStr(name)}')">${escapeHtml(label)}</button>`;
     }).join("");
   }
 
@@ -7974,6 +7978,7 @@ function renderCart() {
 }
 
 function openCart() {
+  closeAddReviewForm();
   document.getElementById("overlay").classList.add("show");
   document.getElementById("drawer").classList.add("open");
 }
@@ -8387,7 +8392,7 @@ async function searchOrdersByEmail() {
     const deliveredReviewHtml = isDelivered
       ? `<div class="delivered-review-box">
            <span class="delivered-review-note">✓ Delivered</span>
-           <button type="button" class="write-review-delivered-btn" onclick="openWriteReviewForDeliveredOrder('${escapeHtml(o.customer_name || "")}')">Write Review</button>
+           <button type="button" class="write-review-delivered-btn" onclick="openWriteReviewForDeliveredOrder('${jsAttrStr(o.customer_name || "")}')">Write Review</button>
          </div>`
       : "";
     return `
@@ -8676,6 +8681,15 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function jsAttrStr(val) {
+  return String(val ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function escapeHtml(str) {

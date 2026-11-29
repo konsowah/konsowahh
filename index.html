@@ -6476,22 +6476,66 @@ async function loadOrdersFromDatabase() {
   if (isAdmin) renderAdminOrders();
 }
 
+function normalizeCouponRecord(row) {
+  if (!row) return null;
+  const maxUsesRaw = row.max_uses;
+  const maxUses = (maxUsesRaw === null || maxUsesRaw === undefined || maxUsesRaw === "") ? 0 : Number(maxUsesRaw);
+  const usedCount = Number(row.used_count || 0);
+  const minOrder = Number(row.min_order || 0);
+  const discountValue = Number(row.discount_value || 0);
+  const expiresAt = row.expires_at ? new Date(row.expires_at) : null;
+  const isExpired = expiresAt && !Number.isNaN(expiresAt.getTime()) && expiresAt.getTime() < Date.now();
+
+  return {
+    ...row,
+    id: row.id,
+    code: String(row.code || "").trim().toUpperCase(),
+    discount_type: (row.discount_type === "fixed" || row.discount_type === "amount") ? "fixed" : "percent",
+    discount_value: Number.isFinite(discountValue) ? discountValue : 0,
+    min_order: Number.isFinite(minOrder) ? Math.max(0, minOrder) : 0,
+    max_uses: Number.isFinite(maxUses) ? Math.max(0, maxUses) : 0,
+    used_count: Number.isFinite(usedCount) ? Math.max(0, usedCount) : 0,
+    active: Boolean(row.active) && !isExpired
+  };
+}
+
+function getCouponRemainingUses(couponRow) {
+  if (!couponRow) return 0;
+  const maxUses = Number(couponRow.max_uses || 0);
+  const usedCount = Number(couponRow.used_count || 0);
+  if (maxUses <= 0) return Infinity;
+  return Math.max(0, maxUses - usedCount);
+}
+
+function isCouponUsableForSubtotal(couponRow, subtotal = null) {
+  const c = normalizeCouponRecord(couponRow);
+  if (!c || !c.active || c.discount_value <= 0) return false;
+  if (getCouponRemainingUses(c) <= 0) return false;
+  if (subtotal !== null && subtotal !== undefined) {
+    const sub = Math.max(0, Number(subtotal || 0));
+    if (sub <= 0 || sub < c.min_order) return false;
+  }
+  return true;
+}
+
 async function loadCouponsFromDatabase() {
+  if (!sb) return;
   const { data, error } = await sb.from("ns_coupons").select("*").order("created_at", { ascending: false });
   if (error) {
     console.warn("Could not load ns_coupons:", error.message);
     return;
   }
-  coupons = data || [];
+  coupons = (data || []).map(normalizeCouponRecord);
   if (appliedCoupon) {
-    const fresh = coupons.find(c => c.code.toUpperCase() === appliedCoupon.code.toUpperCase());
-    if (!fresh || !fresh.active || fresh.used_count >= fresh.max_uses) {
+    const fresh = coupons.find(c => String(c.code || "").toUpperCase() === String(appliedCoupon.code || "").toUpperCase());
+    if (!fresh || !isCouponUsableForSubtotal(fresh)) {
       appliedCoupon = null;
     } else {
       appliedCoupon = fresh;
     }
   }
   if (isAdmin) renderAdminCoupons();
+  if (typeof renderCheckout === "function") renderCheckout();
 }
 
 function handleBrandTripleClick(e) {
@@ -6996,55 +7040,134 @@ function renderAdminCoupons() {
   }).join("");
 }
 
+function getCurrentCartSubtotal() {
+  return (cart || []).reduce((sum, item) => {
+    const prod = (products || []).find(p => p.id === item.id);
+    if (!prod) return sum;
+    return sum + (getSaleInfo(prod).finalPrice * Number(item.qty || 0));
+  }, 0);
+}
+
 function calculateCouponDiscount(subtotal, couponRow) {
-  if (!couponRow || subtotal <= 0) return 0;
-  const remaining = Math.max(0, Number(couponRow.max_uses) - Number(couponRow.used_count));
-  if (!couponRow.active || remaining <= 0) return 0;
-  if (couponRow.discount_type === "percent") {
-    return Math.min(subtotal, Math.round((subtotal * Number(couponRow.discount_value)) / 100));
+  const sub = Math.max(0, Number(subtotal || 0));
+  const c = normalizeCouponRecord(couponRow);
+  if (!c || sub <= 0 || !isCouponUsableForSubtotal(c, sub)) return 0;
+
+  if (c.discount_type === "percent") {
+    const pct = Math.min(95, c.discount_value);
+    return Math.min(sub, Math.round((sub * pct) / 100));
   }
-  return Math.min(subtotal, Math.round(Number(couponRow.discount_value)));
+  return Math.min(sub, Math.round(c.discount_value));
 }
 
 async function applyCouponCode() {
-  const code = document.getElementById("couponInput").value.trim().toUpperCase();
+  const inputEl = document.getElementById("couponInput");
   const msgEl = document.getElementById("couponMsg");
+  const code = (inputEl?.value || "").trim().toUpperCase();
+
   if (!code) {
-    msgEl.textContent = "Enter a coupon code first.";
-    msgEl.className = "coupon-msg err";
+    if (msgEl) {
+      msgEl.textContent = "Enter a coupon code first.";
+      msgEl.className = "coupon-msg err";
+    }
     return;
   }
-  const { data, error } = await sb.from("ns_coupons").select("*").ilike("code", code).maybeSingle();
-  if (error || !data) {
+
+  const currentSubtotal = getCurrentCartSubtotal();
+  let couponData = null;
+
+  if (sb) {
+    const { data, error } = await sb.from("ns_coupons").select("*").ilike("code", code).maybeSingle();
+    if (!error && data) {
+      couponData = normalizeCouponRecord(data);
+    }
+  }
+
+  if (!couponData) {
+    const localMatch = (coupons || []).find(c => String(c.code || "").trim().toUpperCase() === code);
+    if (localMatch) couponData = normalizeCouponRecord(localMatch);
+  }
+
+  if (!couponData) {
     appliedCoupon = null;
-    msgEl.textContent = "Invalid coupon code.";
-    msgEl.className = "coupon-msg err";
+    if (msgEl) {
+      msgEl.textContent = "Invalid coupon code.";
+      msgEl.className = "coupon-msg err";
+    }
     renderCheckout();
     return;
   }
-  const remaining = Math.max(0, Number(data.max_uses) - Number(data.used_count));
-  if (!data.active || remaining <= 0) {
+
+  const remaining = getCouponRemainingUses(couponData);
+  if (!couponData.active || remaining <= 0) {
     appliedCoupon = null;
-    msgEl.textContent = "This coupon has reached its usage limit or is inactive.";
-    msgEl.className = "coupon-msg err";
+    if (msgEl) {
+      msgEl.textContent = "This coupon has reached its usage limit or is inactive.";
+      msgEl.className = "coupon-msg err";
+    }
     renderCheckout();
     return;
   }
-  appliedCoupon = data;
-  const discLabel = data.discount_type === "percent" ? `${data.discount_value}%` : money(data.discount_value);
-  msgEl.textContent = `Coupon ${data.code} applied (${discLabel} off • ${remaining} uses left).`;
-  msgEl.className = "coupon-msg ok";
+
+  if (currentSubtotal > 0 && currentSubtotal < couponData.min_order) {
+    appliedCoupon = null;
+    if (msgEl) {
+      msgEl.textContent = `Minimum order for this coupon is ${money(couponData.min_order)}.`;
+      msgEl.className = "coupon-msg err";
+    }
+    renderCheckout();
+    return;
+  }
+
+  appliedCoupon = couponData;
+  const discLabel = couponData.discount_type === "percent"
+    ? `${couponData.discount_value}%`
+    : money(couponData.discount_value);
+  const usesText = Number.isFinite(remaining) ? `${remaining} uses left` : "unlimited uses";
+
+  if (msgEl) {
+    msgEl.textContent = `Coupon ${couponData.code} applied (${discLabel} off • ${usesText}).`;
+    msgEl.className = "coupon-msg ok";
+  }
   resetOrderConfirmation();
   renderCheckout();
 }
 
 function clearAppliedCoupon() {
   appliedCoupon = null;
-  document.getElementById("couponInput").value = "";
-  document.getElementById("couponMsg").textContent = "";
-  document.getElementById("couponMsg").className = "coupon-msg";
+  const inputEl = document.getElementById("couponInput");
+  const msgEl = document.getElementById("couponMsg");
+  if (inputEl) inputEl.value = "";
+  if (msgEl) {
+    msgEl.textContent = "";
+    msgEl.className = "coupon-msg";
+  }
   resetOrderConfirmation();
   renderCheckout();
+}
+
+async function recordCouponUsageAfterOrder(couponCode) {
+  const cleanCode = String(couponCode || "").trim().toUpperCase();
+  if (!cleanCode || !sb) return;
+
+  try {
+    const { error: rpc1Err } = await sb.rpc("consume_coupon_usage", { p_code: cleanCode });
+    if (!rpc1Err) return;
+  } catch (_) {}
+
+  try {
+    const { error: rpc2Err } = await sb.rpc("increment_ns_coupon_usage", { p_code: cleanCode });
+    if (!rpc2Err) return;
+  } catch (_) {}
+
+  try {
+    const { data: row } = await sb.from("ns_coupons").select("id, used_count").ilike("code", cleanCode).maybeSingle();
+    if (row && row.id) {
+      await sb.from("ns_coupons").update({ used_count: Number(row.used_count || 0) + 1 }).eq("id", row.id);
+    }
+  } catch (err) {
+    console.warn("Could not increment coupon usage:", err);
+  }
 }
 
 function updateSalePreviewCalc() {
@@ -7941,6 +8064,22 @@ function renderCheckout() {
 
   document.getElementById("cartSubtotal").textContent = money(amt.subtotal);
 
+  const msgEl = document.getElementById("couponMsg");
+  if (appliedCoupon && (subtotal <= 0 || !isCouponUsableForSubtotal(appliedCoupon, subtotal))) {
+    const expiredOrUsed = !isCouponUsableForSubtotal(appliedCoupon);
+    const minNeeded = normalizeCouponRecord(appliedCoupon)?.min_order || 0;
+    appliedCoupon = null;
+    if (msgEl) {
+      if (expiredOrUsed) {
+        msgEl.textContent = "This coupon is no longer active or has reached its usage limit.";
+        msgEl.className = "coupon-msg err";
+      } else if (subtotal > 0 && subtotal < minNeeded) {
+        msgEl.textContent = `Coupon removed: minimum order is ${money(minNeeded)}.`;
+        msgEl.className = "coupon-msg err";
+      }
+    }
+  }
+
   const discRow = document.getElementById("cartDiscountRow");
   if (amt.discount > 0 && appliedCoupon) {
     discRow.style.display = "flex";
@@ -8155,7 +8294,7 @@ async function finalizeWebsiteOrder() {
     if (error) throw error;
 
     if (pendingOrderData.couponCode) {
-      await sb.rpc("increment_ns_coupon_usage", { p_code: pendingOrderData.couponCode });
+      await recordCouponUsageAfterOrder(pendingOrderData.couponCode);
       await loadCouponsFromDatabase();
     }
 

@@ -6153,15 +6153,25 @@ async function loadCategoriesFromDatabase() {
   }
 }
 
+const SALES_CATEGORY = "Sales";
+
+function isSalesCategoryName(name) {
+  return String(name || "").trim().toLowerCase() === SALES_CATEGORY.toLowerCase();
+}
+
 function getAllAvailableCategories() {
-  const names = new Set([ALL_CATEGORY]);
+  const names = new Set([ALL_CATEGORY, SALES_CATEGORY]);
   categories.forEach(c => {
     const clean = (c.name || "").trim();
-    if (clean && clean.toUpperCase() !== ALL_CATEGORY) names.add(clean);
+    if (clean && clean.toUpperCase() !== ALL_CATEGORY && !isSalesCategoryName(clean)) {
+      names.add(clean);
+    }
   });
   products.forEach(p => {
     const clean = (p.category || "").trim();
-    if (clean && clean.toUpperCase() !== ALL_CATEGORY) names.add(clean);
+    if (clean && clean.toUpperCase() !== ALL_CATEGORY && !isSalesCategoryName(clean)) {
+      names.add(clean);
+    }
   });
   return Array.from(names);
 }
@@ -6169,6 +6179,9 @@ function getAllAvailableCategories() {
 function getProductsForCategory(catName) {
   const clean = (catName || ALL_CATEGORY).trim();
   if (clean.toUpperCase() === ALL_CATEGORY) return products;
+  if (isSalesCategoryName(clean)) {
+    return products.filter(p => getSaleInfo(p).hasSale);
+  }
   return products.filter(p => p.category.toLowerCase() === clean.toLowerCase());
 }
 
@@ -6258,6 +6271,10 @@ async function adminSaveCategory() {
   if (!name) { alert("أدخل اسم القسم أولاً."); return; }
   if (name.toUpperCase() === ALL_CATEGORY) {
     alert('"ALL" يتم إضافته تلقائياً لجميع المنتجات.');
+    return;
+  }
+  if (isSalesCategoryName(name)) {
+    alert('"Sales" كاتجوري تلقائية وتضم تلقائياً كل المنتجات المعمول عليها Sale.');
     return;
   }
 
@@ -6718,7 +6735,7 @@ function getCategoryStripImages(catName) {
     }
   });
 
-  if (!slices.length) {
+  if (!isSalesCategoryName(catName) && !slices.length) {
     products.forEach(p => {
       const firstImg = (getRealImgs(p)[0] || "").trim();
       if (firstImg && !seen.has(firstImg)) {
@@ -6785,12 +6802,15 @@ function renderCategoryShowcase() {
   const allCats = getAllAvailableCategories();
   grid.innerHTML = allCats.map(catName => {
     const isAll = catName.toUpperCase() === ALL_CATEGORY;
+    const isSales = isSalesCategoryName(catName);
     const count = getProductsForCategory(catName).length;
-    const title = isAll ? "ALL" : catName;
-    const kicker = isAll ? "Complete Catalog" : "Collection";
+    const title = isAll ? "ALL" : (isSales ? "Sales" : catName);
+    const kicker = isAll ? "Complete Catalog" : (isSales ? "Special Offers" : "Collection");
     const sub = isAll
       ? "Explore every piece across all categories"
-      : `Explore ${catName.toLowerCase()} & statement pieces`;
+      : (isSales
+          ? "Every piece currently on sale across all collections"
+          : `Explore ${catName.toLowerCase()} & statement pieces`);
     const mediaHtml = renderCategoryCardMedia(catName, title);
     return `
       <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
@@ -6819,7 +6839,7 @@ function renderFooterCollectionLinks() {
   if (!wrap) return;
   const allCats = getAllAvailableCategories();
   wrap.innerHTML = allCats.map(catName => {
-    const label = catName.toUpperCase() === ALL_CATEGORY ? "ALL" : catName;
+    const label = catName.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(catName) ? "Sales" : catName);
     return `<button type="button" class="footer-col-link" onclick="openCategoryPage('${jsAttrStr(catName)}')">${escapeHtml(label)}</button>`;
   }).join("");
 }
@@ -6844,26 +6864,27 @@ function closeCategoryPage() {
 function renderCategoryPageContent(catName) {
   const available = getAllAvailableCategories();
   const isAll = catName.toUpperCase() === ALL_CATEGORY;
+  const isSales = isSalesCategoryName(catName);
   const list = getProductsForCategory(catName);
   const titleEl = document.getElementById("categoryPageTitle");
   const countEl = document.getElementById("categoryPageCount");
   const pillsEl = document.getElementById("categoryPagePills");
   const gridEl = document.getElementById("categoryPageGrid");
 
-  if (titleEl) titleEl.textContent = isAll ? "ALL PIECES" : catName;
+  if (titleEl) titleEl.textContent = isAll ? "ALL PIECES" : (isSales ? "SALES COLLECTION" : catName);
   if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
 
   if (pillsEl) {
     pillsEl.innerHTML = available.map(name => {
       const active = name.toLowerCase() === catName.toLowerCase() ? "active" : "";
-      const label = name.toUpperCase() === ALL_CATEGORY ? "ALL" : name;
+      const label = name.toUpperCase() === ALL_CATEGORY ? "ALL" : (isSalesCategoryName(name) ? "Sales" : name);
       return `<button type="button" class="cat-page-pill ${active}" onclick="openCategoryPage('${jsAttrStr(name)}')">${escapeHtml(label)}</button>`;
     }).join("");
   }
 
   if (gridEl) {
     if (!list.length) {
-      gridEl.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">No pieces in ${escapeHtml(catName)} yet.</div>`;
+      gridEl.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">${isSales ? "No sale pieces available right now." : `No pieces in ${escapeHtml(catName)} yet.`}</div>`;
     } else {
       gridEl.innerHTML = list.map(productCardHTML).join("");
     }

@@ -3931,59 +3931,35 @@
 
 
     /* =========================================================
-       REBALANCED SHARP FLOATING CONTROLS & CALMED SIDE DRAWER
+       FIXED TOP-CORNER MENU + HOME ICON CLUSTER & CALMED SIDE DRAWER
        ========================================================= */
-    .floating-home-btn {
+    .floating-top-controls {
       position: fixed;
-      left: 20px;
-      top: 84px;
-      z-index: 44;
-      background: linear-gradient(135deg, rgba(42, 14, 40, 0.94), rgba(26, 7, 25, 0.96));
-      color: #fcf7fa;
-      border: 1px solid rgba(227, 180, 80, 0.45);
-      border-top: 2px solid var(--ns-gold-bright, #e3b450);
-      border-radius: 0px;
-      padding: 8px 13px;
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 0.35px;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: calc(18px + env(safe-area-inset-left, 0px));
+      z-index: 45;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 20px -8px rgba(24, 8, 23, 0.32);
-      white-space: nowrap;
-      text-decoration: none;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .floating-home-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--ns-pistachio-bright, #7cb06b);
-      background: linear-gradient(135deg, rgba(52, 18, 49, 0.97), rgba(32, 9, 31, 0.98));
-    }
-    .floating-home-btn svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
+      gap: 8px;
+      pointer-events: auto;
     }
 
     .floating-menu-btn {
-      position: fixed;
-      left: 20px;
-      bottom: 22px;
-      z-index: 45;
-      background: rgba(251, 247, 249, 0.94);
+      position: static;
+      background: rgba(251, 247, 249, 0.96);
       color: var(--ns-plum-deep, #1f061e);
       border: 1px solid #b99cb0;
       border-top: 2px solid var(--ns-plum, #381036);
       border-radius: 0px;
-      width: 42px;
-      height: 40px;
+      width: 40px;
+      height: 38px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px -8px rgba(31, 6, 30, 0.22);
+      box-shadow: 0 8px 20px -8px rgba(31, 6, 30, 0.24);
       padding: 0;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
     .floating-menu-btn:hover {
       transform: translateY(-1px);
@@ -3995,6 +3971,39 @@
     .floating-menu-btn svg {
       width: 18px;
       height: 18px;
+      flex-shrink: 0;
+    }
+
+    .floating-home-btn {
+      position: static;
+      background: linear-gradient(135deg, rgba(42, 14, 40, 0.96), rgba(26, 7, 25, 0.98));
+      color: #fcf7fa;
+      border: 1px solid rgba(227, 180, 80, 0.48);
+      border-top: 2px solid var(--ns-gold-bright, #e3b450);
+      border-radius: 0px;
+      width: 40px;
+      height: 38px;
+      padding: 0;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px -8px rgba(24, 8, 23, 0.34);
+      white-space: nowrap;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .floating-home-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+      border-top-color: var(--ns-pistachio-bright, #7cb06b);
+      background: linear-gradient(135deg, rgba(52, 18, 49, 0.98), rgba(32, 9, 31, 0.99));
+      color: #ffffff;
+    }
+    .floating-home-btn svg {
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
     }
 
@@ -4208,22 +4217,29 @@
     }
 
     @media (max-width: 900px) {
-      .floating-home-btn {
-        left: 12px;
-        top: auto;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        padding: 8px 11px;
-        font-size: 11px;
+      .floating-top-controls {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        gap: 6px;
       }
       .floating-menu-btn {
-        left: auto;
-        right: 12px;
-        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-        width: 38px;
-        height: 36px;
+        width: 36px;
+        height: 34px;
+      }
+      .floating-menu-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+      .floating-home-btn {
+        width: 36px;
+        height: 34px;
+      }
+      .floating-home-btn svg {
+        width: 15px;
+        height: 15px;
       }
       .floating-cart-btn {
-        right: 12px;
+        right: calc(12px + env(safe-area-inset-right, 0px));
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         padding: 8px 12px;
         font-size: 11.5px;
@@ -4300,21 +4316,22 @@
   </div>
 </header>
 
-<button type="button" class="floating-menu-btn" id="floatingMenuBtn" onclick="openSideNav()" aria-label="Open quick navigation menu" title="Quick Menu">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="3" y1="6" x2="21" y2="6"></line>
-    <line x1="3" y1="12" x2="21" y2="12"></line>
-    <line x1="3" y1="18" x2="21" y2="18"></line>
-  </svg>
-</button>
+<div class="floating-top-controls" id="floatingTopControls" aria-label="Fixed menu and home controls">
+  <button type="button" class="floating-menu-btn" id="floatingMenuBtn" onclick="openSideNav()" aria-label="Open quick navigation menu" title="Quick Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
 
-<button type="button" class="floating-home-btn" id="floatingHomeBtn" onclick="goToTopHome()" aria-label="Back to top home" title="Home / Top">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 10.5L12 3l9 7.5"></path>
-    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
-  </svg>
-  <span>Home</span>
-</button>
+  <button type="button" class="floating-home-btn" id="floatingHomeBtn" onclick="goToTopHome()" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"></path>
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+    </svg>
+  </button>
+</div>
 
 <div class="side-nav-backdrop" id="sideNavBackdrop" onclick="closeSideNav()"></div>
 <aside class="side-nav-drawer" id="sideNavDrawer" aria-label="Quick navigation drawer">

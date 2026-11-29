@@ -3929,6 +3929,287 @@
       }
     }
 
+
+    /* =========================================================
+       FIXED LEFT HOME BUTTON & HAMBURGER SIDE DRAWER (FOOTER-STYLE QUICK MENU)
+       ========================================================= */
+    .floating-home-btn {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 45;
+      background: linear-gradient(135deg, var(--ns-plum, #381036), var(--ns-plum-deep, #1f061e));
+      color: #fdf8ef;
+      border: 1px solid rgba(227, 180, 80, 0.68);
+      border-radius: var(--r-sharp-sm, 2px);
+      padding: 11px 15px;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 14px 30px -10px rgba(31, 6, 30, 0.55);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .floating-home-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+      box-shadow: 0 16px 32px -10px rgba(47, 82, 46, 0.45);
+    }
+    .floating-home-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .floating-menu-btn {
+      position: fixed;
+      left: 22px;
+      bottom: 72px;
+      z-index: 45;
+      background: rgba(252, 248, 250, 0.95);
+      color: var(--ns-plum-deep, #1f061e);
+      border: 1.5px solid #b08fa7;
+      border-radius: var(--r-sharp-sm, 2px);
+      width: 44px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px -10px rgba(31, 6, 30, 0.35);
+      padding: 0;
+    }
+    .floating-menu-btn:hover {
+      transform: translateY(-2px);
+      background: var(--ns-pistachio-pale, #e9f3e6);
+      border-color: var(--ns-pistachio, #487546);
+      color: var(--ns-pistachio-deep, #2f522e);
+    }
+    .floating-menu-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .side-nav-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 12, 5, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 47;
+    }
+    .side-nav-backdrop.show {
+      display: block;
+    }
+
+    .side-nav-drawer {
+      position: fixed;
+      top: 0;
+      left: -380px;
+      width: min(350px, 90vw);
+      height: 100vh;
+      height: 100dvh;
+      z-index: 49;
+      background: linear-gradient(165deg, #241023 0%, #34162c 55%, #261419 100%);
+      color: #fcf7fa;
+      border-right: 2px solid var(--ns-pistachio-bright, #7cb06b);
+      box-shadow: 14px 0 42px rgba(24, 10, 22, 0.45);
+      display: flex;
+      flex-direction: column;
+      transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .side-nav-drawer.open {
+      left: 0;
+    }
+
+    .side-nav-head {
+      padding: 18px 20px;
+      background: rgba(18, 6, 18, 0.45);
+      border-bottom: 1px solid rgba(227, 180, 80, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .side-nav-brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fdf8ef;
+      line-height: 1.1;
+    }
+    .side-nav-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--ns-gold-bright, #e3b450);
+      margin-top: 2px;
+    }
+    .side-nav-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-sharp-xs, 0px);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fdf8ef;
+      border: 1px solid rgba(227, 180, 80, 0.42);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+    .side-nav-close:hover {
+      background: var(--ns-pistachio-bright, #7cb06b);
+      color: var(--ns-plum-deep, #1f061e);
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+    }
+
+    .side-nav-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .side-nav-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--ns-gold-bright, #e3b450);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(227, 180, 80, 0.22);
+    }
+    .side-nav-quick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .side-nav-action-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      color: #fcf7fa;
+      border: 1px solid rgba(227, 180, 80, 0.28);
+      border-radius: 3px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .side-nav-action-btn:hover {
+      background: rgba(124, 176, 107, 0.2);
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+    .side-nav-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .side-nav-cat-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(252, 247, 250, 0.9);
+      border: 1px solid rgba(227, 180, 80, 0.22);
+      border-radius: 3px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .side-nav-cat-btn:hover {
+      background: rgba(124, 176, 107, 0.22);
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+      color: var(--ns-pistachio-bright, #7cb06b);
+      transform: translateX(3px);
+    }
+    .side-nav-cat-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 3px;
+      background: rgba(227, 180, 80, 0.16);
+      color: var(--ns-gold-bright, #e3b450);
+    }
+    .side-nav-pay-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .side-nav-social-grid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .side-nav-footer {
+      padding: 14px 20px;
+      background: rgba(18, 6, 18, 0.45);
+      border-top: 1px solid rgba(227, 180, 80, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: rgba(252, 247, 250, 0.72);
+    }
+
+    @media (max-width: 900px) {
+      .floating-home-btn {
+        left: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 9px 12px;
+        font-size: 11.5px;
+      }
+      .floating-menu-btn {
+        left: 12px;
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+        width: 40px;
+        height: 38px;
+      }
+    }
+
+  
+    /* =========================================================================
+       SINGLE-LAYER SCROLL LOCK WHEN ANY OVERLAY / DRAWER / MODAL IS OPEN
+       ========================================================================= */
+    html.ns-scroll-locked,
+    body.ns-scroll-locked {
+      overflow: hidden !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      touch-action: none;
+    }
+    body.ns-scroll-locked .drawer,
+    body.ns-scroll-locked .side-nav-drawer,
+    body.ns-scroll-locked .checkout-page.show,
+    body.ns-scroll-locked .track-page.show,
+    body.ns-scroll-locked .category-page.show,
+    body.ns-scroll-locked .contact-page.show,
+    body.ns-scroll-locked .review-overlay-page.show,
+    body.ns-scroll-locked .modal-layer.show .modal-card,
+    body.ns-scroll-locked .modal-layer.show .login-card {
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+    }
+
   </style>
 </head>
 <body>
@@ -3975,6 +4256,83 @@
     </div>
   </div>
 </header>
+
+<button type="button" class="floating-menu-btn" id="floatingMenuBtn" onclick="openSideNav()" aria-label="Open quick navigation menu" title="Quick Menu">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <line x1="3" y1="12" x2="21" y2="12"></line>
+    <line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</button>
+
+<button type="button" class="floating-home-btn" id="floatingHomeBtn" onclick="goToTopHome()" aria-label="Back to top home" title="Home / Top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 10.5L12 3l9 7.5"></path>
+    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+  </svg>
+  <span>Home</span>
+</button>
+
+<div class="side-nav-backdrop" id="sideNavBackdrop" onclick="closeSideNav()"></div>
+<aside class="side-nav-drawer" id="sideNavDrawer" aria-label="Quick navigation drawer">
+  <div class="side-nav-head">
+    <div>
+      <div class="side-nav-brand">NS ACCESSORIES</div>
+      <div class="side-nav-sub">Quick Menu &amp; Links</div>
+    </div>
+    <button type="button" class="side-nav-close" onclick="closeSideNav()" aria-label="Close quick menu">×</button>
+  </div>
+  <div class="side-nav-body">
+    <div>
+      <div class="side-nav-section-title">Quick Navigation</div>
+      <div class="side-nav-quick-list">
+        <button type="button" class="side-nav-action-btn" onclick="closeSideNav(); goToTopHome();">
+          <span>🏠 Top / Home</span>
+          <span>↑</span>
+        </button>
+        <button type="button" class="side-nav-action-btn" onclick="closeSideNav(); openCategoryPage('ALL');">
+          <span>✨ All Pieces</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="side-nav-action-btn" onclick="closeSideNav(); scrollToSectionFromDrawer('#reviews');">
+          <span>⭐ Customer Reviews</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="side-nav-action-btn" onclick="closeSideNav(); openTrackPage(null);">
+          <span>📦 Track Your Order</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="side-nav-action-btn" onclick="closeSideNav(); openCart();">
+          <span>🛒 Shopping Cart</span>
+          <span class="side-nav-cat-count" id="sideNavCartBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="side-nav-section-title">Categories</div>
+      <div class="side-nav-cat-list" id="sideNavCategoryLinks"></div>
+    </div>
+
+    <div>
+      <div class="side-nav-section-title">Allowed Payments</div>
+      <div class="side-nav-pay-list">
+        <span class="footer-pay-chip">⚡ InstaPay</span>
+        <span class="footer-pay-chip">💵 Cash on Delivery</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="side-nav-section-title">Social Links</div>
+      <div class="side-nav-social-grid" id="sideNavSocialIcons"></div>
+      <div id="sideNavExtraSocialLinks" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
+    </div>
+  </div>
+  <div class="side-nav-footer">
+    <span>© <span id="sideNavYear"></span> NS ACCESSORIES</span>
+    <button type="button" class="powered-by-btn" onclick="closeSideNav(); openContactInfoPage(event);">POWERED BY KONSOWAH</button>
+  </div>
+</aside>
 
 <button type="button" class="floating-cart-btn" id="floatingCartBtn" onclick="openCart()" aria-label="Open shopping cart">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -5011,7 +5369,63 @@
 </div>
 
 <div class="toast" id="toast">Added to Cart ✓</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+function syncBodyScrollLock() {
+  const anyOverlayOpen = Boolean(
+    document.getElementById("drawer")?.classList.contains("open") ||
+    document.getElementById("sideNavDrawer")?.classList.contains("open") ||
+    document.getElementById("checkoutPage")?.classList.contains("show") ||
+    document.getElementById("trackPage")?.classList.contains("show") ||
+    document.getElementById("categoryPage")?.classList.contains("show") ||
+    document.getElementById("contactInfoPage")?.classList.contains("show") ||
+    document.getElementById("reviewOverlayPage")?.classList.contains("show") ||
+    document.getElementById("modalWrap")?.classList.contains("show") ||
+    document.getElementById("imgEditWrap")?.classList.contains("show") ||
+    document.getElementById("fullEditWrap")?.classList.contains("show") ||
+    document.getElementById("priceEditWrap")?.classList.contains("show") ||
+    document.getElementById("saleModalWrap")?.classList.contains("show") ||
+    document.getElementById("loginWrap")?.classList.contains("show") ||
+    document.getElementById("reviewReplyModalWrap")?.classList.contains("show") ||
+    document.getElementById("socialLinkModalWrap")?.classList.contains("show")
+  );
+  document.documentElement.classList.toggle("ns-scroll-locked", anyOverlayOpen);
+  document.body.classList.toggle("ns-scroll-locked", anyOverlayOpen);
+}
+
+(function hookOverlayScrollLock() {
+  const uiHooks = [
+    "openCart", "closeCart",
+    "openSideNav", "closeSideNav",
+    "openCheckoutPage", "closeCheckoutPage", "backToCartFromCheckout",
+    "openTrackPage", "closeTrackPage",
+    "openCategoryPage", "closeCategoryPage",
+    "openContactInfoPage", "closeContactInfoPage",
+    "openAddReviewForm", "closeAddReviewForm",
+    "openDetails", "closeDetails",
+    "openImgEditModal", "closeImgEditModal",
+    "openFullEditModal", "closeFullEditModal",
+    "openPriceEditModal", "closePriceEditModal",
+    "openSaleModal", "closeSaleModal",
+    "openAdminLogin", "closeAdminLogin",
+    "openReviewReplyModal", "closeReviewReplyModal",
+    "handleSocialIconClick", "closeSocialLinkModal"
+  ];
+  uiHooks.forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === "function" && !orig._nsScrollHooked) {
+      const wrapped = function(...args) {
+        const res = orig.apply(this, args);
+        syncBodyScrollLock();
+        requestAnimationFrame(syncBodyScrollLock);
+        return res;
+      };
+      wrapped._nsScrollHooked = true;
+      window[fnName] = wrapped;
+    }
+  });
+})();
+
+</script>
 <script>
 const SUPABASE_URL = "https://wgcbtfumziqmetevjgdw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kEaNBC4PHYc1P0YapV5ekw_bW5dTk6f";
@@ -8896,6 +9310,7 @@ function escapeHtml(str) {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    closeSideNav();
     closeDetails();
     closeCart();
     closeCheckoutPage();
@@ -8972,6 +9387,110 @@ window.addEventListener("storage", e => {
     hydrateAndRenderCart();
   }
 });
+
+function goToTopHome() {
+  closeCart();
+  closeSideNav();
+  closeDetails();
+  closeCheckoutPage();
+  closeTrackPage();
+  closeCategoryPage();
+  closeContactInfoPage();
+  closeAddReviewForm();
+  closeReviewReplyModal();
+  closeSocialLinkModal();
+  closePriceEditModal();
+  closeSaleModal();
+  closeImgEditModal();
+  closeAdminLogin();
+  if (window.location.hash) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function scrollToSectionFromDrawer(selector) {
+  closeCart();
+  closeCheckoutPage();
+  closeTrackPage();
+  closeCategoryPage();
+  closeContactInfoPage();
+  closeAddReviewForm();
+  const target = document.querySelector(selector);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function openSideNav() {
+  closeCart();
+  syncSideNavDrawer();
+  const drawer = document.getElementById("sideNavDrawer");
+  const backdrop = document.getElementById("sideNavBackdrop");
+  if (drawer) drawer.classList.add("open");
+  if (backdrop) backdrop.classList.add("show");
+}
+
+function closeSideNav() {
+  const drawer = document.getElementById("sideNavDrawer");
+  const backdrop = document.getElementById("sideNavBackdrop");
+  if (drawer) drawer.classList.remove("open");
+  if (backdrop) backdrop.classList.remove("show");
+}
+
+function syncSideNavDrawer() {
+  const yrEl = document.getElementById("sideNavYear");
+  if (yrEl) yrEl.textContent = new Date().getFullYear();
+
+  const totalQty = (cart || []).reduce((s, c) => s + (Number(c.qty) || 0), 0);
+  const badgeEl = document.getElementById("sideNavCartBadge");
+  if (badgeEl) badgeEl.textContent = totalQty;
+
+  const catListEl = document.getElementById("sideNavCategoryLinks");
+  if (catListEl) {
+    const allCats = typeof getAllAvailableCategories === "function" ? getAllAvailableCategories() : ["ALL"];
+    catListEl.innerHTML = allCats.map(catName => {
+      const isAll = String(catName).toUpperCase() === "ALL";
+      const label = isAll ? "ALL" : catName;
+      const count = typeof getProductsForCategory === "function" ? getProductsForCategory(catName).length : 0;
+      return `
+        <button type="button" class="side-nav-cat-btn" onclick="closeSideNav(); openCategoryPage('${jsAttrStr(catName)}');">
+          <span>${escapeHtml(label)}</span>
+          <span class="side-nav-cat-count">${count}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  const socialGridEl = document.getElementById("sideNavSocialIcons");
+  const extraBoxEl = document.getElementById("sideNavExtraSocialLinks");
+  if (socialGridEl && typeof getStoreSocialLinksMap === "function") {
+    const map = getStoreSocialLinksMap();
+    const iconsMeta = [
+      { key: "facebook", label: "Facebook", svg: '<path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V22h3z"/>' },
+      { key: "whatsapp", label: "WhatsApp", svg: '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.75 14.02c-.24.68-1.41 1.3-1.93 1.35-.5.05-1.13.07-1.82-.15-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.92-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>' },
+      { key: "tiktok", label: "TikTok", svg: '<path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>' },
+      { key: "instagram", label: "Instagram", svg: '<path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>' }
+    ];
+    const activeItems = iconsMeta.filter(m => Boolean((map[m.key] || "").trim()) || isAdmin);
+    socialGridEl.innerHTML = activeItems.map(m => {
+      const hasUrl = Boolean((map[m.key] || "").trim());
+      return `<button type="button" class="footer-social-btn ${hasUrl ? "has-link" : ""}" onclick="closeSideNav(); handleSocialIconClick('${m.key}');" title="${m.label}" aria-label="${m.label}"><svg viewBox="0 0 24 24">${m.svg}</svg></button>`;
+    }).join("") || '<span style="font-size:12px;color:rgba(252,247,250,0.65)">No social links configured yet.</span>';
+  }
+
+  if (extraBoxEl && typeof getStoreSocialData === "function") {
+    const social = getStoreSocialData();
+    const extraUrl = normalizeExternalUrl(social.extraSocialUrl);
+    const extraLabel = (social.extraSocialLabel || "").trim() || "Store Link";
+    extraBoxEl.innerHTML = extraUrl
+      ? `<a href="${escapeHtml(extraUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ns-gold-bright);font-size:12.5px;font-weight:700;text-decoration:underline;width:fit-content">${escapeHtml(extraLabel)} ↗</a>`
+      : "";
+  }
+}
+
 </script>
 </body>
 </html>

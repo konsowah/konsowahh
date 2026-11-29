@@ -6111,29 +6111,29 @@
         </div>
 
         <div class="admin-card" style="margin-top:14px">
-          <h3>🔥 إدارة كاتيجوري العروض (Sales) — الاسم والصورة</h3>
-          <p class="note-txt" style="margin:0 0 10px">عدّل اسم العرض الذي يظهر للعملاء (الافتراضي <b>Sales</b>) مع الحفاظ على ربطه التلقائي بالمنتجات المخفضة، واختر بين <b>3 صور متحركة لليمين</b> أو <b>تثبيت صورة واحدة</b>.</p>
+          <h3>🔥 إدارة كاتيجوري العروض (Best Sellers) — الاسم والصورة</h3>
+          <p class="note-txt" style="margin:0 0 10px">عدّل اسم العرض الذي يظهر للعملاء (الافتراضي <b>Best Sellers</b>) مع الحفاظ على ربطه التلقائي بالمنتجات المخفضة، واختر بين <b>3 صور متحركة لليمين</b> أو <b>تثبيت صورة واحدة</b>.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <button type="button" class="sale-edit-btn cat-mode-btn-active" id="salesModeStripBtn" onclick="setSalesCategoryDisplayMode('strip')">🎞️ عرض متحرك (3 صور لليمين)</button>
             <button type="button" class="sale-edit-btn" id="salesModeFixedBtn" onclick="setSalesCategoryDisplayMode('fixed')">📌 تثبيت صورة واحدة</button>
           </div>
           <div class="inp-row">
             <div class="inp-group">
-              <label for="admSalesCatLabel">اسم العرض للعملاء (Sales)</label>
-              <input id="admSalesCatLabel" placeholder="مثال: Sales أو عروض وتخفيضات" oninput="refreshSalesCategoryFormPreview()">
+              <label for="admSalesCatLabel">اسم العرض للعملاء (Best Sellers)</label>
+              <input id="admSalesCatLabel" placeholder="مثال: Best Sellers أو عروض وتخفيضات" oninput="refreshSalesCategoryFormPreview()">
             </div>
             <div class="inp-group">
-              <label for="admSalesCatFile">رفع صورة ثابتة لـ Sales</label>
+              <label for="admSalesCatFile">رفع صورة ثابتة لـ Best Sellers</label>
               <input id="admSalesCatFile" type="file" accept="image/*" onchange="handleSalesCategoryFileInput(event)">
             </div>
           </div>
           <div class="inp-group">
-            <label for="admSalesCatUrl">أو رابط صورة ثابتة لـ Sales (URL)</label>
+            <label for="admSalesCatUrl">أو رابط صورة ثابتة لـ Best Sellers (URL)</label>
             <input id="admSalesCatUrl" placeholder="https://example.com/sales-cover.jpg" oninput="refreshSalesCategoryFormPreview()">
           </div>
           <div class="preview-strip" id="admSalesCatPreview" style="margin-bottom:10px"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveSalesCategorySettingsFromAdmin()">💾 حفظ إعدادات Sales للجميع ✓</button>
+            <button type="button" class="btn-add" style="flex:1;padding:10px" onclick="saveSalesCategorySettingsFromAdmin()">💾 حفظ إعدادات Best Sellers للجميع ✓</button>
             <button type="button" class="del-btn" style="padding:10px 12px" onclick="clearSalesCategoryCoverFromAdmin()">إزالة الصورة والعودة للعرض المتحرك</button>
           </div>
         </div>
@@ -6420,9 +6420,9 @@
       <div class="sec-head sales-sec-head">
         <div>
           <span class="sec-kicker">Special Offers</span>
-          <h2 id="salesCategoryHeading">Sales</h2>
+          <h2 id="salesCategoryHeading">Best Sellers</h2>
         </div>
-        <span class="sec-meta">Explore every piece currently on sale</span>
+        <span class="sec-meta">Our most loved pieces</span>
       </div>
       <hr class="sales-section-divider" />
       <div class="sales-category-showcase" id="salesCategoryShowcase"></div>
@@ -7070,6 +7070,7 @@ function syncBodyScrollLock() {
     "openFullEditModal", "closeFullEditModal",
     "openPriceEditModal", "closePriceEditModal",
     "openSaleModal", "closeSaleModal",
+    "openHomeEditor", "closeHomeEditor",
     "openAdminLogin", "closeAdminLogin",
     "openReviewReplyModal", "closeReviewReplyModal",
     "handleSocialIconClick", "closeSocialLinkModal"
@@ -7527,7 +7528,7 @@ async function loadSharedLogo() {
       ? data.sales_category_label
       : (data.console_info && typeof data.console_info.salesCategoryLabel === "string"
           ? data.console_info.salesCategoryLabel
-          : "Sales");
+          : SALES_CATEGORY);
     const salesImgFromDb = typeof data.sales_category_image === "string"
       ? data.sales_category_image
       : (data.console_info && typeof data.console_info.salesCategoryImage === "string"
@@ -7539,6 +7540,7 @@ async function loadSharedLogo() {
           ? data.console_info.salesCategoryMode
           : (salesImgFromDb ? "fixed" : "strip"));
     applySalesCategorySettings(salesLabelFromDb, salesImgFromDb, salesModeFromDb);
+    applyHomeLayoutFromInfo(data.console_info);
     if (data.console_info && typeof data.console_info === "object") {
       applyConsoleInfoData(data.console_info);
     } else {
@@ -7656,8 +7658,10 @@ async function loadCategoriesFromDatabase() {
   }
 }
 
-const SALES_CATEGORY = "Sales";
-let customSalesCategoryLabel = "Sales";
+const SALES_CATEGORY = "Best Sellers";
+let customSalesCategoryLabel = "Best Sellers";
+let bestSellerIds = [];
+let heroProductIds = [];
 let customSalesCategoryPhoto = "";
 let customSalesCategoryMode = "strip";
 let uploadedSalesCategoryImg = "";
@@ -7665,7 +7669,7 @@ let uploadedSalesCategoryImg = "";
 function isSalesCategoryName(name) {
   const clean = String(name || "").trim().toLowerCase();
   if (!clean) return false;
-  if (clean === SALES_CATEGORY.toLowerCase()) return true;
+  if (clean === SALES_CATEGORY.toLowerCase() || clean === "sales") return true;
   const activeLabel = String(customSalesCategoryLabel || "").trim().toLowerCase();
   return Boolean(activeLabel && clean === activeLabel);
 }
@@ -7676,7 +7680,8 @@ function getSalesDisplayLabel() {
 }
 
 function getAllAvailableCategories() {
-  const names = new Set([ALL_CATEGORY, SALES_CATEGORY]);
+  const names = new Set([ALL_CATEGORY]);
+  if (isAdmin || getBestSellerProducts().length) names.add(SALES_CATEGORY);
   categories.forEach(c => {
     const clean = (c.name || "").trim();
     if (clean && clean.toUpperCase() !== ALL_CATEGORY && !isSalesCategoryName(clean)) {
@@ -7692,18 +7697,30 @@ function getAllAvailableCategories() {
   return Array.from(names);
 }
 
+function getBestSellerProducts() {
+  const out = [];
+  const seen = new Set();
+  (bestSellerIds || []).forEach(id => {
+    const key = String(id);
+    if (seen.has(key)) return;
+    const p = (products || []).find(x => String(x.id) === key);
+    if (p) { seen.add(key); out.push(p); }
+  });
+  return out;
+}
+
 function getProductsForCategory(catName) {
   const clean = (catName || ALL_CATEGORY).trim();
   if (clean.toUpperCase() === ALL_CATEGORY) return products;
   if (isSalesCategoryName(clean)) {
-    return products.filter(p => getSaleInfo(p).hasSale);
+    return getBestSellerProducts();
   }
   return products.filter(p => p.category.toLowerCase() === clean.toLowerCase());
 }
 
 function populateProductCategorySelect() {
   const sel = document.getElementById("admCat");
-  const list = getAllAvailableCategories().filter(name => name.toUpperCase() !== ALL_CATEGORY);
+  const list = getAllAvailableCategories().filter(name => name.toUpperCase() !== ALL_CATEGORY && !isSalesCategoryName(name));
   if (sel) {
     const currentVal = sel.value;
     if (!list.length) {
@@ -7899,7 +7916,14 @@ function buildHeroSlidesFromProducts() {
   const slides = [];
   const seenUrls = new Set();
 
-  (products || []).forEach(p => {
+  let heroSource = products || [];
+  if (Array.isArray(heroProductIds) && heroProductIds.length) {
+    const picked = heroProductIds
+      .map(id => (products || []).find(x => String(x.id) === String(id)))
+      .filter(Boolean);
+    if (picked.length) heroSource = picked;
+  }
+  heroSource.forEach(p => {
     const imgs = getRealImgs(p);
     imgs.forEach((src, idx) => {
       const clean = String(src || "").trim();
@@ -8268,7 +8292,7 @@ function refreshSalesCategoryFormPreview() {
   const saleItems = getProductsForCategory(SALES_CATEGORY);
   const fallbackSaleImg = saleItems.length ? (getRealImgs(saleItems[0])[0] || "") : (products.length ? (getRealImgs(products[0])[0] || "") : "");
   const activeSrc = uploadedSalesCategoryImg || urlVal || customSalesCategoryPhoto || fallbackSaleImg;
-  prev.innerHTML = activeSrc ? `<img src="${escapeHtml(activeSrc)}" alt="Sales cover preview">` : "";
+  prev.innerHTML = activeSrc ? `<img src="${escapeHtml(activeSrc)}" alt="Best Sellers cover preview">` : "";
 }
 
 function handleSalesCategoryFileInput(e) {
@@ -8281,7 +8305,8 @@ function handleSalesCategoryFileInput(e) {
 }
 
 function applySalesCategorySettings(labelVal, imgVal, modeVal = null) {
-  const cleanLabel = String(labelVal || "").trim() || SALES_CATEGORY;
+  let cleanLabel = String(labelVal || "").trim() || SALES_CATEGORY;
+  if (cleanLabel.toLowerCase() === "sales") cleanLabel = SALES_CATEGORY;
   const cleanImg = String(imgVal || "").trim();
   customSalesCategoryLabel = cleanLabel;
   customSalesCategoryPhoto = cleanImg;
@@ -8716,11 +8741,11 @@ function buildCategoryCardHtml(catName, extraClass = "") {
   const salesLabel = getSalesDisplayLabel();
   const count = getProductsForCategory(catName).length;
   const title = isAll ? "ALL" : (isSales ? salesLabel : catName);
-  const kicker = isAll ? "Complete Catalog" : (isSales ? "Special Offers" : "Collection");
+  const kicker = isAll ? "Complete Catalog" : (isSales ? "Top Picks" : "Collection");
   const sub = isAll
     ? "Explore every piece across all categories"
     : (isSales
-        ? "Every piece currently on sale across all collections"
+        ? "Our most loved pieces, hand-picked for you"
         : `Explore ${catName.toLowerCase()} & statement pieces`);
   const mediaHtml = renderCategoryCardMedia(catName, title);
   return `
@@ -8774,7 +8799,7 @@ function renderCategoryShowcase() {
   grid.innerHTML = regularCats.map(catName => buildCategoryCardHtml(catName)).join("");
 
   if (salesSec && salesWrap) {
-    if (salesCatName) {
+    if (salesCatName && (isAdmin || getProductsForCategory(salesCatName).length)) {
       salesSec.style.display = "";
       if (salesHeading) salesHeading.textContent = salesLabel;
       salesWrap.innerHTML = buildCategoryCardHtml(salesCatName, "sales-category-card");
@@ -8839,7 +8864,7 @@ function renderCategoryPageContent(catName) {
 
   if (gridEl) {
     if (!list.length) {
-      gridEl.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">${isSales ? "No sale pieces available right now." : `No pieces in ${escapeHtml(catName)} yet.`}</div>`;
+      gridEl.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">${isSales ? "No best sellers selected yet." : `No pieces in ${escapeHtml(catName)} yet.`}</div>`;
     } else {
       gridEl.innerHTML = list.map(productCardHTML).join("");
     }
@@ -9106,6 +9131,11 @@ function populateAdminSocialForm() {
 
 async function saveSharedConsoleInfo(nextInfo) {
   const existing = await fetchStoreSettingsRow();
+  if (existing && existing.console_info && typeof existing.console_info === "object") {
+    ["bestSellerIds", "heroProductIds", "salesCategoryLabel", "salesCategoryImage", "salesCategoryMode"].forEach(k => {
+      if (!(k in nextInfo) && k in existing.console_info) nextInfo[k] = existing.console_info[k];
+    });
+  }
   if (existing && existing.id !== undefined && existing.id !== null) {
     const { error } = await sb
       .from("ns_store_settings")
@@ -9519,6 +9549,9 @@ async function logoutAdmin() {
 }
 
 function applyAdminSessionUI() {
+  const homeFab = document.getElementById("homeEditFab");
+  if (homeFab) homeFab.classList.toggle("show", Boolean(isAdmin));
+  if (!isAdmin && typeof closeHomeEditor === "function") closeHomeEditor();
   document.getElementById("adminStrip").classList.toggle("active", isAdmin);
   document.getElementById("adminPanel").classList.toggle("active", isAdmin);
   renderReviews();
@@ -12670,6 +12703,370 @@ function syncSideNavDrawer() {
   window.addEventListener("orientationchange", refreshCategoryCards, { passive: true });
 })();
 
+
+/* ================= HOME PAGE EDITOR (admin) ================= */
+const HE = { tab: "best", best: [], hero: [], search: { best: "", hero: "" }, cats: [], newCat: "",
+  bestLabel: "", bestImg: "", bestFile: "", allImg: "", allFile: "" };
+
+function applyHomeLayoutFromInfo(info) {
+  const src = info && typeof info === "object" ? info : {};
+  bestSellerIds = Array.isArray(src.bestSellerIds) ? src.bestSellerIds.slice() : [];
+  heroProductIds = Array.isArray(src.heroProductIds) ? src.heroProductIds.slice() : [];
+  heroShuffleQueue = [];
+  if (typeof renderCategoryShowcase === "function") renderCategoryShowcase();
+  if (typeof renderFooterCollectionLinks === "function") renderFooterCollectionLinks();
+  if (typeof syncHeroShowcaseImage === "function") syncHeroShowcaseImage();
+}
+
+async function saveHomeLayoutPatch(patch) {
+  const existing = await fetchStoreSettingsRow();
+  let base = {};
+  if (existing && existing.console_info && typeof existing.console_info === "object") base = existing.console_info;
+  else if (typeof buildCombinedStoragePayload === "function") base = buildCombinedStoragePayload(getConsoleInfo(), getStoreSocialData());
+  const merged = { ...base, ...patch };
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const { error } = await sb.from("ns_store_settings").update({ console_info: merged }).eq("id", existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb.from("ns_store_settings").insert([{ logo_url: (typeof logoValue === "string" ? logoValue : "") || "", console_info: merged }]);
+    if (error) throw error;
+  }
+}
+
+function openHomeEditor() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  HE.best = getBestSellerProducts().map(p => p.id);
+  HE.hero = (heroProductIds || []).filter(id => (products || []).some(p => String(p.id) === String(id)));
+  HE.cats = (categories || []).map(c => ({ id: c.id, name: c.name || "", orig: c.name || "", image: c.image_url || "", file: "" }));
+  HE.newCat = "";
+  HE.bestLabel = getSalesDisplayLabel();
+  HE.bestImg = customSalesCategoryPhoto || "";
+  HE.bestFile = "";
+  HE.allImg = (typeof customAllCategoryPhoto === "string" ? customAllCategoryPhoto : "") || "";
+  HE.allFile = "";
+  HE.search = { best: "", hero: "" };
+  document.getElementById("homeEditWrap").classList.add("show");
+  heSwitch(HE.tab || "best");
+}
+
+function closeHomeEditor() {
+  const w = document.getElementById("homeEditWrap");
+  if (w) w.classList.remove("show");
+}
+
+function heSwitch(tab) {
+  HE.tab = tab;
+  document.querySelectorAll("#heTabs .he-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const pane = document.getElementById("hePane");
+  if (!pane) return;
+  if (tab === "best" || tab === "hero") {
+    const isBest = tab === "best";
+    pane.innerHTML = `
+      ${isBest ? `
+      <div class="he-box" style="margin-bottom:14px">
+        <div class="he-grid">
+          <div class="he-field"><label>عنوان القسم (Title)</label>
+            <input type="text" id="heBestLabel" value="${escapeHtml(HE.bestLabel)}" placeholder="Best Sellers"></div>
+          <div class="he-field"><label>صورة غلاف القسم (اختياري - لو فاضي بتظهر صور المنتجات المختارة)</label>
+            <input type="text" id="heBestImgUrl" value="${escapeHtml(HE.bestImg)}" placeholder="https://..." oninput="HE.bestFile='';">
+            <input type="file" accept="image/*" onchange="heReadFile(event,'bestFile','heBestPrev')">
+            <img class="he-prev" id="heBestPrev" ${HE.bestImg ? `src="${escapeHtml(HE.bestImg)}"` : 'style="display:none"'} alt="">
+          </div>
+        </div>
+      </div>` : `<p class="he-sub">اختار المنتجات اللي صورها تظهر في الهيرو (أعلى الصفحة). لو ما اخترتش أي منتج، بيظهروا كل المنتجات.</p>`}
+      <input type="text" class="he-search" placeholder="ابحث عن منتج بالاسم أو القسم..." oninput="heSearch('${tab}',this.value)" value="${escapeHtml(HE.search[tab])}">
+      <div class="he-grid">
+        <div class="he-box"><h4>المختار (${isBest ? "ترتيب الظهور" : "ترتيب الهيرو"}) <span id="hePickCnt-${tab}"></span></h4><div class="he-list" id="hePickSel-${tab}"></div></div>
+        <div class="he-box"><h4>كل المنتجات</h4><div class="he-list" id="hePickAll-${tab}"></div></div>
+      </div>
+      <div class="he-actions">
+        <button type="button" class="btn-add" style="padding:11px 22px" id="heSaveBtn" onclick="${isBest ? "heSaveBest()" : "heSaveHero()"}">حفظ ✓ (يظهر لكل الناس)</button>
+        <button type="button" class="btn-info" style="padding:11px 18px" onclick="closeHomeEditor()">إلغاء</button>
+      </div>`;
+    hePickerRender(tab);
+  } else if (tab === "cats") {
+    heRenderCats();
+  } else if (tab === "logo") {
+    pane.innerHTML = `
+      <div class="he-box">
+        <div class="he-field"><label>رابط اللوجو</label><input type="text" id="heLogoUrl" placeholder="https://..."></div>
+        <div class="he-field"><label>أو ارفع صورة اللوجو</label><input type="file" id="heLogoFile" accept="image/*"></div>
+        <div class="he-actions">
+          <button type="button" class="btn-add" style="padding:11px 22px" onclick="heSaveLogo()">حفظ اللوجو ✓</button>
+        </div>
+      </div>`;
+  }
+}
+
+function heFindProduct(id) { return (products || []).find(p => String(p.id) === String(id)); }
+
+function hePickerRender(kind) {
+  const sel = document.getElementById("hePickSel-" + kind);
+  const all = document.getElementById("hePickAll-" + kind);
+  const cnt = document.getElementById("hePickCnt-" + kind);
+  if (!sel || !all) return;
+  const arr = HE[kind];
+  const thumb = p => { const im = getRealImgs(p)[0]; return im ? `<img src="${escapeHtml(im)}" alt="">` : `<div class="he-thumb"></div>`; };
+  if (cnt) cnt.textContent = `(${arr.length})`;
+  sel.innerHTML = arr.length ? arr.map((id, i) => {
+    const p = heFindProduct(id); if (!p) return "";
+    return `<div class="he-row">${thumb(p)}<div class="he-name">${escapeHtml(p.name)}<div class="he-meta">${escapeHtml(p.category || "")}</div></div>
+      <button type="button" class="he-mini" ${i === 0 ? "disabled" : ""} onclick="heMove('${kind}',${i},-1)">&uarr;</button>
+      <button type="button" class="he-mini" ${i === arr.length - 1 ? "disabled" : ""} onclick="heMove('${kind}',${i},1)">&darr;</button>
+      <button type="button" class="he-mini" onclick="heToggle('${kind}','${jsAttrStr(String(id))}')">&#10005;</button></div>`;
+  }).join("") : `<div class="he-empty">لسه ما اخترتش أي منتج</div>`;
+  const q = (HE.search[kind] || "").trim().toLowerCase();
+  const list = (products || []).filter(p => !q || String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q));
+  all.innerHTML = list.length ? list.map(p => {
+    const on = arr.some(x => String(x) === String(p.id));
+    return `<label class="he-row" style="cursor:pointer"><input type="checkbox" ${on ? "checked" : ""} onchange="heToggle('${kind}','${jsAttrStr(String(p.id))}')">
+      ${thumb(p)}<div class="he-name">${escapeHtml(p.name)}<div class="he-meta">${escapeHtml(p.category || "")} · ${escapeHtml(String(money(p.price)))}</div></div></label>`;
+  }).join("") : `<div class="he-empty">مفيش منتجات مطابقة</div>`;
+}
+
+function heToggle(kind, id) {
+  const arr = HE[kind];
+  const i = arr.findIndex(x => String(x) === String(id));
+  if (i >= 0) arr.splice(i, 1);
+  else { const p = heFindProduct(id); if (p) arr.push(p.id); }
+  hePickerRender(kind);
+}
+function heMove(kind, i, d) {
+  const a = HE[kind]; const j = i + d;
+  if (j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]];
+  hePickerRender(kind);
+}
+function heSearch(kind, v) { HE.search[kind] = v; hePickerRender(kind); }
+
+function heReadFile(e, key, previewId) {
+  const file = (e.target.files || [])[0];
+  if (!file) return;
+  resizeImageToDataUrl(file, 900, 0.82).then(d => {
+    HE[key] = d;
+    const pv = document.getElementById(previewId);
+    if (pv) { pv.src = d; pv.style.display = ""; }
+  });
+}
+
+function heBusy(btnId, busy, idleText) {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  b.disabled = busy;
+  b.textContent = busy ? "جاري الحفظ..." : idleText;
+}
+
+async function heSaveBest() {
+  if (!isAdmin) return;
+  heBusy("heSaveBtn", true);
+  try {
+    const label = (document.getElementById("heBestLabel").value || "").trim() || SALES_CATEGORY;
+    let img = (document.getElementById("heBestImgUrl").value || "").trim();
+    if (HE.bestFile) {
+      const up = await uploadProductImagesToStorage([HE.bestFile], "categories/best-sellers");
+      img = up[0] || img;
+    }
+    const mode = img ? "fixed" : "strip";
+    await saveSharedSalesCategorySettings(label, img, mode);
+    await saveHomeLayoutPatch({ bestSellerIds: HE.best.slice() });
+    bestSellerIds = HE.best.slice();
+    applySalesCategorySettings(label, img, mode);
+    renderCategoryShowcase();
+    renderFooterCollectionLinks();
+    HE.bestLabel = label; HE.bestImg = img; HE.bestFile = "";
+    showToast("تم حفظ Best Sellers ✓");
+  } catch (err) {
+    alert("تعذر الحفظ: " + (err.message || err));
+  }
+  heBusy("heSaveBtn", false, "حفظ ✓ (يظهر لكل الناس)");
+}
+
+async function heSaveHero() {
+  if (!isAdmin) return;
+  heBusy("heSaveBtn", true);
+  try {
+    await saveHomeLayoutPatch({ heroProductIds: HE.hero.slice() });
+    heroProductIds = HE.hero.slice();
+    heroShuffleQueue = [];
+    heroCurrentSlide = null;
+    syncHeroShowcaseImage(true);
+    showToast("تم حفظ صور الهيرو ✓");
+  } catch (err) {
+    alert("تعذر الحفظ: " + (err.message || err));
+  }
+  heBusy("heSaveBtn", false, "حفظ ✓ (يظهر لكل الناس)");
+}
+
+function heRenderCats() {
+  const pane = document.getElementById("hePane");
+  if (!pane) return;
+  const rows = HE.cats.map((c, i) => `
+    <div class="he-catrow">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button type="button" class="he-mini" ${i === 0 ? "disabled" : ""} onclick="heCatMove(${i},-1)">&uarr;</button>
+        <button type="button" class="he-mini" ${i === HE.cats.length - 1 ? "disabled" : ""} onclick="heCatMove(${i},1)">&darr;</button>
+      </div>
+      <input type="text" value="${escapeHtml(c.name)}" placeholder="عنوان القسم" oninput="HE.cats[${i}].name=this.value">
+      <div>
+        <input type="text" value="${escapeHtml(c.image.startsWith('data:') ? '' : c.image)}" placeholder="رابط صورة القسم (اختياري)" oninput="HE.cats[${i}].image=this.value;HE.cats[${i}].file=''">
+        <input type="file" accept="image/*" style="margin-top:4px;font-size:12px" onchange="heCatFile(event,${i})">
+      </div>
+      ${c.image ? `<img class="he-thumb" src="${escapeHtml(c.image)}" alt="" id="heCatPrev${i}">` : `<div class="he-thumb" id="heCatPrev${i}"></div>`}
+    </div>`).join("");
+  pane.innerHTML = `
+    <p class="he-sub">رتّب الأقسام بالأسهم، غيّر العنوان، أو غيّر الصورة. تغيير العنوان بيحدّث منتجات القسم تلقائيًا. (Best Sellers من تبويبه الخاص.)</p>
+    <div class="he-box" style="margin-bottom:12px">
+      <h4>قسم ALL (كل المنتجات) - صورة الغلاف</h4>
+      <div class="he-grid">
+        <div class="he-field"><label>رابط الصورة (اختياري)</label>
+          <input type="text" id="heAllImgUrl" value="${escapeHtml(HE.allImg.startsWith('data:') ? '' : HE.allImg)}" placeholder="https://..." oninput="HE.allFile=''">
+          <input type="file" accept="image/*" onchange="heReadFile(event,'allFile','heAllPrev')"></div>
+        <div><img class="he-prev" id="heAllPrev" ${HE.allImg ? `src="${escapeHtml(HE.allImg)}"` : 'style="display:none"'} alt=""></div>
+      </div>
+    </div>
+    ${rows || `<div class="he-empty">مفيش أقسام لسه</div>`}
+    <div class="he-box" style="margin-top:6px">
+      <h4>إضافة قسم جديد</h4>
+      <input type="text" class="he-search" style="margin:0" placeholder="اسم القسم الجديد (اختياري)" value="${escapeHtml(HE.newCat)}" oninput="HE.newCat=this.value">
+    </div>
+    <div class="he-actions">
+      <button type="button" class="btn-add" style="padding:11px 22px" id="heSaveBtn" onclick="heSaveCats()">حفظ ✓ (يظهر لكل الناس)</button>
+      <button type="button" class="btn-info" style="padding:11px 18px" onclick="closeHomeEditor()">إلغاء</button>
+    </div>`;
+}
+
+function heCatMove(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= HE.cats.length) return;
+  [HE.cats[i], HE.cats[j]] = [HE.cats[j], HE.cats[i]];
+  heRenderCats();
+}
+function heCatFile(e, i) {
+  const file = (e.target.files || [])[0];
+  if (!file) return;
+  resizeImageToDataUrl(file, 900, 0.82).then(d => {
+    HE.cats[i].file = d;
+    const pv = document.getElementById("heCatPrev" + i);
+    if (pv) pv.outerHTML = `<img class="he-thumb" src="${d}" alt="" id="heCatPrev${i}">`;
+  });
+}
+
+async function heSaveCats() {
+  if (!isAdmin) return;
+  const seen = new Set();
+  for (const c of HE.cats) {
+    const n = (c.name || "").trim();
+    if (!n) { alert("في قسم عنوانه فاضي."); return; }
+    if (n.toUpperCase() === ALL_CATEGORY || isSalesCategoryName(n)) { alert(`الاسم "${n}" محجوز.`); return; }
+    if (seen.has(n.toLowerCase())) { alert(`الاسم "${n}" مكرر.`); return; }
+    seen.add(n.toLowerCase());
+  }
+  const newName = (HE.newCat || "").trim();
+  if (newName && (newName.toUpperCase() === ALL_CATEGORY || isSalesCategoryName(newName) || seen.has(newName.toLowerCase()))) {
+    alert(`اسم القسم الجديد "${newName}" محجوز أو مكرر.`); return;
+  }
+  heBusy("heSaveBtn", true);
+  try {
+    let renamed = false;
+    for (let i = 0; i < HE.cats.length; i++) {
+      const c = HE.cats[i];
+      const name = c.name.trim();
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "category";
+      let img = (c.image || "").trim();
+      if (c.file) { const up = await uploadProductImagesToStorage([c.file], `categories/${slug}`); img = up[0] || img; }
+      const { error } = await sb.from("ns_categories").update({ name, image_url: img.startsWith("data:") ? "" : img, sort_order: i + 1 }).eq("id", c.id);
+      if (error) throw error;
+      if (c.orig && c.orig.toLowerCase() !== name.toLowerCase()) {
+        const safe = c.orig.replace(/[%_\\]/g, m => "\\" + m);
+        await sb.from("ns_products").update({ category: name }).ilike("category", safe);
+        renamed = true;
+      }
+    }
+    if (newName) {
+      const { error } = await sb.from("ns_categories").insert([{ name: newName, image_url: "", sort_order: HE.cats.length + 1 }]);
+      if (error) throw error;
+    }
+    let allImg = (document.getElementById("heAllImgUrl")?.value || "").trim();
+    if (HE.allFile) { const up = await uploadProductImagesToStorage([HE.allFile], "categories/all-cover"); allImg = up[0] || allImg; }
+    if (HE.allFile || allImg !== (HE.allImg.startsWith("data:") ? "" : HE.allImg)) {
+      await saveSharedAllCategoryCover(allImg, allImg ? "fixed" : "strip");
+      applyAllCategoryCover(allImg, allImg ? "fixed" : "strip");
+    }
+    if (renamed) await loadProductsFromDatabase();
+    await loadCategoriesFromDatabase();
+    HE.cats = (categories || []).map(c => ({ id: c.id, name: c.name || "", orig: c.name || "", image: c.image_url || "", file: "" }));
+    HE.newCat = ""; HE.allFile = ""; HE.allImg = allImg;
+    heRenderCats();
+    showToast("تم حفظ الأقسام ✓");
+  } catch (err) {
+    alert("تعذر الحفظ: " + (err.message || err));
+    heBusy("heSaveBtn", false, "حفظ ✓ (يظهر لكل الناس)");
+  }
+}
+
+async function heSaveLogo() {
+  if (!isAdmin) return;
+  try {
+    const file = (document.getElementById("heLogoFile").files || [])[0];
+    const url = (document.getElementById("heLogoUrl").value || "").trim();
+    if (file) await uploadSharedLogo(file);
+    else if (url) await saveSharedLogo(url);
+    else { alert("حط رابط أو ارفع صورة."); return; }
+    showToast("تم حفظ اللوجو ✓");
+  } catch (err) {
+    alert("تعذر حفظ اللوجو: " + (err.message || err));
+  }
+}
+/* ================= END HOME PAGE EDITOR ================= */
+
 </script>
+<style id="home-editor-style">
+  .home-edit-fab{display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:46;align-items:center;gap:6px;padding:12px 16px 12px 12px;border:1px solid var(--bronze,#a8742a);border-left:0;border-radius:0 14px 14px 0;background:var(--brown,#4a2e19);color:#fff;font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .home-edit-fab.show{display:flex}
+  .home-edit-fab:hover{filter:brightness(1.12)}
+  .he-card{position:relative;width:min(1020px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:22px 22px 18px;direction:rtl;text-align:right}
+  .he-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--brown,#4a2e19)}
+  .he-sub{font-size:13px;color:var(--muted,#6e5949);margin:0 0 14px;line-height:1.7}
+  .he-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid rgba(0,0,0,.1);padding-bottom:10px}
+  .he-tab{border:1px solid rgba(0,0,0,.15);background:#faf6f1;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;color:var(--brown,#4a2e19)}
+  .he-tab.active{background:var(--brown,#4a2e19);color:#fff;border-color:var(--brown,#4a2e19)}
+  .he-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.he-grid{grid-template-columns:1fr}}
+  .he-box{border:1px solid rgba(0,0,0,.12);border-radius:14px;padding:12px;background:#fffdfa}
+  .he-box h4{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--brown,#4a2e19)}
+  .he-list{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .he-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid rgba(0,0,0,.08);border-radius:10px;background:#fff}
+  .he-row img,.he-thumb{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 42px;background:#efe6dc}
+  .he-row .he-name{flex:1;min-width:0;font-weight:700;font-size:13px;color:var(--brown,#4a2e19);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .he-row .he-meta{font-size:11px;color:var(--muted,#6e5949);font-weight:600}
+  .he-mini{border:1px solid rgba(0,0,0,.18);background:#faf6f1;border-radius:8px;min-width:30px;height:30px;font-weight:800;cursor:pointer;color:var(--brown,#4a2e19)}
+  .he-mini:disabled{opacity:.35;cursor:default}
+  .he-search{width:100%;padding:9px 12px;border:1px solid rgba(0,0,0,.2);border-radius:10px;margin-bottom:8px;font-size:14px}
+  .he-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .he-field label{font-size:12px;font-weight:800;color:var(--muted,#6e5949)}
+  .he-field input[type=text],.he-field input[type=url],.he-field input:not([type]){padding:9px 12px;border:1px solid rgba(0,0,0,.2);border-radius:10px;font-size:14px}
+  .he-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .he-empty{font-size:13px;color:var(--muted,#6e5949);padding:10px;text-align:center}
+  .he-catrow{display:grid;grid-template-columns:auto 1.2fr 1.6fr auto;gap:8px;align-items:center;padding:8px;border:1px solid rgba(0,0,0,.1);border-radius:12px;background:#fff;margin-bottom:8px}
+  @media(max-width:760px){.he-catrow{grid-template-columns:1fr}}
+  .he-catrow input[type=text]{padding:8px 10px;border:1px solid rgba(0,0,0,.2);border-radius:8px;font-size:13px;width:100%;box-sizing:border-box}
+  .he-prev{max-height:90px;border-radius:10px;margin-top:6px}
+</style>
+<button type="button" class="home-edit-fab" id="homeEditFab" onclick="openHomeEditor()" title="Edit home page">&#9998; Edit</button>
+<div class="modal-layer" id="homeEditWrap" onclick="if(event.target===this)closeHomeEditor()">
+  <div class="he-card">
+    <button class="x-btn" style="position:absolute;left:14px;top:14px" onclick="closeHomeEditor()">&#10005;</button>
+    <h3>&#9998; تعديل الصفحة الرئيسية</h3>
+    <p class="he-sub">أي تغيير تحفظه هنا بيظهر لكل الزوار. اختار القسم اللي عاوز تعدله ثم اضغط حفظ.</p>
+    <div class="he-tabs" id="heTabs">
+      <button type="button" class="he-tab" data-tab="best" onclick="heSwitch('best')">&#11088; Best Sellers</button>
+      <button type="button" class="he-tab" data-tab="hero" onclick="heSwitch('hero')">&#128444; صور الهيرو (أعلى الصفحة)</button>
+      <button type="button" class="he-tab" data-tab="cats" onclick="heSwitch('cats')">&#128193; ترتيب وعناوين وصور الأقسام</button>
+      <button type="button" class="he-tab" data-tab="logo" onclick="heSwitch('logo')">&#127991; اللوجو</button>
+    </div>
+    <div id="hePane"></div>
+  </div>
+</div>
+
 </body>
 </html>

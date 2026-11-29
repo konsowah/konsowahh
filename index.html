@@ -3936,7 +3936,8 @@
     .floating-top-controls {
       position: fixed;
       top: calc(14px + env(safe-area-inset-top, 0px));
-      left: calc(18px + env(safe-area-inset-left, 0px));
+      right: calc(18px + env(safe-area-inset-right, 0px));
+      left: auto;
       z-index: 45;
       display: inline-flex;
       align-items: center;
@@ -4031,22 +4032,25 @@
     .side-nav-drawer {
       position: fixed;
       top: 0;
-      left: -380px;
+      right: -380px;
+      left: auto;
       width: min(344px, 90vw);
       height: 100vh;
       height: 100dvh;
       z-index: 49;
       background: linear-gradient(180deg, #261425 0%, #2c1826 55%, #231419 100%);
       color: #f7f1f5;
-      border-right: 1px solid rgba(227, 180, 80, 0.34);
+      border-left: 1px solid rgba(227, 180, 80, 0.34);
+      border-right: none;
       border-radius: 0px;
-      box-shadow: 10px 0 28px rgba(18, 8, 17, 0.24);
+      box-shadow: -10px 0 28px rgba(18, 8, 17, 0.24);
       display: flex;
       flex-direction: column;
-      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: right 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .side-nav-drawer.open {
-      left: 0;
+      right: 0;
+      left: auto;
     }
 
     .side-nav-head {
@@ -4095,11 +4099,24 @@
     .side-nav-body {
       flex: 1;
       overflow-y: auto;
+      direction: ltr;
       -webkit-overflow-scrolling: touch;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 18px;
+    }
+    .side-nav-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .side-nav-body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .side-nav-body::-webkit-scrollbar-thumb {
+      background: rgba(227, 180, 80, 0.45);
+    }
+    .side-nav-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(227, 180, 80, 0.72);
     }
     .side-nav-section-title {
       font-size: 10.5px;
@@ -4219,7 +4236,8 @@
     @media (max-width: 900px) {
       .floating-top-controls {
         top: calc(10px + env(safe-area-inset-top, 0px));
-        left: calc(10px + env(safe-area-inset-left, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        left: auto;
         gap: 6px;
       }
       .floating-menu-btn {
@@ -7486,6 +7504,7 @@ function renderAdminOrders() {
             ? `<button class="btn-cancel-order" onclick="changeOrderStatus('${o.id}', 'cancelled')">Cancel Order</button>`
             : ""
           }
+          <button type="button" class="del-btn" onclick="deleteOrderById('${o.id}', '${jsAttrStr(o.order_code || "")}')">🗑️ Delete Order</button>
         </div>
       </div>
     `;
@@ -7610,6 +7629,32 @@ async function changeOrderStatus(orderId, newStatus) {
     }
   } catch (err) {
     alert("Could not update status: " + (err.message || err));
+  }
+}
+
+async function deleteOrderById(orderId, orderCode = "") {
+  if (!isAdmin) return;
+  const target = orders.find(o => String(o.id) === String(orderId));
+  if (!target) return;
+
+  const label = orderCode || target.order_code || orderId;
+  if (!confirm(`هل أنت متأكد من حذف الأوردر (${label}) نهائياً؟\nلا يمكن التراجع عن هذه الخطوة.`)) {
+    return;
+  }
+
+  try {
+    if (Boolean(target.stock_deducted)) {
+      await restoreStockForOrderItems(target);
+    }
+
+    const { error } = await sb.from("ns_orders").delete().eq("id", orderId);
+    if (error) throw error;
+
+    await Promise.all([loadOrdersFromDatabase(), loadProductsFromDatabase()]);
+    renderCart();
+    showToast(`تم حذف الأوردر (${label}) نهائياً ✓`);
+  } catch (err) {
+    alert("تعذر حذف الأوردر: " + (err.message || err));
   }
 }
 

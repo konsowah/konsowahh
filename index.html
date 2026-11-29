@@ -5109,7 +5109,482 @@
         border-radius: 4px !important;
       }
     }
+
+    /* =========================================================
+       TOP-LEFT STACKED FLOATING CONTROLS (MENU -> HOME -> CART)
+       & SEPARATED ALL / SHOP BY CATEGORY / SALES SECTIONS
+       ========================================================= */
+    .floating-top-controls {
+      position: fixed !important;
+      top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+      left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+      right: auto !important;
+      bottom: auto !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 8px !important;
+      z-index: 46 !important;
+    }
+
+    .floating-top-controls .floating-menu-btn,
+    .floating-top-controls .floating-home-btn,
+    .floating-top-controls .floating-cart-btn {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      transform: none !important;
+      width: 44px !important;
+      height: 44px !important;
+      min-width: 44px !important;
+      min-height: 44px !important;
+      padding: 0 !important;
+      border-radius: 9px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+
+    .floating-top-controls .floating-menu-btn:hover,
+    .floating-top-controls .floating-home-btn:hover,
+    .floating-top-controls .floating-cart-btn:hover {
+      transform: translateY(-1px) !important;
+    }
+
+    .floating-top-controls .floating-home-btn {
+      background: linear-gradient(180deg, rgba(46, 15, 44, 0.97), rgba(24, 6, 23, 0.99)) !important;
+      color: #fcf7fa !important;
+      border: 1px solid rgba(227, 180, 80, 0.65) !important;
+      border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
+      box-shadow: 0 8px 20px -8px rgba(24, 8, 23, 0.42) !important;
+    }
+
+    .floating-top-controls .floating-home-btn svg {
+      width: 17px !important;
+      height: 17px !important;
+      color: var(--ns-gold-bright, #e3b450) !important;
+    }
+
+    .floating-top-controls .floating-home-btn .floating-home-label {
+      display: none !important;
+    }
+
+    .floating-top-controls .floating-cart-btn {
+      overflow: visible !important;
+      border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
+      box-shadow: 0 8px 20px -8px rgba(31, 6, 30, 0.3) !important;
+    }
+
+    .floating-top-controls .floating-cart-btn svg {
+      width: 17px !important;
+      height: 17px !important;
+    }
+
+    .floating-top-controls .floating-cart-btn .badge-num {
+      position: absolute !important;
+      top: -5px !important;
+      right: -5px !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      padding: 0 4px !important;
+      border-radius: 999px !important;
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 18px !important;
+      text-align: center !important;
+      background: var(--ns-pistachio-pale, #e9f3e6) !important;
+      color: var(--ns-pistachio-deep, #2f522e) !important;
+      border: 1px solid var(--ns-pistachio, #487546) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+    }
+
+    .all-category-standalone {
+      margin-bottom: 28px;
+    }
+
+    .all-category-standalone .all-category-card {
+      width: 100%;
+      height: 230px;
+    }
+
+    .sales-category-section {
+      margin-top: 38px;
+      padding-top: 8px;
+    }
+
+    .sales-sec-head {
+      margin-bottom: 10px !important;
+    }
+
+    .sales-section-divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line-strong, rgba(56, 16, 54, 0.25)), rgba(227, 180, 80, 0.55), transparent);
+      margin: 0 0 20px 0;
+    }
+
+    .sales-category-showcase .sales-category-card {
+      width: 100%;
+      height: 270px;
+    }
+
+    @media (max-width: 900px) {
+      .floating-top-controls {
+        top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+        left: calc(12px + env(safe-area-inset-left, 0px)) !important;
+        gap: 7px !important;
+      }
+
+      .floating-top-controls .floating-menu-btn,
+      .floating-top-controls .floating-home-btn,
+      .floating-top-controls .floating-cart-btn {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+        border-radius: 8px !important;
+      }
+
+      .all-category-standalone {
+        margin-bottom: 22px;
+      }
+
+      .all-category-standalone .all-category-card {
+        height: 195px;
+      }
+
+      .sales-category-section {
+        margin-top: 30px;
+      }
+
+      .sales-category-showcase .sales-category-card {
+        height: 220px;
+      }
+    }
+
 </style>
+<style id="ns-floating-right-cluster-and-sections-v2-3-2-4">
+  /* تثبيت زرار الثلاث شرط فوق HOME مباشرة وزرار الكارت تحت HOME مباشرة في منتصف الشاشة يميناً */
+  .floating-top-controls {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    pointer-events: none !important;
+    z-index: 46 !important;
+  }
+
+  .floating-top-controls .floating-menu-btn,
+  .floating-top-controls .floating-home-btn,
+  .floating-top-controls .floating-cart-btn {
+    pointer-events: auto !important;
+    position: fixed !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+  }
+
+  /* زرار الثلاث شرط في منتصف الشاشة يميناً فوق زرار HOME على طول */
+  .floating-top-controls .floating-menu-btn {
+    top: calc(50% - 96px) !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* زرار HOME بنفس استايل المربع بكيرف بسيط جداً في منتصف الشاشة يميناً */
+  .floating-top-controls .floating-home-btn {
+    top: 50% !important;
+    bottom: auto !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    border-right: 1px solid rgba(227, 180, 80, 0.65) !important;
+    border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 47 !important;
+  }
+
+  .floating-top-controls .floating-home-btn:hover {
+    transform: translateY(-50%) translateY(-1px) !important;
+    padding-right: 0 !important;
+  }
+
+  .floating-top-controls .floating-home-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+    color: var(--ns-gold-bright, #e3b450) !important;
+  }
+
+  .floating-top-controls .floating-home-btn .floating-home-label {
+    display: none !important;
+  }
+
+  /* زرار الكارت في منتصف الشاشة يميناً تحت زرار HOME على طول مع العداد داخل زاوية المربع */
+  .floating-top-controls .floating-cart-btn {
+    top: calc(50% + 54px) !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    overflow: visible !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .floating-top-controls .floating-cart-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .floating-top-controls .floating-cart-btn .badge-num {
+    position: absolute !important;
+    top: -6px !important;
+    right: -6px !important;
+    left: auto !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 4px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* ضبط الموبايل للحفاظ على نفس الترتيب فوق وتحت HOME في منتصف الشاشة يميناً */
+  @media (max-width: 900px) {
+    .floating-top-controls .floating-menu-btn {
+      top: calc(50% - 88px) !important;
+      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      border-radius: 8px !important;
+    }
+
+    .floating-top-controls .floating-home-btn {
+      top: 50% !important;
+      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+      transform: translateY(-50%) !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      border-radius: 5px !important;
+    }
+
+    .floating-top-controls .floating-home-btn:hover {
+      transform: translateY(-50%) !important;
+    }
+
+    .floating-top-controls .floating-cart-btn {
+      top: calc(50% + 48px) !important;
+      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      border-radius: 8px !important;
+    }
+
+    .floating-top-controls .floating-cart-btn .badge-num {
+      top: -5px !important;
+      right: -5px !important;
+      min-width: 17px !important;
+      height: 17px !important;
+      font-size: 9.5px !important;
+    }
+  }
+
+  /* فصل كاتيجوري ALL فوق Shop by Category */
+  .all-category-standalone {
+    margin-bottom: 24px;
+  }
+
+  /* فصل Sales في قسم مستقل في الأسفل بعنوان وخط فاصل تحته */
+  .sales-category-section {
+    margin-top: 40px;
+    padding-top: 8px;
+  }
+
+  .sales-sec-head {
+    margin-bottom: 10px !important;
+  }
+
+  .sales-section-divider {
+    border: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ns-burgundy, #5e1326), var(--ns-gold-bright, #e3b450), transparent);
+    margin: 0 0 20px 0;
+  }
+
+/* Compact Home card ("home" + icon) on right edge & 2-column mobile categories grid (keeping ALL untouched) */
+.floating-top-controls .floating-home-btn,
+.floating-home-btn {
+  position: fixed !important;
+  top: 50% !important;
+  right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 40px !important;
+  min-height: 54px !important;
+  padding: 7px 6px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(227, 180, 80, 0.65) !important;
+  border-top: 2px solid var(--ns-gold-bright, #e3b450) !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  z-index: 47 !important;
+}
+
+.floating-top-controls .floating-home-btn:hover,
+.floating-home-btn:hover {
+  transform: translateY(-50%) translateX(-2px) !important;
+}
+
+.floating-top-controls .floating-home-btn svg,
+.floating-home-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  color: var(--ns-gold-bright, #e3b450) !important;
+}
+
+.floating-top-controls .floating-home-btn .floating-home-label,
+.floating-home-btn .floating-home-label {
+  display: block !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+  line-height: 1 !important;
+  color: #fcf7fa !important;
+  text-transform: lowercase !important;
+}
+
+@media (max-width: 900px) {
+  .floating-top-controls .floating-home-btn,
+  .floating-home-btn {
+    top: 50% !important;
+    right: calc(8px + env(safe-area-inset-right, 0px)) !important;
+    transform: translateY(-50%) !important;
+    min-width: 36px !important;
+    min-height: 48px !important;
+    padding: 6px 5px !important;
+    gap: 2px !important;
+    border-radius: 7px !important;
+  }
+
+  .floating-top-controls .floating-home-btn:hover,
+  .floating-home-btn:hover {
+    transform: translateY(-50%) translateX(-1px) !important;
+  }
+
+  .floating-top-controls .floating-home-btn svg,
+  .floating-home-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .floating-top-controls .floating-home-btn .floating-home-label,
+  .floating-home-btn .floating-home-label {
+    font-size: 8.5px !important;
+  }
+
+  #categoryShowcaseGrid.category-showcase-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) {
+    height: 148px !important;
+    border-radius: 6px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-scrim {
+    padding: 8px 8px 9px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-badge-row {
+    margin-bottom: 1px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-kicker {
+    font-size: 7.5px !important;
+    letter-spacing: 0.6px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-title {
+    font-size: 15.5px !important;
+    line-height: 1.08 !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-sub {
+    margin-top: 3px !important;
+    padding-top: 4px !important;
+    font-size: 9px !important;
+    gap: 3px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-sub > span:first-child {
+    display: none !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px !important;
+  }
+
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-pill,
+  #categoryShowcaseGrid .cat-photo-card:not(.all-category-card) .cat-photo-cta {
+    font-size: 8.5px !important;
+    padding: 2px 5px !important;
+  }
+
+  /* Keep ALL standalone full-width card untouched */
+  #allCategoryShowcase .all-category-card {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    height: 195px !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="top-ribbon">
@@ -5164,6 +5639,13 @@
       <line x1="3" y1="18" x2="21" y2="18"></line>
     </svg>
   </button>
+  <button type="button" class="floating-home-btn" id="floatingHomeBtn" onclick="goToTopHome()" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"></path>
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+    </svg>
+    <span class="floating-home-label">home</span>
+  </button>
   <button type="button" class="floating-cart-btn" id="floatingCartBtn" onclick="openCart()" aria-label="Open shopping cart" title="Cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="9" cy="21" r="1"></circle>
@@ -5173,14 +5655,6 @@
     <span class="badge-num" id="floatingCartCount">0</span>
   </button>
 </div>
-
-<button type="button" class="floating-home-btn" id="floatingHomeBtn" onclick="goToTopHome()" aria-label="Home" title="Home">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 10.5L12 3l9 7.5"></path>
-    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
-  </svg>
-  <span class="floating-home-label">HOME</span>
-</button>
 
 <div class="side-nav-backdrop" id="sideNavBackdrop" onclick="closeSideNav()"></div>
 <aside class="side-nav-drawer" id="sideNavDrawer" aria-label="Quick navigation drawer">
@@ -5725,14 +6199,26 @@
   </div>
 
   <section id="products">
+    <div class="all-category-standalone" id="allCategoryShowcase"></div>
     <div class="sec-head">
       <div>
         <span class="sec-kicker">Curated Selection</span>
         <h2>Shop by Category</h2>
       </div>
-      <span class="sec-meta">Tap a category card or ALL to open its collection page</span>
+      <span class="sec-meta">Tap a category card to open its collection page</span>
     </div>
     <div class="category-showcase-grid" id="categoryShowcaseGrid"></div>
+    <div class="sales-category-section" id="salesCategorySection" style="display:none;">
+      <div class="sec-head sales-sec-head">
+        <div>
+          <span class="sec-kicker">Special Offers</span>
+          <h2 id="salesCategoryHeading">Sales</h2>
+        </div>
+        <span class="sec-meta">Explore every piece currently on sale</span>
+      </div>
+      <hr class="sales-section-divider" />
+      <div class="sales-category-showcase" id="salesCategoryShowcase"></div>
+    </div>
   </section>
 
   <section id="reviews">
@@ -8016,49 +8502,80 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+function buildCategoryCardHtml(catName, extraClass = "") {
+  const isAll = catName.toUpperCase() === ALL_CATEGORY;
+  const isSales = isSalesCategoryName(catName);
+  const salesLabel = getSalesDisplayLabel();
+  const count = getProductsForCategory(catName).length;
+  const title = isAll ? "ALL" : (isSales ? salesLabel : catName);
+  const kicker = isAll ? "Complete Catalog" : (isSales ? "Special Offers" : "Collection");
+  const sub = isAll
+    ? "Explore every piece across all categories"
+    : (isSales
+        ? "Every piece currently on sale across all collections"
+        : `Explore ${catName.toLowerCase()} & statement pieces`);
+  const mediaHtml = renderCategoryCardMedia(catName, title);
+  return `
+    <article class="cat-photo-card ${extraClass}" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
+      ${mediaHtml}
+      <div class="cat-photo-blur-layer" aria-hidden="true"></div>
+      <div class="cat-photo-scrim">
+        <div class="cat-photo-badge-row">
+          <span class="cat-photo-kicker">${escapeHtml(kicker)}</span>
+        </div>
+        <h3 class="cat-photo-title">${escapeHtml(title)}</h3>
+        <div class="cat-photo-sub">
+          <span>${escapeHtml(sub)}</span>
+          <span class="cat-photo-actions">
+            <span class="cat-photo-pill">${count} ${count === 1 ? "piece" : "pieces"}</span>
+            <span class="cat-photo-cta">Explore →</span>
+          </span>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 function renderCategoryShowcase() {
+  const allWrap = document.getElementById("allCategoryShowcase");
   const grid = document.getElementById("categoryShowcaseGrid");
+  const salesSec = document.getElementById("salesCategorySection");
+  const salesHeading = document.getElementById("salesCategoryHeading");
+  const salesWrap = document.getElementById("salesCategoryShowcase");
   if (!grid) return;
   if (!storeDataLoaded) {
     stopCategoryConveyorLoop();
     stopSalesCardShuffleLoop();
+    if (allWrap) allWrap.innerHTML = "";
     grid.innerHTML = "";
+    if (salesWrap) salesWrap.innerHTML = "";
+    if (salesSec) salesSec.style.display = "none";
     return;
   }
   const allCats = getAllAvailableCategories();
   const salesLabel = getSalesDisplayLabel();
-  grid.innerHTML = allCats.map(catName => {
-    const isAll = catName.toUpperCase() === ALL_CATEGORY;
-    const isSales = isSalesCategoryName(catName);
-    const count = getProductsForCategory(catName).length;
-    const title = isAll ? "ALL" : (isSales ? salesLabel : catName);
-    const kicker = isAll ? "Complete Catalog" : (isSales ? "Special Offers" : "Collection");
-    const sub = isAll
-      ? "Explore every piece across all categories"
-      : (isSales
-          ? "Every piece currently on sale across all collections"
-          : `Explore ${catName.toLowerCase()} & statement pieces`);
-    const mediaHtml = renderCategoryCardMedia(catName, title);
-    return `
-      <article class="cat-photo-card" onclick="openCategoryPage('${jsAttrStr(catName)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategoryPage('${jsAttrStr(catName)}');}">
-        ${mediaHtml}
-        <div class="cat-photo-blur-layer" aria-hidden="true"></div>
-        <div class="cat-photo-scrim">
-          <div class="cat-photo-badge-row">
-            <span class="cat-photo-kicker">${escapeHtml(kicker)}</span>
-          </div>
-          <h3 class="cat-photo-title">${escapeHtml(title)}</h3>
-          <div class="cat-photo-sub">
-            <span>${escapeHtml(sub)}</span>
-            <span class="cat-photo-actions">
-              <span class="cat-photo-pill">${count} ${count === 1 ? "piece" : "pieces"}</span>
-              <span class="cat-photo-cta">Explore →</span>
-            </span>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
+
+  const allCatName = allCats.find(c => c.toUpperCase() === ALL_CATEGORY);
+  const salesCatName = allCats.find(c => isSalesCategoryName(c));
+  const regularCats = allCats.filter(c => c.toUpperCase() !== ALL_CATEGORY && !isSalesCategoryName(c));
+
+  if (allWrap) {
+    allWrap.innerHTML = allCatName ? buildCategoryCardHtml(allCatName, "all-category-card") : "";
+  }
+
+  grid.innerHTML = regularCats.map(catName => buildCategoryCardHtml(catName)).join("");
+
+  if (salesSec && salesWrap) {
+    if (salesCatName) {
+      salesSec.style.display = "";
+      if (salesHeading) salesHeading.textContent = salesLabel;
+      salesWrap.innerHTML = buildCategoryCardHtml(salesCatName, "sales-category-card");
+    } else {
+      salesSec.style.display = "none";
+      salesWrap.innerHTML = "";
+    }
+  }
+
   requestAnimationFrame(() => { startCategoryConveyorLoop(); startSalesCardShuffleLoop(); });
 }
 
@@ -11933,6 +12450,17 @@ function syncSideNavDrawer() {
       : "";
   }
 }
+
+
+(function syncMobileCategoryCardsLayout() {
+  function refreshCategoryCards() {
+    if (typeof storeDataLoaded !== "undefined" && storeDataLoaded && typeof renderCategoryShowcase === "function") {
+      renderCategoryShowcase();
+    }
+  }
+  window.addEventListener("resize", refreshCategoryCards, { passive: true });
+  window.addEventListener("orientationchange", refreshCategoryCards, { passive: true });
+})();
 
 </script>
 </body>

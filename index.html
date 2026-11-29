@@ -4775,6 +4775,97 @@
   .pdp-specs-grid { grid-template-columns: 1fr; }
 }
 
+
+.pdp-admin-edit-btn {
+  background: linear-gradient(135deg, var(--ns-pistachio), var(--ns-pistachio-deep));
+  color: #fffdf9;
+  border: 1px solid rgba(227, 180, 80, 0.65);
+  border-radius: 4px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 14px -8px rgba(47, 82, 46, 0.55);
+}
+.pdp-admin-edit-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.pdp-inline-editor {
+  display: none;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5eef3 100%);
+  border: 2px solid var(--ns-pistachio);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--ns-shadow-lg);
+}
+.pdp-inline-editor.open { display: block; }
+.pdp-inline-editor h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ns-plum-deep);
+}
+.pdp-inline-editor .inp-group { margin-bottom: 11px; }
+.pdp-inline-editor .inp-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ns-muted);
+  margin-bottom: 4px;
+}
+.pdp-inline-editor .inp-group input,
+.pdp-inline-editor .inp-group textarea,
+.pdp-inline-editor .inp-group select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+.pdp-companion-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.pdp-comp-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ns-plum-deep);
+  text-align: left;
+}
+.pdp-comp-opt.selected {
+  border-color: var(--ns-pistachio);
+  background: var(--ns-pistachio-pale);
+  color: var(--ns-pistachio-deep);
+}
+.pdp-comp-opt img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
 </style>
 </head>
 <body>
@@ -8464,6 +8555,10 @@ function applyAdminSessionUI() {
   renderReviews();
   refreshSocialIconsState();
   if (isAdmin) renderAdminPanel();
+  if (pdpProductId !== null) {
+    const activePdp = products.find(item => String(item.id) === String(pdpProductId));
+    if (activePdp) renderProductDetailPage(activePdp);
+  }
 }
 
 function scrollToAdmin() {
@@ -9194,7 +9289,19 @@ function parsePdpCustomTexts(rawDesc) {
     ],
     careText: "Keep away from perfume, lotion, water, sweat, chemicals, sanitizers, and cleaning products. Put the piece on after beauty products, take it off before showering or sleeping, and store it in its pouch or box.",
     deliveryText: "Cash on delivery & InstaPay / Telda are available across Egypt. Delivery timing and fees appear at checkout by governorate (Free shipping on orders 2,000+ EGP).",
-    extraNote: ""
+    extraNote: "",
+    fbtTitle: "Frequently bought together",
+    fbtSubtitle: "Select the matching pieces you want and add the set in one step.",
+    fbtIds: [],
+    lookTitle: "Complete the look.",
+    lookSubtitle: "Selected pieces to layer beautifully, gift easily, and complete the same polished shine.",
+    lookChips: ["✦ Selected to layer well", "✦ Gift-ready packaging", "✦ Cash on delivery & InstaPay"],
+    lookIds: [],
+    scaleTitle: "See the real feel before you order.",
+    scaleSubtitle: "Clear photos, close details, and accurate descriptions so you can judge shine, size, and styling before checkout.",
+    specFit: "Flexible / easy to wear",
+    specBestFor: "Daily looks, gifts, and occasions",
+    specShipping: "Checked and packed carefully"
   };
   const str = String(rawDesc || "");
   const mIdx = str.indexOf(PDP_META_MARKER);
@@ -9219,7 +9326,21 @@ function parsePdpCustomTexts(rawDesc) {
         : defaults.materialsList,
       careText: typeof parsed.careText === "string" && parsed.careText.trim() ? parsed.careText.trim() : defaults.careText,
       deliveryText: typeof parsed.deliveryText === "string" && parsed.deliveryText.trim() ? parsed.deliveryText.trim() : defaults.deliveryText,
-      extraNote: typeof parsed.extraNote === "string" ? parsed.extraNote.trim() : ""
+      extraNote: typeof parsed.extraNote === "string" ? parsed.extraNote.trim() : "",
+      fbtTitle: typeof parsed.fbtTitle === "string" && parsed.fbtTitle.trim() ? parsed.fbtTitle.trim() : defaults.fbtTitle,
+      fbtSubtitle: typeof parsed.fbtSubtitle === "string" && parsed.fbtSubtitle.trim() ? parsed.fbtSubtitle.trim() : defaults.fbtSubtitle,
+      fbtIds: Array.isArray(parsed.fbtIds) ? parsed.fbtIds.map(String).filter(Boolean) : [],
+      lookTitle: typeof parsed.lookTitle === "string" && parsed.lookTitle.trim() ? parsed.lookTitle.trim() : defaults.lookTitle,
+      lookSubtitle: typeof parsed.lookSubtitle === "string" && parsed.lookSubtitle.trim() ? parsed.lookSubtitle.trim() : defaults.lookSubtitle,
+      lookChips: Array.isArray(parsed.lookChips) && parsed.lookChips.length
+        ? parsed.lookChips.map(x => String(x).trim()).filter(Boolean)
+        : defaults.lookChips,
+      lookIds: Array.isArray(parsed.lookIds) ? parsed.lookIds.map(String).filter(Boolean) : [],
+      scaleTitle: typeof parsed.scaleTitle === "string" && parsed.scaleTitle.trim() ? parsed.scaleTitle.trim() : defaults.scaleTitle,
+      scaleSubtitle: typeof parsed.scaleSubtitle === "string" && parsed.scaleSubtitle.trim() ? parsed.scaleSubtitle.trim() : defaults.scaleSubtitle,
+      specFit: typeof parsed.specFit === "string" && parsed.specFit.trim() ? parsed.specFit.trim() : defaults.specFit,
+      specBestFor: typeof parsed.specBestFor === "string" && parsed.specBestFor.trim() ? parsed.specBestFor.trim() : defaults.specBestFor,
+      specShipping: typeof parsed.specShipping === "string" && parsed.specShipping.trim() ? parsed.specShipping.trim() : defaults.specShipping
     };
   } catch {
     return { ...defaults, cleanDesc };
@@ -9234,7 +9355,19 @@ function buildDescriptionWithPdpMeta(cleanDesc, pdpFields) {
     materialsList: (pdpFields.materialsList || []).map(s => String(s).trim()).filter(Boolean),
     careText: (pdpFields.careText || "").trim(),
     deliveryText: (pdpFields.deliveryText || "").trim(),
-    extraNote: (pdpFields.extraNote || "").trim()
+    extraNote: (pdpFields.extraNote || "").trim(),
+    fbtTitle: (pdpFields.fbtTitle || "").trim(),
+    fbtSubtitle: (pdpFields.fbtSubtitle || "").trim(),
+    fbtIds: Array.isArray(pdpFields.fbtIds) ? pdpFields.fbtIds.map(String).filter(Boolean) : [],
+    lookTitle: (pdpFields.lookTitle || "").trim(),
+    lookSubtitle: (pdpFields.lookSubtitle || "").trim(),
+    lookChips: Array.isArray(pdpFields.lookChips) ? pdpFields.lookChips.map(s => String(s).trim()).filter(Boolean) : [],
+    lookIds: Array.isArray(pdpFields.lookIds) ? pdpFields.lookIds.map(String).filter(Boolean) : [],
+    scaleTitle: (pdpFields.scaleTitle || "").trim(),
+    scaleSubtitle: (pdpFields.scaleSubtitle || "").trim(),
+    specFit: (pdpFields.specFit || "").trim(),
+    specBestFor: (pdpFields.specBestFor || "").trim(),
+    specShipping: (pdpFields.specShipping || "").trim()
   };
   return `${base}${PDP_META_MARKER}${JSON.stringify(payload)}${PDP_META_END}`;
 }
@@ -9811,6 +9944,27 @@ let pdpProductId = null;
 let pdpImgIndex = 0;
 let pdpQuantity = 1;
 let pdpSelectedBundleIds = new Set();
+let pdpInlineEditOpen = false;
+let pdpInlineImgs = [];
+let pdpInlineFbtIds = [];
+let pdpInlineLookIds = [];
+
+function resolveCustomProductList(customIds, excludeId, fallbackCount = 2) {
+  const cleanIds = Array.isArray(customIds) ? customIds.map(String).filter(id => id !== String(excludeId)) : [];
+  if (cleanIds.length > 0) {
+    const resolved = [];
+    cleanIds.forEach(cid => {
+      const found = products.find(pr => String(pr.id) === cid);
+      if (found && !resolved.some(r => String(r.id) === String(found.id))) {
+        resolved.push(found);
+      }
+    });
+    return resolved;
+  }
+  return products
+    .filter(item => String(item.id) !== String(excludeId) && getStock(item) > 0)
+    .slice(0, fallbackCount);
+}
 
 function openDetails(id) {
   const p = products.find(item => String(item.id) === String(id));
@@ -9818,10 +9972,10 @@ function openDetails(id) {
   pdpProductId = p.id;
   pdpImgIndex = (cardIdxMap[p.id] || 0) % getImgs(p).length;
   pdpQuantity = 1;
+  pdpInlineEditOpen = false;
 
-  const companions = products
-    .filter(item => String(item.id) !== String(p.id) && getStock(item) > 0)
-    .slice(0, 2);
+  const pdpMeta = parsePdpCustomTexts(p.desc || "");
+  const companions = resolveCustomProductList(pdpMeta.fbtIds, p.id, 2);
   pdpSelectedBundleIds = new Set([String(p.id), ...companions.map(c => String(c.id))]);
 
   closeCart();
@@ -9833,6 +9987,190 @@ function openDetails(id) {
   page.classList.add("show");
   page.scrollTop = 0;
   if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
+}
+
+function togglePdpInlineEdit() {
+  if (!isAdmin) return;
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  pdpInlineEditOpen = !pdpInlineEditOpen;
+  if (pdpInlineEditOpen) {
+    const pdpMeta = parsePdpCustomTexts(p.desc || "");
+    pdpInlineImgs = [...getRealImgs(p)].slice(0, 4);
+    const defaultCompanions = resolveCustomProductList(pdpMeta.fbtIds, p.id, 2);
+    pdpInlineFbtIds = pdpMeta.fbtIds.length ? [...pdpMeta.fbtIds] : defaultCompanions.map(c => String(c.id));
+    const defaultLook = resolveCustomProductList(pdpMeta.lookIds, p.id, 4);
+    pdpInlineLookIds = pdpMeta.lookIds.length ? [...pdpMeta.lookIds] : defaultLook.map(c => String(c.id));
+  }
+  renderProductDetailPage(p);
+  if (pdpInlineEditOpen) {
+    const box = document.getElementById("pdpInlineEditorBox");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function togglePdpInlineCompanion(targetId, listType) {
+  const idStr = String(targetId);
+  if (listType === "fbt") {
+    if (pdpInlineFbtIds.includes(idStr)) {
+      pdpInlineFbtIds = pdpInlineFbtIds.filter(x => x !== idStr);
+    } else {
+      pdpInlineFbtIds.push(idStr);
+    }
+  } else {
+    if (pdpInlineLookIds.includes(idStr)) {
+      pdpInlineLookIds = pdpInlineLookIds.filter(x => x !== idStr);
+    } else {
+      pdpInlineLookIds.push(idStr);
+    }
+  }
+  renderPdpInlinePickers();
+}
+
+function renderPdpInlinePickers() {
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+  const otherProducts = products.filter(item => String(item.id) !== String(p.id));
+  const fbtContainer = document.getElementById("pdpInlineFbtPicker");
+  const lookContainer = document.getElementById("pdpInlineLookPicker");
+
+  const renderGrid = (selectedIds, type) => {
+    if (!otherProducts.length) return '<div style="font-size:12px;color:var(--muted)">لا توجد منتجات أخرى حالياً.</div>';
+    return otherProducts.map(item => {
+      const isSel = selectedIds.includes(String(item.id));
+      const thumb = getImgs(item)[0];
+      return `
+        <button type="button" class="pdp-comp-opt ${isSel ? "selected" : ""}" onclick="togglePdpInlineCompanion('${jsAttrStr(item.id)}', '${type}')">
+          <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}">
+          <div style="min-width:0;flex:1">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.name)}</div>
+            <div style="font-size:11px;opacity:0.8">${escapeHtml(item.category)} • ${money(getSaleInfo(item).finalPrice)}</div>
+          </div>
+          <span>${isSel ? "✓" : "+"}</span>
+        </button>
+      `;
+    }).join("");
+  };
+
+  if (fbtContainer) fbtContainer.innerHTML = renderGrid(pdpInlineFbtIds, "fbt");
+  if (lookContainer) lookContainer.innerHTML = renderGrid(pdpInlineLookIds, "look");
+}
+
+function renderPdpInlineImgGrid() {
+  const grid = document.getElementById("pdpInlineImgGrid");
+  if (!grid) return;
+  if (!pdpInlineImgs.length) {
+    grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;padding:10px;font-size:12px">لا توجد صور حالياً.</div>';
+    return;
+  }
+  grid.innerHTML = pdpInlineImgs.map((src, idx) => `
+    <div class="img-editor-tile">
+      <img src="${escapeHtml(src)}" alt="صورة ${idx + 1}">
+      <span class="img-tile-badge">${idx === 0 ? "الرئيسية" : "#" + (idx + 1)}</span>
+      <button type="button" class="img-tile-remove" onclick="pdpInlineImgs.splice(${idx}, 1); renderPdpInlineImgGrid();" title="حذف الصورة">×</button>
+    </div>
+  `).join("");
+}
+
+function handlePdpInlineFiles(e) {
+  const files = Array.from(e.target.files || []);
+  const slotsLeft = 4 - pdpInlineImgs.length;
+  if (slotsLeft <= 0) { alert("الحد الأقصى 4 صور لكل منتج."); e.target.value = ""; return; }
+  Promise.all(files.slice(0, slotsLeft).map(f => resizeImageToDataUrl(f, 800, 0.78))).then(newImgs => {
+    pdpInlineImgs = [...pdpInlineImgs, ...newImgs].slice(0, 4);
+    renderPdpInlineImgGrid();
+    e.target.value = "";
+  });
+}
+
+function appendPdpInlineUrl() {
+  const inp = document.getElementById("pdpInlineImgUrl");
+  const url = (inp?.value || "").trim();
+  if (!url) return;
+  if (pdpInlineImgs.length >= 4) { alert("الحد الأقصى 4 صور لكل منتج."); return; }
+  pdpInlineImgs.push(url);
+  inp.value = "";
+  renderPdpInlineImgGrid();
+}
+
+async function savePdpInlineEdits() {
+  if (!isAdmin || pdpProductId === null) return;
+  const p = products.find(item => String(item.id) === String(pdpProductId));
+  if (!p) return;
+
+  const name = document.getElementById("pdpEdName").value.trim();
+  const category = document.getElementById("pdpEdCat").value;
+  const tag = document.getElementById("pdpEdTag").value.trim();
+  const price = Number(document.getElementById("pdpEdPrice").value);
+  const stock = Math.max(0, parseInt(document.getElementById("pdpEdStock").value, 10) || 0);
+  const saleType = document.getElementById("pdpEdSaleType").value;
+  const saleValue = Math.max(0, Number(document.getElementById("pdpEdSaleVal").value) || 0);
+  const cleanDesc = document.getElementById("pdpEdDesc").value.trim() || "Handpicked piece from NS Accessories.";
+
+  const pdpFields = {
+    priceNote: document.getElementById("pdpEdPriceNote").value.trim(),
+    policyNotice: document.getElementById("pdpEdPolicyNotice").value.trim(),
+    materialsList: document.getElementById("pdpEdMaterials").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+    careText: document.getElementById("pdpEdCare").value.trim(),
+    deliveryText: document.getElementById("pdpEdDelivery").value.trim(),
+    extraNote: document.getElementById("pdpEdExtraNote").value.trim(),
+    fbtTitle: document.getElementById("pdpEdFbtTitle").value.trim(),
+    fbtSubtitle: document.getElementById("pdpEdFbtSubtitle").value.trim(),
+    fbtIds: [...pdpInlineFbtIds],
+    lookTitle: document.getElementById("pdpEdLookTitle").value.trim(),
+    lookSubtitle: document.getElementById("pdpEdLookSubtitle").value.trim(),
+    lookChips: document.getElementById("pdpEdLookChips").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+    lookIds: [...pdpInlineLookIds],
+    scaleTitle: document.getElementById("pdpEdScaleTitle").value.trim(),
+    scaleSubtitle: document.getElementById("pdpEdScaleSubtitle").value.trim(),
+    specFit: document.getElementById("pdpEdSpecFit").value.trim(),
+    specBestFor: document.getElementById("pdpEdSpecBestFor").value.trim(),
+    specShipping: document.getElementById("pdpEdSpecShipping").value.trim()
+  };
+
+  if (!name) { alert("يرجى إدخال اسم المنتج."); return; }
+  if (!price || price <= 0) { alert("يرجى إدخال سعر أساسي صحيح أكبر من 0."); return; }
+  if (saleType === "percent" && saleValue > 95) { alert("نسبة الخصم لا يمكن أن تتجاوز 95%."); return; }
+  if (!pdpInlineImgs.length) { alert("يجب إضافة صورة واحدة على الأقل للمنتج."); return; }
+
+  const saveBtn = document.getElementById("pdpInlineSaveBtn");
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "جاري الحفظ..."; }
+
+  try {
+    const finalImgs = await uploadProductImagesToStorage(pdpInlineImgs.slice(0, 4), "products");
+    const normalized = normalizeSaleFields({ price, saleType, saleValue });
+    const packedDesc = buildDescriptionWithPdpMeta(cleanDesc, pdpFields);
+
+    const { error } = await sb.from("ns_products").update({
+      name,
+      category,
+      tag,
+      price: normalized.price,
+      stock,
+      sale_type: normalized.saleType,
+      sale_value: normalized.saleValue,
+      description: packedDesc,
+      images: finalImgs,
+      image_url: finalImgs[0]
+    }).eq("id", p.id);
+
+    if (error) throw error;
+
+    pdpInlineEditOpen = false;
+    await loadProductsFromDatabase();
+    renderCart();
+    const updated = products.find(item => String(item.id) === String(p.id));
+    if (updated) {
+      const newCompanions = resolveCustomProductList(pdpFields.fbtIds, updated.id, 2);
+      pdpSelectedBundleIds = new Set([String(updated.id), ...newCompanions.map(c => String(c.id))]);
+      renderProductDetailPage(updated);
+    }
+    showToast("تم حفظ كل تعديلات المنتج وتحديثها لكل الزوار ✓");
+  } catch (err) {
+    alert("تعذر حفظ التعديلات: " + (err.message || err));
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "💾 حفظ جميع التعديلات للجميع ✓"; }
+  }
 }
 
 function closeDetails() {
@@ -9933,9 +10271,7 @@ function renderProductDetailPage(p) {
   const pdpMeta = parsePdpCustomTexts(p.desc || "");
   const displayDesc = pdpMeta.cleanDesc || "A polished accessory selected for refined everyday styling, gifting moments, and quiet premium shine.";
 
-  const companions = products
-    .filter(item => String(item.id) !== String(p.id) && getStock(item) > 0)
-    .slice(0, 2);
+  const companions = resolveCustomProductList(pdpMeta.fbtIds, p.id, 2);
   const bundleItems = [p, ...companions];
   let bundleTotal = 0;
   let selectedCount = 0;
@@ -9946,11 +10282,184 @@ function renderProductDetailPage(p) {
     }
   });
 
-  const relatedItems = products
-    .filter(item => String(item.id) !== String(p.id))
-    .slice(0, 4);
-
+  const relatedItems = resolveCustomProductList(pdpMeta.lookIds, p.id, 4);
   const latestReviews = (reviews || []).slice(0, 3);
+
+  const allCats = getAllAvailableCategories().filter(c => c.toUpperCase() !== ALL_CATEGORY);
+  if (p.category && !allCats.some(c => c.toLowerCase() === p.category.toLowerCase())) {
+    allCats.push(p.category);
+  }
+  const catOptionsHtml = allCats.map(c => {
+    const sel = c.toLowerCase() === (p.category || "").toLowerCase() ? "selected" : "";
+    return `<option value="${escapeHtml(c)}" ${sel}>${escapeHtml(c)}</option>`;
+  }).join("");
+
+  const inlineEditorHtml = isAdmin ? `
+    <div class="pdp-inline-editor ${pdpInlineEditOpen ? "open" : ""}" id="pdpInlineEditorBox" dir="rtl" style="text-align:right">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px">
+        <h3 style="margin:0">✏️ تعديل شامل للمنتج وكل أقسام صفحته</h3>
+        <button type="button" class="btn-info" onclick="togglePdpInlineEdit()">إغلاق التعديل ×</button>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="pdpEdName">اسم المنتج *</label>
+          <input id="pdpEdName" value="${escapeHtml(p.name || "")}">
+        </div>
+        <div class="inp-group">
+          <label for="pdpEdCat">القسم (Category) *</label>
+          <select id="pdpEdCat">${catOptionsHtml}</select>
+        </div>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="pdpEdPrice">السعر الأساسي (EGP) *</label>
+          <input id="pdpEdPrice" type="number" min="1" step="any" value="${p.price || 0}">
+        </div>
+        <div class="inp-group">
+          <label for="pdpEdStock">الكمية في المخزون (Stock) *</label>
+          <input id="pdpEdStock" type="number" min="0" value="${st}">
+        </div>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="pdpEdSaleType">نوع الخصم (Sale)</label>
+          <select id="pdpEdSaleType">
+            <option value="none" ${(p.saleType || "none") === "none" ? "selected" : ""}>بدون خصم</option>
+            <option value="percent" ${p.saleType === "percent" ? "selected" : ""}>نسبة مئوية (%)</option>
+            <option value="amount" ${p.saleType === "amount" ? "selected" : ""}>مبلغ ثابت (EGP)</option>
+          </select>
+        </div>
+        <div class="inp-group">
+          <label for="pdpEdSaleVal">قيمة الخصم</label>
+          <input id="pdpEdSaleVal" type="number" min="0" step="any" value="${(p.saleType && p.saleType !== "none") ? p.saleValue : ""}">
+        </div>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="pdpEdTag">الشارة (Tag - اختياري)</label>
+          <input id="pdpEdTag" value="${escapeHtml(p.tag || "")}" placeholder="مثال: New Arrival">
+        </div>
+        <div class="inp-group">
+          <label for="pdpEdPriceNote">ملاحظة السعر تحت السعر</label>
+          <input id="pdpEdPriceNote" value="${escapeHtml(pdpMeta.priceNote)}">
+        </div>
+      </div>
+
+      <div class="inp-group">
+        <label for="pdpEdDesc">وصف المنتج الرئيسي</label>
+        <textarea id="pdpEdDesc" rows="2">${escapeHtml(pdpMeta.cleanDesc)}</textarea>
+      </div>
+
+      <div class="inp-group">
+        <label>صور المنتج (حتى 4 صور)</label>
+        <div class="img-editor-grid" id="pdpInlineImgGrid" style="margin-bottom:8px"></div>
+        <div class="inp-row">
+          <input type="file" accept="image/*" multiple onchange="handlePdpInlineFiles(event)" style="font-size:12px">
+          <div style="display:flex;gap:6px">
+            <input id="pdpInlineImgUrl" placeholder="أو رابط صورة URL" style="margin-bottom:0;font-size:12px">
+            <button type="button" class="btn-info" style="padding:0 12px;font-weight:800" onclick="appendPdpInlineUrl()">إضافة</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px dashed var(--line-strong);margin:14px 0;padding-top:14px">
+        <div style="font-weight:800;font-size:14px;color:var(--ns-plum-deep);margin-bottom:8px">🛍️ المنتجات المضافة في قسم (Frequently bought together)</div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="pdpEdFbtTitle">عنوان القسم</label>
+            <input id="pdpEdFbtTitle" value="${escapeHtml(pdpMeta.fbtTitle)}">
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdFbtSubtitle">الوصف الفرعي للقسم</label>
+            <input id="pdpEdFbtSubtitle" value="${escapeHtml(pdpMeta.fbtSubtitle)}">
+          </div>
+        </div>
+        <label style="display:block;font-size:12px;font-weight:700;color:var(--ns-muted);margin-bottom:6px">اختر المنتجات التي تريد إضافتها مع هذا المنتج في الباندل:</label>
+        <div class="pdp-companion-picker" id="pdpInlineFbtPicker"></div>
+      </div>
+
+      <div style="border-top:1px dashed var(--line-strong);margin:14px 0;padding-top:14px">
+        <div style="font-weight:800;font-size:14px;color:var(--ns-plum-deep);margin-bottom:8px">✨ المنتجات والبيانات في قسم (Complete the look)</div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="pdpEdLookTitle">عنوان القسم</label>
+            <input id="pdpEdLookTitle" value="${escapeHtml(pdpMeta.lookTitle)}">
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdLookSubtitle">الوصف الفرعي للقسم</label>
+            <input id="pdpEdLookSubtitle" value="${escapeHtml(pdpMeta.lookSubtitle)}">
+          </div>
+        </div>
+        <div class="inp-group">
+          <label for="pdpEdLookChips">الشرائط المميزة (كل سطر شريط)</label>
+          <textarea id="pdpEdLookChips" rows="2">${escapeHtml((pdpMeta.lookChips || []).join("\n"))}</textarea>
+        </div>
+        <label style="display:block;font-size:12px;font-weight:700;color:var(--ns-muted);margin-bottom:6px">اختر المنتجات التي تظهر تحت Complete the look (بدلاً من الترتيب التلقائي):</label>
+        <div class="pdp-companion-picker" id="pdpInlineLookPicker"></div>
+      </div>
+
+      <div style="border-top:1px dashed var(--line-strong);margin:14px 0;padding-top:14px">
+        <div style="font-weight:800;font-size:14px;color:var(--ns-plum-deep);margin-bottom:8px">📋 تفاصيل الخامات، العناية، التوصيل والمواصفات</div>
+        <div class="inp-group">
+          <label for="pdpEdMaterials">الخامات والجودة (Materials and quality - كل سطر نقطة)</label>
+          <textarea id="pdpEdMaterials" rows="3">${escapeHtml((pdpMeta.materialsList || []).join("\n"))}</textarea>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="pdpEdCare">تعليمات العناية (Care instructions)</label>
+            <textarea id="pdpEdCare" rows="2">${escapeHtml(pdpMeta.careText)}</textarea>
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdDelivery">التوصيل والدفع (Delivery and payment)</label>
+            <textarea id="pdpEdDelivery" rows="2">${escapeHtml(pdpMeta.deliveryText)}</textarea>
+          </div>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="pdpEdPolicyNotice">تنويه السياسة (Policy notice)</label>
+            <textarea id="pdpEdPolicyNotice" rows="2">${escapeHtml(pdpMeta.policyNotice)}</textarea>
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdExtraNote">ملاحظة إضافية مخصصة (اختياري)</label>
+            <textarea id="pdpEdExtraNote" rows="2">${escapeHtml(pdpMeta.extraNote)}</textarea>
+          </div>
+        </div>
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="pdpEdScaleTitle">عنوان قسم المعاينة (Scale & Styling)</label>
+            <input id="pdpEdScaleTitle" value="${escapeHtml(pdpMeta.scaleTitle)}">
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdScaleSubtitle">وصف قسم المعاينة</label>
+            <input id="pdpEdScaleSubtitle" value="${escapeHtml(pdpMeta.scaleSubtitle)}">
+          </div>
+        </div>
+        <div class="inp-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="inp-group">
+            <label for="pdpEdSpecFit">Fit</label>
+            <input id="pdpEdSpecFit" value="${escapeHtml(pdpMeta.specFit)}">
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdSpecBestFor">Best for</label>
+            <input id="pdpEdSpecBestFor" value="${escapeHtml(pdpMeta.specBestFor)}">
+          </div>
+          <div class="inp-group">
+            <label for="pdpEdSpecShipping">Before shipping</label>
+            <input id="pdpEdSpecShipping" value="${escapeHtml(pdpMeta.specShipping)}">
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn-add" id="pdpInlineSaveBtn" style="flex:1;padding:12px" onclick="savePdpInlineEdits()">💾 حفظ جميع التعديلات للجميع ✓</button>
+        <button type="button" class="btn-info" style="padding:12px 18px" onclick="togglePdpInlineEdit()">إلغاء</button>
+      </div>
+    </div>
+  ` : "";
 
   document.getElementById("pdpContent").innerHTML = `
     <div class="pdp-topbar">
@@ -9961,8 +10470,13 @@ function renderProductDetailPage(p) {
         <span>/</span>
         <span>${escapeHtml(p.name)}</span>
       </nav>
-      <button type="button" class="checkout-back-btn" onclick="closeDetails()">← Back</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${isAdmin ? `<button type="button" class="pdp-admin-edit-btn" onclick="togglePdpInlineEdit()">✏️ ${pdpInlineEditOpen ? "Close Edit" : "Edit Product"}</button>` : ""}
+        <button type="button" class="checkout-back-btn" onclick="closeDetails()">← Back</button>
+      </div>
     </div>
+
+    ${inlineEditorHtml}
 
     <div class="pdp-hero-grid">
       <div>
@@ -10066,8 +10580,8 @@ function renderProductDetailPage(p) {
     ${bundleItems.length > 1 ? `
       <div class="pdp-section-box">
         <span class="sec-kicker">PAIRS BEAUTIFULLY</span>
-        <h2 style="margin:2px 0 4px;font-size:30px;color:var(--ns-plum-deep)">Frequently bought together</h2>
-        <p style="margin:0;font-size:13px;color:var(--ns-muted)">Select the matching pieces you want and add the set in one step.</p>
+        <h2 style="margin:2px 0 4px;font-size:30px;color:var(--ns-plum-deep)">${escapeHtml(pdpMeta.fbtTitle)}</h2>
+        <p style="margin:0;font-size:13px;color:var(--ns-muted)">${escapeHtml(pdpMeta.fbtSubtitle)}</p>
 
         <div class="pdp-fbt-row">
           ${bundleItems.map((b, i) => {
@@ -10099,12 +10613,10 @@ function renderProductDetailPage(p) {
 
     <div class="pdp-section-box">
       <span class="sec-kicker">CURATED PAIRING</span>
-      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">Complete the look.</h2>
-      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">Selected pieces to layer beautifully, gift easily, and complete the same polished shine.</p>
+      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">${escapeHtml(pdpMeta.lookTitle)}</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">${escapeHtml(pdpMeta.lookSubtitle)}</p>
       <div class="pdp-look-chips">
-        <span class="pdp-look-chip">✦ Selected to layer well</span>
-        <span class="pdp-look-chip">✦ Gift-ready packaging</span>
-        <span class="pdp-look-chip">✦ Cash on delivery &amp; InstaPay</span>
+        ${(pdpMeta.lookChips || []).map(ch => `<span class="pdp-look-chip">${escapeHtml(ch)}</span>`).join("")}
       </div>
       <div class="grid-products">
         ${relatedItems.map(productCardHTML).join("")}
@@ -10113,12 +10625,12 @@ function renderProductDetailPage(p) {
 
     <div class="pdp-section-box">
       <span class="sec-kicker">SCALE AND STYLING</span>
-      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">See the real feel before you order.</h2>
-      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">Clear photos, close details, and accurate descriptions so you can judge shine, size, and styling before checkout.</p>
+      <h2 style="margin:2px 0 6px;font-size:30px;color:var(--ns-plum-deep)">${escapeHtml(pdpMeta.scaleTitle)}</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--ns-muted)">${escapeHtml(pdpMeta.scaleSubtitle)}</p>
       <div class="pdp-specs-grid">
-        <div class="pdp-spec-tile"><span>Fit</span><strong>Flexible / easy to wear</strong></div>
-        <div class="pdp-spec-tile"><span>Best for</span><strong>Daily looks, gifts, and occasions</strong></div>
-        <div class="pdp-spec-tile"><span>Before shipping</span><strong>Checked and packed carefully</strong></div>
+        <div class="pdp-spec-tile"><span>Fit</span><strong>${escapeHtml(pdpMeta.specFit)}</strong></div>
+        <div class="pdp-spec-tile"><span>Best for</span><strong>${escapeHtml(pdpMeta.specBestFor)}</strong></div>
+        <div class="pdp-spec-tile"><span>Before shipping</span><strong>${escapeHtml(pdpMeta.specShipping)}</strong></div>
       </div>
     </div>
 
@@ -10146,6 +10658,11 @@ function renderProductDetailPage(p) {
       </div>
     </div>
   `;
+
+  if (isAdmin && pdpInlineEditOpen) {
+    renderPdpInlineImgGrid();
+    renderPdpInlinePickers();
+  }
 
   document.getElementById("pdpStickyBar").innerHTML = `
     <div>

@@ -38,10 +38,10 @@
       --ok-soft: #dcfce7;
       --danger: #b91c1c;
 
-      /* Sharp storefront radius */
-      --r-sharp-xs: 0px;
-      --r-sharp-sm: 2px;
-      --r-sharp-md: 4px;
+      /* Gentle rounded storefront radius */
+      --r-sharp-xs: 4px;
+      --r-sharp-sm: 6px;
+      --r-sharp-md: 8px;
 
       /* Soft radius reserved for Admin & Reviews */
       --r-soft-sm: 10px;
@@ -2210,7 +2210,8 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 900px) {
-      .grid-products, .reviews-grid, .admin-grid, .checkout-layout, .category-showcase-grid, .footer-inner { grid-template-columns: 1fr; }
+      .reviews-grid, .admin-grid, .checkout-layout, .category-showcase-grid, .footer-inner { grid-template-columns: 1fr; }
+      .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .footer-inner > div + div {
         border-left: 0;
         padding-left: 0;
@@ -2251,6 +2252,11 @@
     }
     @media (max-width: 560px) {
       .inp-row, .rev-form-grid, .pay-methods, .img-editor-grid { grid-template-columns: 1fr; }
+      .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .card-body { padding: 10px 10px 11px; gap: 6px; }
+      .card-title { font-size: 13px; line-height: 1.3; }
+      .price-now { font-size: 13.5px; }
+      .card-desc, .card-meta-line, .card-actions { display: none; }
       .brand-name { font-size: 13.5px; }
       .track-trigger { padding: 6px 7px; font-size: 10px; }
       .cart-trigger { padding: 6px 7px; font-size: 10.5px; }
@@ -5874,8 +5880,38 @@
     <div class="sale-live-calc" id="fullEditCalc" style="margin-bottom:12px"></div>
 
     <div class="inp-group">
-      <label for="editFullDesc">وصف المنتج (Description)</label>
+      <label for="editFullDesc">وصف المنتج الرئيسي (Description)</label>
       <textarea id="editFullDesc" rows="3" placeholder="اكتب وصف المنتج وتفاصيله..."></textarea>
+    </div>
+
+    <div class="inp-group" style="background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sharp-sm);padding:12px;margin-bottom:12px">
+      <div style="font-weight:800;font-size:13px;color:var(--brown);margin-bottom:8px">📝 تعديل جميع نصوص صفحة تفاصيل المنتج (PDP Texts)</div>
+      <div class="inp-group">
+        <label for="editPdpPriceNote">ملاحظة السعر (Price Note)</label>
+        <input id="editPdpPriceNote" placeholder="Includes premium packaging, pouch, and care details">
+      </div>
+      <div class="inp-group">
+        <label for="editPdpPolicyNotice">تنويه السياسة (Policy Notice)</label>
+        <textarea id="editPdpPolicyNotice" rows="2" placeholder="Please review size, color, and product details before checkout..."></textarea>
+      </div>
+      <div class="inp-group">
+        <label for="editPdpMaterials">الخامات والجودة (كل سطر نقطة في القائمة)</label>
+        <textarea id="editPdpMaterials" rows="3" placeholder="Premium gold-plated or silver-plated finish&#10;Crafted with a smooth polished surface"></textarea>
+      </div>
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="editPdpCare">تعليمات العناية (Care Instructions)</label>
+          <textarea id="editPdpCare" rows="2" placeholder="Keep away from perfume, lotion, water..."></textarea>
+        </div>
+        <div class="inp-group">
+          <label for="editPdpDelivery">التوصيل والدفع (Delivery &amp; Payment)</label>
+          <textarea id="editPdpDelivery" rows="2" placeholder="Cash on delivery & InstaPay / Telda..."></textarea>
+        </div>
+      </div>
+      <div class="inp-group" style="margin-bottom:0">
+        <label for="editPdpExtraNote">نص إضافي مخصص داخل صفحة المنتج (Extra PDP Note - اختياري)</label>
+        <textarea id="editPdpExtraNote" rows="2" placeholder="أي نص إضافي تحب يظهر داخل صفحة المنتج..."></textarea>
+      </div>
     </div>
 
     <div class="inp-group">
@@ -9141,6 +9177,68 @@ async function adminAddProduct() {
 }
 
 
+
+const PDP_META_MARKER = "\n<!--NS_PDP_META:";
+const PDP_META_END = "-->";
+
+function parsePdpCustomTexts(rawDesc) {
+  const defaults = {
+    cleanDesc: "",
+    priceNote: "Includes premium packaging, pouch, and care details",
+    policyNotice: "Please review size, color, and product details before checkout. Defective, damaged, missing, or wrong items are handled according to store policy.",
+    materialsList: [
+      "Premium gold-plated or silver-plated finish",
+      "Crafted with a smooth polished surface and refined detail",
+      "Flexible or easy-to-wear sizing where applicable",
+      "Inspected before packing and shipping"
+    ],
+    careText: "Keep away from perfume, lotion, water, sweat, chemicals, sanitizers, and cleaning products. Put the piece on after beauty products, take it off before showering or sleeping, and store it in its pouch or box.",
+    deliveryText: "Cash on delivery & InstaPay / Telda are available across Egypt. Delivery timing and fees appear at checkout by governorate (Free shipping on orders 2,000+ EGP).",
+    extraNote: ""
+  };
+  const str = String(rawDesc || "");
+  const mIdx = str.indexOf(PDP_META_MARKER);
+  if (mIdx === -1) {
+    return { ...defaults, cleanDesc: str.trim() };
+  }
+  const cleanDesc = str.slice(0, mIdx).trim();
+  const afterMarker = str.slice(mIdx + PDP_META_MARKER.length);
+  const eIdx = afterMarker.indexOf(PDP_META_END);
+  if (eIdx === -1) {
+    return { ...defaults, cleanDesc };
+  }
+  const jsonStr = afterMarker.slice(0, eIdx).trim();
+  try {
+    const parsed = JSON.parse(jsonStr);
+    return {
+      cleanDesc,
+      priceNote: typeof parsed.priceNote === "string" && parsed.priceNote.trim() ? parsed.priceNote.trim() : defaults.priceNote,
+      policyNotice: typeof parsed.policyNotice === "string" && parsed.policyNotice.trim() ? parsed.policyNotice.trim() : defaults.policyNotice,
+      materialsList: Array.isArray(parsed.materialsList) && parsed.materialsList.length
+        ? parsed.materialsList.map(x => String(x).trim()).filter(Boolean)
+        : defaults.materialsList,
+      careText: typeof parsed.careText === "string" && parsed.careText.trim() ? parsed.careText.trim() : defaults.careText,
+      deliveryText: typeof parsed.deliveryText === "string" && parsed.deliveryText.trim() ? parsed.deliveryText.trim() : defaults.deliveryText,
+      extraNote: typeof parsed.extraNote === "string" ? parsed.extraNote.trim() : ""
+    };
+  } catch {
+    return { ...defaults, cleanDesc };
+  }
+}
+
+function buildDescriptionWithPdpMeta(cleanDesc, pdpFields) {
+  const base = (cleanDesc || "Handpicked piece from NS Accessories.").trim();
+  const payload = {
+    priceNote: (pdpFields.priceNote || "").trim(),
+    policyNotice: (pdpFields.policyNotice || "").trim(),
+    materialsList: (pdpFields.materialsList || []).map(s => String(s).trim()).filter(Boolean),
+    careText: (pdpFields.careText || "").trim(),
+    deliveryText: (pdpFields.deliveryText || "").trim(),
+    extraNote: (pdpFields.extraNote || "").trim()
+  };
+  return `${base}${PDP_META_MARKER}${JSON.stringify(payload)}${PDP_META_END}`;
+}
+
 function openFullEditModal(id) {
   const p = products.find(item => item.id === id);
   if (!p) return;
@@ -9154,7 +9252,14 @@ function openFullEditModal(id) {
   document.getElementById("editFullStock").value = getStock(p);
   document.getElementById("editFullSaleType").value = p.saleType || "none";
   document.getElementById("editFullSaleVal").value = (p.saleType && p.saleType !== "none") ? p.saleValue : "";
-  document.getElementById("editFullDesc").value = p.desc || "";
+  const pdpMeta = parsePdpCustomTexts(p.desc || "");
+  document.getElementById("editFullDesc").value = pdpMeta.cleanDesc || "";
+  document.getElementById("editPdpPriceNote").value = pdpMeta.priceNote || "";
+  document.getElementById("editPdpPolicyNotice").value = pdpMeta.policyNotice || "";
+  document.getElementById("editPdpMaterials").value = (pdpMeta.materialsList || []).join("\n");
+  document.getElementById("editPdpCare").value = pdpMeta.careText || "";
+  document.getElementById("editPdpDelivery").value = pdpMeta.deliveryText || "";
+  document.getElementById("editPdpExtraNote").value = pdpMeta.extraNote || "";
   document.getElementById("fullEditImgFiles").value = "";
   document.getElementById("fullEditImgUrl").value = "";
 
@@ -9259,7 +9364,21 @@ async function saveFullProductEdit() {
   const stock = Math.max(0, parseInt(document.getElementById("editFullStock").value, 10) || 0);
   const saleType = document.getElementById("editFullSaleType").value;
   const saleValue = Math.max(0, Number(document.getElementById("editFullSaleVal").value) || 0);
-  const desc = document.getElementById("editFullDesc").value.trim() || "Handpicked piece from NS Accessories.";
+  const rawDesc = document.getElementById("editFullDesc").value.trim() || "Handpicked piece from NS Accessories.";
+  const pdpPriceNote = document.getElementById("editPdpPriceNote")?.value.trim() || "";
+  const pdpPolicyNotice = document.getElementById("editPdpPolicyNotice")?.value.trim() || "";
+  const pdpMaterials = (document.getElementById("editPdpMaterials")?.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const pdpCare = document.getElementById("editPdpCare")?.value.trim() || "";
+  const pdpDelivery = document.getElementById("editPdpDelivery")?.value.trim() || "";
+  const pdpExtraNote = document.getElementById("editPdpExtraNote")?.value.trim() || "";
+  const desc = buildDescriptionWithPdpMeta(rawDesc, {
+    priceNote: pdpPriceNote,
+    policyNotice: pdpPolicyNotice,
+    materialsList: pdpMaterials,
+    careText: pdpCare,
+    deliveryText: pdpDelivery,
+    extraNote: pdpExtraNote
+  });
 
   if (!name) { alert("يرجى إدخال اسم المنتج."); return; }
   if (!price || price <= 0) { alert("يرجى إدخال سعر أساسي صحيح أكبر من 0."); return; }
@@ -9654,8 +9773,8 @@ function productCardHTML(p) {
           <span class="card-cat">${escapeHtml(p.category)}</span>
           ${stockBadge}
         </div>
-        <h3 class="card-title">${escapeHtml(p.name)}</h3>
-        <p class="card-desc">${escapeHtml(p.desc)}</p>
+        <h3 class="card-title" style="cursor:pointer" onclick="openDetails(${p.id})">${escapeHtml(p.name)}</h3>
+        <p class="card-desc">${escapeHtml(parsePdpCustomTexts(p.desc).cleanDesc)}</p>
         ${priceHtml(p)}
         <div class="card-actions">
           <button class="btn-add" onclick="addToCart(${p.id})" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "Add to Cart"}</button>
@@ -9811,6 +9930,8 @@ function renderProductDetailPage(p) {
   const st = getStock(p);
   const out = st <= 0;
   const s = getSaleInfo(p);
+  const pdpMeta = parsePdpCustomTexts(p.desc || "");
+  const displayDesc = pdpMeta.cleanDesc || "A polished accessory selected for refined everyday styling, gifting moments, and quiet premium shine.";
 
   const companions = products
     .filter(item => String(item.id) !== String(p.id) && getStock(item) > 0)
@@ -9870,10 +9991,10 @@ function renderProductDetailPage(p) {
           <span>${out ? "Out of stock" : `In stock (${st} available)`}</span>
         </div>
         <h1 class="pdp-title">${escapeHtml(p.name)}</h1>
-        <p class="pdp-lead-desc">${escapeHtml(p.desc || "A polished accessory selected for refined everyday styling, gifting moments, and quiet premium shine.")}</p>
+        <p class="pdp-lead-desc">${escapeHtml(displayDesc)}</p>
 
         ${priceHtml(p, true)}
-        <div class="pdp-price-note">Includes premium packaging, pouch, and care details</div>
+        <div class="pdp-price-note">${escapeHtml(pdpMeta.priceNote)}</div>
 
         <label class="pdp-qty-label">Quantity</label>
         <div class="pdp-qty-control">
@@ -9892,8 +10013,13 @@ function renderProductDetailPage(p) {
         </div>
 
         <div class="pdp-policy-notice">
-          Please review size, color, and product details before checkout. Defective, damaged, missing, or wrong items are handled according to store policy.
+          ${escapeHtml(pdpMeta.policyNotice)}
         </div>
+        ${pdpMeta.extraNote ? `
+          <div class="pdp-policy-notice" style="border-left-color:var(--ns-pistachio);background:var(--ns-pistachio-pale);color:var(--ns-plum-deep)">
+            ${escapeHtml(pdpMeta.extraNote)}
+          </div>
+        ` : ""}
 
         <div class="pdp-accordions">
           <div class="pdp-acc-item open">
@@ -9901,7 +10027,7 @@ function renderProductDetailPage(p) {
               <span>Product details</span><span>− / +</span>
             </button>
             <div class="pdp-acc-panel">
-              ${escapeHtml(p.desc || "Curated NS Accessories piece crafted for everyday elegance and effortless layering.")}
+              ${escapeHtml(displayDesc)}
             </div>
           </div>
 
@@ -9911,10 +10037,7 @@ function renderProductDetailPage(p) {
             </button>
             <div class="pdp-acc-panel">
               <ul>
-                <li>Premium gold-plated or silver-plated finish</li>
-                <li>Crafted with a smooth polished surface and refined detail</li>
-                <li>Flexible or easy-to-wear sizing where applicable</li>
-                <li>Inspected before packing and shipping</li>
+                ${(pdpMeta.materialsList || []).map(item => `<li>${escapeHtml(item)}</li>`).join("")}
               </ul>
             </div>
           </div>
@@ -9924,7 +10047,7 @@ function renderProductDetailPage(p) {
               <span>Care instructions</span><span>− / +</span>
             </button>
             <div class="pdp-acc-panel">
-              Keep away from perfume, lotion, water, sweat, chemicals, sanitizers, and cleaning products. Put the piece on after beauty products, take it off before showering or sleeping, and store it in its pouch or box.
+              ${escapeHtml(pdpMeta.careText)}
             </div>
           </div>
 
@@ -9933,7 +10056,7 @@ function renderProductDetailPage(p) {
               <span>Delivery and payment</span><span>− / +</span>
             </button>
             <div class="pdp-acc-panel">
-              Cash on delivery &amp; InstaPay / Telda are available across Egypt. Delivery timing and fees appear at checkout by governorate (Free shipping on orders 2,000+ EGP).
+              ${escapeHtml(pdpMeta.deliveryText)}
             </div>
           </div>
         </div>

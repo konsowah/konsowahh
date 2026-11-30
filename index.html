@@ -1073,36 +1073,39 @@
     .card:hover .card-media img { transform: none; }
     .top-badges {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 5px;
       z-index: 2;
       pointer-events: none;
     }
     .ribbon {
-      background: rgba(36, 20, 9, 0.9);
-      color: var(--pistachio-bright);
-      border: 1px solid rgba(154, 194, 142, 0.5);
-      border-radius: var(--r-sharp-xs);
-      padding: 4px 10px;
-      font-size: 10px;
+      background: rgba(31, 6, 30, 0.88);
+      color: #e9f3e6;
+      border: 1px solid rgba(124, 176, 107, 0.55);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
       text-transform: uppercase;
     }
     .sale-badge {
       background: linear-gradient(135deg, #5e1326, #380714);
       color: #fff9fc;
-      border: 1px solid rgba(227, 180, 80, 0.55);
-      border-radius: var(--r-sharp-xs);
-      padding: 4px 10px;
-      font-size: 10px;
+      border: 1px solid rgba(227, 180, 80, 0.65);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
       box-shadow: 0 4px 10px -4px rgba(56, 7, 20, 0.55);
     }
     .out-overlay {
@@ -5268,9 +5271,9 @@
   @media (max-width: 1100px) { .grid-products.best-home-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 420px) { .grid-products.best-home-grid { grid-template-columns: 1fr; } }
   .best-more-wrap { text-align: center; margin-top: 22px; }
-  .best-more-btn { background: linear-gradient(135deg, #56351c 0%, #2c180a 100%); color: #fdf8ef; border: 1px solid rgba(223,180,93,.55); border-radius: 999px; padding: 13px 42px; font-weight: 800; font-size: 14px; letter-spacing: .6px; cursor: pointer; }
-  .best-more-btn:hover { border-color: #e6c46f; transform: translateY(-1px); }
-  .best-seller-tag { position: absolute; left: 10px; bottom: 10px; z-index: 3; background: #f6e7b8; color: #6b4a00; border: 1px solid #b98a1f; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .3px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .best-more-btn { background: linear-gradient(135deg, #381036, #1f061e); color: #fcf7fa; border: 1px solid rgba(227, 180, 80, 0.65); border-radius: 6px; padding: 12px 34px; font-weight: 800; font-size: 13.5px; letter-spacing: .5px; cursor: pointer; box-shadow: 0 10px 24px -12px rgba(31, 6, 30, 0.45); }
+  .best-more-btn:hover { background: linear-gradient(135deg, #5e1326, #1f061e); border-color: #7cb06b; transform: translateY(-1px); }
+  .best-seller-tag { position: absolute; left: 8px; bottom: 8px; z-index: 3; background: rgba(252, 248, 250, 0.94); color: #381036; border: 1px solid #b08fa7; border-radius: 5px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; line-height: 1.15; box-shadow: 0 3px 10px rgba(31, 6, 30, 0.16); }
 </style>
 <style id="ns-floating-right-cluster-and-sections-v2-3-2-4">
   /* تثبيت الثلاث زراير الثابتة متراصة رأسياً في أقصى اليمين لازقة في حافة الشاشة بحافة ناعمة جداً (3px) */
@@ -13095,15 +13098,15 @@ async function heSaveLogo() {
 
 </script>
 <style id="home-editor-style">
-  .home-edit-fab{display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:46;align-items:center;gap:6px;padding:12px 16px 12px 12px;border:1px solid var(--bronze,#a8742a);border-left:0;border-radius:0 14px 14px 0;background:var(--brown,#4a2e19);color:#fff;font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .home-edit-fab{display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:46;align-items:center;gap:6px;padding:12px 16px 12px 12px;border:1px solid rgba(227,180,80,0.65);border-left:0;border-radius:0 8px 8px 0;background:linear-gradient(135deg,#381036,#1f061e);color:#fcf7fa;font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;box-shadow:0 10px 24px -10px rgba(31,6,30,0.45)}
   .home-edit-fab.show{display:flex}
-  .home-edit-fab:hover{filter:brightness(1.12)}
-  .he-card{position:relative;width:min(1020px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:22px 22px 18px;direction:rtl;text-align:right}
-  .he-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--brown,#4a2e19)}
+  .home-edit-fab:hover{background:linear-gradient(135deg,#5e1326,#1f061e);border-color:#7cb06b}
+  .he-card{position:relative;width:min(1020px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fcf8fa 0%,#f3e8f0 100%);border:1.5px solid #b08fa7;border-radius:8px;padding:22px 22px 18px;direction:rtl;text-align:right}
+  .he-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#381036}
   .he-sub{font-size:13px;color:var(--muted,#6e5949);margin:0 0 14px;line-height:1.7}
-  .he-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid rgba(0,0,0,.1);padding-bottom:10px}
-  .he-tab{border:1px solid rgba(0,0,0,.15);background:#faf6f1;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;color:var(--brown,#4a2e19)}
-  .he-tab.active{background:var(--brown,#4a2e19);color:#fff;border-color:var(--brown,#4a2e19)}
+  .he-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid #b08fa7;padding-bottom:10px}
+  .he-tab{border:1px solid #b08fa7;background:#fcf8fa;border-radius:6px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;color:#381036}
+  .he-tab.active{background:linear-gradient(135deg,#381036,#1f061e);color:#fcf7fa;border-color:#7cb06b}
   .he-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:760px){.he-grid{grid-template-columns:1fr}}
   .he-box{border:1px solid rgba(0,0,0,.12);border-radius:14px;padding:12px;background:#fffdfa}
@@ -13125,6 +13128,15 @@ async function heSaveLogo() {
   @media(max-width:760px){.he-catrow{grid-template-columns:1fr}}
   .he-catrow input[type=text]{padding:8px 10px;border:1px solid rgba(0,0,0,.2);border-radius:8px;font-size:13px;width:100%;box-sizing:border-box}
   .he-prev{max-height:90px;border-radius:10px;margin-top:6px}
+  .he-mini{border-radius:5px;background:#fcf8fa;color:#381036;border:1px solid #b08fa7}
+  .he-mini:hover:not(:disabled){background:#e9f3e6;color:#2f522e;border-color:#487546}
+  @media (max-width: 900px) {
+    .top-badges { top: 6px; left: 6px; right: 6px; gap: 4px; }
+    .ribbon, .sale-badge { padding: 2px 6px; font-size: 8px; letter-spacing: 0.2px; }
+    .best-seller-tag { left: 6px; bottom: 6px; padding: 2px 6px; font-size: 8px; }
+    .dots-row { bottom: 6px; padding: 3px 6px; gap: 4px; }
+    .img-step { bottom: 6px; right: 6px; padding: 2px 5px; font-size: 8.5px; }
+  }
 </style>
 <button type="button" class="home-edit-fab" id="homeEditFab" onclick="openHomeEditor()" title="Edit home page">&#9998; Edit</button>
 <div class="modal-layer" id="homeEditWrap" onclick="if(event.target===this)closeHomeEditor()">

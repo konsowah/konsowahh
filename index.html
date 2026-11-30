@@ -6389,6 +6389,59 @@
     .card .card-price.sale-active { font-size: 14px !important; }
   }
 </style>
+
+<style id="ns-sale-badge-on-image">
+  /* Sale tag sits in the top corner of the photo - compact so the photo stays visible */
+  .card .card-media .top-badges {
+    position: absolute !important;
+    top: 8px !important;
+    left: 8px !important;
+    right: auto !important;
+    max-width: 70% !important;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .card .card-media .sale-badge {
+    padding: 3px 9px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    border-radius: 5px !important;
+    box-shadow: 0 4px 10px -4px rgba(24, 5, 22, 0.55) !important;
+  }
+  @media (max-width: 900px) {
+    .card .card-media .top-badges { top: 6px !important; left: 6px !important; }
+    .card .card-media .sale-badge { padding: 2px 6px !important; font-size: 9px !important; border-radius: 4px !important; }
+  }
+  @media (max-width: 560px) {
+    .card .card-media .top-badges { top: 5px !important; left: 5px !important; max-width: 62% !important; }
+    .card .card-media .sale-badge { padding: 2px 5px !important; font-size: 8px !important; letter-spacing: 0.1px !important; }
+  }
+</style>
+<style id="ns-category-view-toggle">
+  .category-view-toggle { display: none; align-items: center; gap: 4px; background: var(--ns-paper, #fcf8fa); border: 1px solid #b08fa7; border-radius: 8px; padding: 4px; flex-shrink: 0; }
+  .cvt-btn { width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #8a6a82; cursor: pointer; padding: 0; transition: background-color .2s ease, color .2s ease; }
+  .cvt-btn svg { width: 20px; height: 20px; }
+  .cvt-btn.active { background: var(--ns-plum, #381036); color: #fff9fc; }
+  @media (max-width: 900px) {
+    .category-view-toggle { display: inline-flex; }
+    .category-toolbar .sort-by-wrap { flex: 1 1 0; width: auto; min-width: 0; }
+    .category-toolbar { flex-wrap: wrap; }
+    .category-toolbar .category-switch-bar { flex: 1 1 100%; }
+
+    /* 1 product per row */
+    #categoryPageGrid.grid-products.view-1 { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+    #categoryPageGrid.view-1 .card-body { padding: 14px 14px 16px !important; }
+    #categoryPageGrid.view-1 .card-title { font-size: 15.5px !important; margin: 0 0 4px !important; }
+    #categoryPageGrid.view-1 .card-desc { display: -webkit-box !important; }
+    #categoryPageGrid.view-1 .price-box { margin-bottom: 10px !important; gap: 7px !important; }
+    #categoryPageGrid.view-1 .card-price { font-size: 16px !important; }
+    #categoryPageGrid.view-1 .old-price { font-size: 12px !important; }
+    #categoryPageGrid.view-1 .save-chip { font-size: 10px !important; padding: 2px 6px !important; }
+    #categoryPageGrid.view-1 .card-actions { grid-template-columns: 1.35fr 0.85fr !important; gap: 8px !important; }
+    #categoryPageGrid.view-1 .card-actions .btn-add,
+    #categoryPageGrid.view-1 .card-actions .btn-info { padding: 10px 10px !important; font-size: 12.5px !important; }
+  }
+</style>
 </head>
 <body>
 <div class="top-ribbon">
@@ -7581,8 +7634,16 @@
           <option value="alpha-desc">Alphabetically: Z to A</option>
         </select>
       </div>
+      <div class="category-view-toggle" id="categoryViewToggle" role="group" aria-label="Products layout">
+        <button type="button" class="cvt-btn" data-view="1" onclick="setCategoryView('1')" aria-label="One product per row" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="7" rx="1.6"></rect><rect x="4" y="13.5" width="16" height="7" rx="1.6"></rect></svg>
+        </button>
+        <button type="button" class="cvt-btn" data-view="2" onclick="setCategoryView('2')" aria-label="Two products per row" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="16" rx="1.6"></rect><rect x="13.5" y="4" width="7" height="16" rx="1.6"></rect></svg>
+        </button>
+      </div>
     </div>
-    <div class="grid-products" id="categoryPageGrid"></div>
+    <div class="grid-products view-2" id="categoryPageGrid"></div>
   </div>
 </section>
 
@@ -9830,6 +9891,23 @@ function closeCategoryPage() {
 }
 
 let currentCategorySort = "featured";
+let categoryGridView = "2";
+try { const v = localStorage.getItem("ns_category_view"); if (v === "1" || v === "2") categoryGridView = v; } catch {}
+function applyCategoryView() {
+  const g = document.getElementById("categoryPageGrid");
+  if (g) { g.classList.remove("view-1", "view-2"); g.classList.add("view-" + categoryGridView); }
+  document.querySelectorAll("#categoryViewToggle .cvt-btn").forEach(b => {
+    const on = b.dataset.view === categoryGridView;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setCategoryView(v) {
+  categoryGridView = v === "1" ? "1" : "2";
+  try { localStorage.setItem("ns_category_view", categoryGridView); } catch {}
+  applyCategoryView();
+}
+applyCategoryView();
 
 function handleCategorySortChange(val) {
   currentCategorySort = val || "featured";
@@ -9885,6 +9963,7 @@ function renderCategoryPageContent(catName) {
       gridEl.innerHTML = list.map(productCardHTML).join("");
     }
   }
+  applyCategoryView();
 }
 
 const DEFAULT_CONSOLE_INFO = {
@@ -12132,7 +12211,6 @@ function productCardHTML(p) {
     : "";
 
   const inlineTags = [
-    s.hasSale ? `<span class="sale-badge card-tag-sale">${escapeHtml(s.badgeText)}</span>` : "",
     p.tag ? `<span class="ribbon">${escapeHtml(p.tag)}</span>` : "",
     isBestSellerProduct(p) ? `<span class="best-seller-tag">★ Best selling</span>` : ""
   ].filter(Boolean).join("");
@@ -12144,6 +12222,7 @@ function productCardHTML(p) {
   return `
     <article class="card ${s.hasSale ? "is-sale" : ""}" id="prod-${p.id}" onmouseenter="hoveredSet.add(${p.id})" onmouseleave="hoveredSet.delete(${p.id})">
       <div class="card-media" onclick="openDetails(${p.id})">
+        ${s.hasSale ? `<div class="top-badges"><span class="sale-badge">${escapeHtml(s.badgeText)}</span></div>` : ``}
         <img id="card-img-${p.id}" src="${escapeHtml(imgs[idx])}" alt="${escapeHtml(p.name)}">
         ${out ? `<div class="out-overlay">Out of Stock</div>` : ""}
         ${dots}

@@ -6446,8 +6446,8 @@
   /* ===== GLASS + 3D PRODUCT CARDS =====
      عدّل الأرقام اللي تحت دي بس عشان تتحكم في الشكل كله */
   :root {
-    --ns-glass-opacity: 80%;     /* لون الكارت: قلله = شفاف/زجاجي أكتر، زوّده = مصمت أكتر (0% - 100%) */
-    --ns-glass-blur: 18px;       /* قوة تغبيش اللي ورا الكارت: 0px = من غير blur، 20px = glassy أوي */
+    --ns-glass-opacity: 62%;     /* لون الكارت: قلله = شفاف/زجاجي أكتر، زوّده = مصمت أكتر (0% - 100%) */
+    --ns-glass-blur: 12px;       /* قوة تغبيش اللي ورا الكارت: 0px = من غير blur، 20px = glassy أوي */
     --ns-glass-shine: 0.55;      /* لمعة الزجاج (الانعكاس الأبيض): 0 = من غير لمعة، 0.9 = لمعة قوية */
     --ns-glass-border: 55%;      /* وضوح الإطار: قلله = إطار خفيف جدًا، زوّده = إطار واضح */
     --ns-3d-depth: 0.30;         /* قوة الضل (العمق): 0 = مسطح، 0.5 = عمق عالي */
@@ -6540,8 +6540,8 @@
 <div class="admin-strip" id="adminStrip">
   <span>🔐 Admin Mode Active • Pending Orders: <b id="stripPendingCount">0</b></span>
   <div class="admin-strip-actions">
-    <button class="admin-mini-btn" onclick="scrollToAdmin()">Open Admin Panel</button>
-    <button class="admin-mini-btn out" onclick="logoutAdmin()">Sign Out</button>
+    <button type="button" class="admin-mini-btn" id="adminMenuBtn" onclick="openAdminPanelFromMenu()">Admin Menu</button>
+    <button type="button" class="admin-mini-btn out" onclick="logoutAdmin()">Sign Out</button>
   </div>
 </div>
 
@@ -6669,7 +6669,7 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-info" onclick="logoutAdmin()">Sign Out</button>
-        <button class="x-btn" onclick="document.getElementById('adminPanel').classList.remove('active')" title="Hide panel">×</button>
+        <button type="button" class="x-btn" onclick="closeAdminPanel()" title="Hide panel">×</button>
       </div>
     </div>
 
@@ -10888,9 +10888,7 @@ function handleBrandTripleClick(e) {
   if (brandClickCount >= 3) {
     brandClickCount = 0;
     if (isAdmin) {
-      document.getElementById("adminPanel").classList.add("active");
-      renderAdminPanel();
-      scrollToAdmin();
+      openAdminPanelFromMenu();
     } else {
       openAdminLogin();
     }
@@ -10898,6 +10896,8 @@ function handleBrandTripleClick(e) {
   }
   brandClickTimer = setTimeout(() => { brandClickCount = 0; }, 550);
 }
+
+let adminPanelOpen = false;
 
 function openAdminLogin() {
   document.getElementById("adminEmailInput").value = "";
@@ -10917,16 +10917,17 @@ async function submitAdminLogin() {
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) { alert("Sign in failed: " + error.message); return; }
   isAdmin = true;
+  adminPanelOpen = false;
   closeAdminLogin();
   applyAdminSessionUI();
   await Promise.all([loadOrdersFromDatabase(), loadCouponsFromDatabase(), loadProductsFromDatabase(), loadCategoriesFromDatabase(), loadSharedLogo(), loadReviewsFromDatabase()]);
-  scrollToAdmin();
-  showToast("Signed in to Admin Panel ✓");
+  showToast("Signed in • Click Admin Menu to open panel ✓");
 }
 
 async function logoutAdmin() {
   await sb.auth.signOut();
   isAdmin = false;
+  adminPanelOpen = false;
   applyAdminSessionUI();
   showToast("Signed out");
 }
@@ -10940,23 +10941,48 @@ function syncHomeEditFabVisibility() {
 }
 
 function applyAdminSessionUI() {
+  if (!isAdmin) {
+    adminPanelOpen = false;
+  }
   syncHomeEditFabVisibility();
   if (!isAdmin && typeof closeHomeEditor === "function") closeHomeEditor();
-  document.getElementById("adminStrip").classList.toggle("active", Boolean(isAdmin));
-  document.getElementById("adminPanel").classList.toggle("active", Boolean(isAdmin));
+  const strip = document.getElementById("adminStrip");
+  const menuBtn = document.getElementById("adminMenuBtn");
+  const panel = document.getElementById("adminPanel");
+  if (strip) strip.classList.toggle("active", Boolean(isAdmin));
+  if (menuBtn) menuBtn.style.display = isAdmin ? "inline-flex" : "none";
+  if (panel) panel.classList.toggle("active", Boolean(isAdmin && adminPanelOpen));
   renderReviews();
   refreshSocialIconsState();
-  if (isAdmin) renderAdminPanel();
+  if (isAdmin && adminPanelOpen) renderAdminPanel();
   if (pdpProductId !== null) {
     const activePdp = products.find(item => String(item.id) === String(pdpProductId));
     if (activePdp) renderProductDetailPage(activePdp);
   }
 }
 
-function scrollToAdmin() {
+function openAdminPanelFromMenu() {
+  if (!isAdmin) {
+    openAdminLogin();
+    return;
+  }
+  adminPanelOpen = true;
   const el = document.getElementById("adminPanel");
-  el.classList.add("active");
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (el) {
+    el.classList.add("active");
+    renderAdminPanel();
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function closeAdminPanel() {
+  adminPanelOpen = false;
+  const el = document.getElementById("adminPanel");
+  if (el) el.classList.remove("active");
+}
+
+function scrollToAdmin() {
+  openAdminPanelFromMenu();
 }
 
 function switchAdminTab(tab) {

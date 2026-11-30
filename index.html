@@ -6526,6 +6526,80 @@
     .card, .card:hover { transform: none !important; transition: none !important; }
   }
 </style>
+<style id="ns-mobile-card-compact-and-tags">
+  /* ترتيب التاجز بشكل ثابت ومنظم داخل الكارت */
+  .card-inline-tags {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .card-inline-tags .sale-badge { order: 1; }
+  .card-inline-tags .best-seller-tag { order: 2; }
+  .card-inline-tags .ribbon { order: 3; }
+
+  @media (max-width: 900px) {
+    .card {
+      padding: 8px !important;
+      border-radius: 12px !important;
+    }
+
+    .card-media {
+      aspect-ratio: 4 / 3.15 !important;
+      border-radius: 8px !important;
+    }
+
+    .card-body {
+      padding: 7px 2px 2px !important;
+      gap: 3px !important;
+    }
+
+    .card-title-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 3px !important;
+      margin: 0 !important;
+    }
+
+    .card-title-row .card-title {
+      font-size: 12.5px !important;
+      line-height: 1.25 !important;
+    }
+
+    .card .card-cat {
+      font-size: 10px !important;
+      line-height: 1.2 !important;
+    }
+
+    .card .price-box {
+      padding-top: 1px !important;
+      margin-bottom: 2px !important;
+      gap: 4px !important;
+    }
+
+    .card .card-price,
+    .card .card-price.sale-active,
+    .card.is-sale .card-price.sale-active {
+      font-size: 13px !important;
+      line-height: 1.2 !important;
+    }
+
+    .card-actions {
+      gap: 4px !important;
+      margin-top: 2px !important;
+    }
+
+    .card-actions .btn-add,
+    .card-actions .btn-info {
+      padding: 6px 6px !important;
+      font-size: 10.5px !important;
+      line-height: 1.15 !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="top-ribbon">

@@ -3654,7 +3654,7 @@
     }
     .hero-more-link {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: clamp(21px, 3vw, 29px);
@@ -3662,17 +3662,16 @@
       line-height: 1.12;
       letter-spacing: 0.2px;
       color: #fcf7fa;
-      text-decoration: underline;
-      text-underline-offset: 5px;
-      text-decoration-thickness: 1.5px;
-      text-decoration-color: rgba(252, 247, 250, 0.78);
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid rgba(252, 247, 250, 0.78);
+      text-decoration: none;
       text-shadow: 0 2px 10px rgba(15, 3, 14, 0.72);
-      transition: color 0.22s ease, text-decoration-color 0.22s ease, transform 0.22s ease;
+      transition: color 0.22s ease, border-bottom-color 0.22s ease, transform 0.22s ease;
     }
     .hero-more-link:hover,
     .hero-showcase-box:hover .hero-more-link {
       color: #ffffff;
-      text-decoration-color: var(--ns-pistachio-bright, #7cb06b);
+      border-bottom-color: var(--ns-pistachio-bright, #7cb06b);
       transform: translateX(3px);
     }
     .hero-more-arrow {
@@ -3681,6 +3680,7 @@
       font-size: 0.78em;
       font-weight: 700;
       line-height: 1;
+      text-decoration: none;
       transition: transform 0.22s ease;
     }
     .hero-more-link:hover .hero-more-arrow,
@@ -8116,8 +8116,7 @@ function pickNextRandomHeroSlide() {
 function updateHeroCaption(slide, totalSlides) {
   const moreEl = document.getElementById("heroMoreLink");
   if (!slide || !moreEl) return;
-  const label = slide.title ? `For more about ${slide.title}` : "For more about this";
-  moreEl.innerHTML = `${escapeHtml(label)} <span class="hero-more-arrow" aria-hidden="true">→</span>`;
+  moreEl.innerHTML = `For more about this <span class="hero-more-arrow" aria-hidden="true">→</span>`;
 }
 
 function revealHeroBox() {

@@ -6142,7 +6142,8 @@
 
 <style id="ns-product-frame-and-sort-style">
   :root {
-    --ns-product-frame-bg: #d8e7c5;
+    --ns-product-frame-bg: #e9f3e6;
+    --ns-product-frame-border: #487546;
   }
 
   .card {
@@ -6162,7 +6163,7 @@
   .card-media {
     position: relative;
     aspect-ratio: 1 / 1.04;
-    background-color: var(--ns-product-frame-bg, #d8e7c5) !important;
+    background-color: var(--ns-product-frame-bg, #e9f3e6) !important;
     border-radius: 16px !important;
     padding: 16px !important;
     display: flex;
@@ -6260,6 +6261,132 @@
       flex: 1;
       text-align: end;
     }
+  }
+</style>
+
+<style id="ns-card-frame-v3">
+  /* ===== Product card = one framed box (same look as the reference image) =====
+     Admin controls: --ns-product-frame-bg (background) / --ns-product-frame-border (frame) */
+  :root {
+    --ns-product-frame-bg: #e9f3e6;
+    --ns-product-frame-border: #487546;
+  }
+  .card {
+    display: flex !important;
+    flex-direction: column !important;
+    background: var(--ns-product-frame-bg, #e9f3e6) !important;
+    border: 2px solid var(--ns-product-frame-border, #487546) !important;
+    border-radius: 14px !important;
+    padding: clamp(10px, 6%, 20px) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+  .card:hover {
+    background: var(--ns-product-frame-bg, #e9f3e6) !important;
+    border-color: var(--ns-product-frame-border, #487546) !important;
+    box-shadow: 0 16px 30px -20px rgba(31, 6, 30, 0.35) !important;
+    transform: translateY(-3px);
+  }
+  .card.is-sale { border-color: var(--ns-product-frame-border, #487546) !important; }
+
+  .card-media {
+    aspect-ratio: 1 / 1 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    display: block !important;
+  }
+  .card:hover .card-media { box-shadow: none !important; }
+  .card-media img,
+  .card:hover .card-media img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+  }
+  .card:hover .card-media img { transform: scale(1.03); }
+
+  .card-body {
+    padding: 14px 0 0 !important;
+    background: transparent !important;
+    gap: 4px !important;
+  }
+
+  /* Name + tags (sale / best seller / ribbon) beside the name */
+  .card-title-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px 8px !important;
+    margin: 0 !important;
+  }
+  .card-title-row .card-title {
+    flex: 0 1 auto !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--ns-plum-deep, #1f061e) !important;
+  }
+  .card:hover .card-title { color: var(--ns-plum-deep, #1f061e) !important; }
+  .card-inline-tags {
+    display: inline-flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .card-inline-tags .sale-badge {
+    position: static !important;
+    padding: 2px 8px !important;
+    font-size: 9.5px !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+  }
+
+  /* Category line like the reference (light, uppercase) */
+  .card .card-meta-line { margin: 0 !important; }
+  .card .card-cat {
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.4px !important;
+    color: var(--ns-muted, #54374c) !important;
+    text-transform: uppercase;
+  }
+
+  /* Price like the reference (burgundy, bold) */
+  .card .price-box { padding-top: 2px !important; margin-bottom: 2px !important; }
+  .card .card-price,
+  .card .card-price.sale-active,
+  .card.is-sale .card-price.sale-active {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: var(--ns-burgundy, #5e1326) !important;
+  }
+
+  /* Same colors for the checked "Frequently bought together" box */
+  .pdp-fbt-card.checked {
+    background: var(--ns-product-frame-bg, #e9f3e6) !important;
+    border-color: var(--ns-product-frame-border, #487546) !important;
+    border-width: 2px !important;
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: clamp(8px, 6%, 14px) !important;
+      border-radius: 12px !important;
+    }
+    .card-body { padding-top: 10px !important; }
+    .card-title-row .card-title { font-size: 13px !important; }
+    /* keep the category visible inside the small mobile cards */
+    .card .card-meta-line { display: flex !important; flex-wrap: wrap; gap: 4px; }
+    .card .card-cat { font-size: 10.5px !important; }
+    .card .card-price,
+    .card .card-price.sale-active { font-size: 14px !important; }
   }
 </style>
 </head>
@@ -6635,16 +6762,26 @@
             </div>
           </div>
           <div class="admin-card" dir="rtl" style="text-align:right">
-            <h3>🎨 لون خلفية مربعات المنتجات (Product Frame Color)</h3>
-            <p class="note-txt" style="margin:0 0 10px">اختر لون المربع ذو الزوايا الدائرية الموجود خلف صورة كل منتج (يظهر لجميع الزوار عند الحفظ).</p>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-              <input type="color" id="admProductFrameColorPicker" value="#d8e7c5" oninput="previewProductFrameColor(this.value)" style="width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;cursor:pointer">
-              <input type="text" id="admProductFrameColorHex" value="#d8e7c5" maxlength="7" oninput="previewProductFrameColor(this.value)" placeholder="#d8e7c5" style="width:110px;text-transform:uppercase;direction:ltr">
-              <button type="button" class="sale-edit-btn" onclick="previewProductFrameColor('#d8e7c5')" style="background:#d8e7c5;color:#1f061e">فستقي ناعم</button>
+            <h3>🎨 ألوان مربع المنتج (Product Card Colors)</h3>
+            <p class="note-txt" style="margin:0 0 10px">اختر لون خلفية المربع ولون الفريم (الإطار) اللي حوالين كل منتج. بيظهر لجميع الزوار عند الحفظ.</p>
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px">لون الخلفية</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <input type="color" id="admProductFrameColorPicker" value="#e9f3e6" oninput="previewProductFrameColor(this.value)" style="width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;cursor:pointer">
+              <input type="text" id="admProductFrameColorHex" value="#e9f3e6" maxlength="7" oninput="previewProductFrameColor(this.value)" placeholder="#e9f3e6" style="width:110px;text-transform:uppercase;direction:ltr">
+              <button type="button" class="sale-edit-btn" onclick="previewProductFrameColor('#d8e7c5')" style="background:#d8e7c5;color:#1f061e">فستقي غامق شوية</button>
               <button type="button" class="sale-edit-btn" onclick="previewProductFrameColor('#f2e6ec')" style="background:#f2e6ec;color:#1f061e">وردي هادئ</button>
               <button type="button" class="sale-edit-btn" onclick="previewProductFrameColor('#efe6d8')" style="background:#efe6d8;color:#1f061e">كافيه فاتح</button>
             </div>
-            <button type="button" class="btn-add" style="width:100%;padding:10px" onclick="saveSharedProductFrameColor()">💾 حفظ لون المربعات للجميع ✓</button>
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px">لون الفريم (الإطار)</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <input type="color" id="admProductFrameBorderPicker" value="#487546" oninput="previewProductFrameBorder(this.value)" style="width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;cursor:pointer">
+              <input type="text" id="admProductFrameBorderHex" value="#487546" maxlength="7" oninput="previewProductFrameBorder(this.value)" placeholder="#487546" style="width:110px;text-transform:uppercase;direction:ltr">
+              <button type="button" class="sale-edit-btn" onclick="previewProductFrameBorder('#487546')" style="border-color:#487546">أخضر</button>
+              <button type="button" class="sale-edit-btn" onclick="previewProductFrameBorder('#b08fa7')" style="border-color:#b08fa7">وردي</button>
+              <button type="button" class="sale-edit-btn" onclick="previewProductFrameBorder('#a8771e')" style="border-color:#a8771e">دهبي</button>
+            </div>
+            <button type="button" class="sale-edit-btn" style="width:100%;padding:9px;margin-bottom:8px" onclick="resetProductFrameToReference()">↺ رجّع الألوان زي الصورة المرجعية (خلفية فستقي فاتح + فريم أخضر)</button>
+            <button type="button" class="btn-add" style="width:100%;padding:10px" onclick="saveSharedProductFrameColor()">💾 حفظ ألوان المربعات للجميع ✓</button>
           </div>
 
           <div class="admin-card">
@@ -8204,12 +8341,12 @@ async function fetchStoreSettingsRow() {
 }
 
 
-let productFrameBgColor = localStorage.getItem("ns_product_frame_bg") || "#d8e7c5";
+let productFrameBgColor = localStorage.getItem("ns_product_frame_bg") || "#e9f3e6";
 
 function applyProductFrameColor(hexColor) {
   const clean = /^#[0-9a-fA-F]{6}$/.test(String(hexColor || "").trim())
     ? String(hexColor).trim()
-    : "#d8e7c5";
+    : "#e9f3e6";
   productFrameBgColor = clean;
   document.documentElement.style.setProperty("--ns-product-frame-bg", clean);
   localStorage.setItem("ns_product_frame_bg", clean);
@@ -8218,6 +8355,35 @@ function applyProductFrameColor(hexColor) {
   const hexInp = document.getElementById("admProductFrameColorHex");
   if (picker && picker.value.toLowerCase() !== clean.toLowerCase()) picker.value = clean;
   if (hexInp && hexInp.value.toLowerCase() !== clean.toLowerCase()) hexInp.value = clean.toUpperCase();
+}
+
+let productFrameBorderColor = localStorage.getItem("ns_product_frame_border") || "#487546";
+
+function applyProductFrameBorder(hexColor) {
+  const clean = /^#[0-9a-fA-F]{6}$/.test(String(hexColor || "").trim())
+    ? String(hexColor).trim()
+    : "#487546";
+  productFrameBorderColor = clean;
+  document.documentElement.style.setProperty("--ns-product-frame-border", clean);
+  localStorage.setItem("ns_product_frame_border", clean);
+
+  const picker = document.getElementById("admProductFrameBorderPicker");
+  const hexInp = document.getElementById("admProductFrameBorderHex");
+  if (picker && picker.value.toLowerCase() !== clean.toLowerCase()) picker.value = clean;
+  if (hexInp && hexInp.value.toLowerCase() !== clean.toLowerCase()) hexInp.value = clean.toUpperCase();
+}
+
+function previewProductFrameBorder(val) {
+  const v = String(val || "").trim();
+  const formatted = v.startsWith("#") ? v : "#" + v;
+  if (/^#[0-9a-fA-F]{6}$/.test(formatted)) {
+    applyProductFrameBorder(formatted);
+  }
+}
+
+function resetProductFrameToReference() {
+  applyProductFrameColor("#e9f3e6");
+  applyProductFrameBorder("#487546");
 }
 
 function previewProductFrameColor(val) {
@@ -8230,12 +8396,14 @@ function previewProductFrameColor(val) {
 
 async function saveSharedProductFrameColor() {
   if (!isAdmin) { alert("Sign in as Admin first."); return; }
-  const colorToSave = productFrameBgColor || "#d8e7c5";
+  const colorToSave = productFrameBgColor || "#e9f3e6";
+  const borderToSave = productFrameBorderColor || "#487546";
   try {
     const existing = await fetchStoreSettingsRow();
     const mergedConsole = {
       ...(existing && existing.console_info && typeof existing.console_info === "object" ? existing.console_info : {}),
-      productCardBg: colorToSave
+      productCardBg: colorToSave,
+      productCardBorder: borderToSave
     };
     if (existing && existing.id !== undefined && existing.id !== null) {
       const { error } = await sb
@@ -8258,13 +8426,15 @@ async function saveSharedProductFrameColor() {
       if (error) throw error;
     }
     applyProductFrameColor(colorToSave);
-    showToast("تم حفظ لون مربعات المنتجات للجميع ✓");
+    applyProductFrameBorder(borderToSave);
+    showToast("تم حفظ ألوان مربعات المنتجات للجميع ✓");
   } catch (err) {
     alert("تعذر حفظ اللون: " + (err.message || err));
   }
 }
 
 applyProductFrameColor(productFrameBgColor);
+applyProductFrameBorder(productFrameBorderColor);
 
 async function loadSharedLogo() {
   try {
@@ -8278,8 +8448,9 @@ async function loadSharedLogo() {
       return;
     }
     applyLogo(data.logo_url || "");
-    const savedBg = data.product_card_bg || (data.console_info && data.console_info.productCardBg) || "#d8e7c5";
+    const savedBg = data.product_card_bg || (data.console_info && data.console_info.productCardBg) || "#e9f3e6";
     applyProductFrameColor(savedBg);
+    applyProductFrameBorder((data.console_info && data.console_info.productCardBorder) || "#487546");
     if (typeof data.all_category_image === "string") {
       applyAllCategoryCover(data.all_category_image);
     } else {
@@ -11951,55 +12122,46 @@ function productCardHTML(p) {
   const s = getSaleInfo(p);
 
   const stockBadge = out
-    ? `<span class="card-glass-stock out">Out</span>`
+    ? `<span class="stock-pill out">Out Stock</span>`
     : st <= 3
-      ? `<span class="card-glass-stock low">${st} left</span>`
-      : `<span class="card-glass-stock">In stock</span>`;
+      ? `<span class="stock-pill low">${st} left</span>`
+      : `<span class="stock-pill">In stock</span>`;
 
   const dots = imgs.length > 1
     ? `<div class="dots-row">${imgs.map((_, i) => `<span class="dot-item ${i === idx ? "active" : ""}"></span>`).join("")}</div>`
     : "";
 
   const inlineTags = [
-    p.tag ? `<span class="card-glass-tag">${escapeHtml(p.tag)}</span>` : "",
-    isBestSellerProduct(p) ? `<span class="card-glass-tag best">★ Best</span>` : ""
+    s.hasSale ? `<span class="sale-badge card-tag-sale">${escapeHtml(s.badgeText)}</span>` : "",
+    p.tag ? `<span class="ribbon">${escapeHtml(p.tag)}</span>` : "",
+    isBestSellerProduct(p) ? `<span class="best-seller-tag">★ Best selling</span>` : ""
   ].filter(Boolean).join("");
 
-  const priceBlock = s.hasSale
-    ? `<div class="card-glass-price-wrap">
-         <span class="card-glass-price">${money(s.finalPrice)}</span>
-         <span class="card-glass-old-price">${money(s.originalPrice)}</span>
-       </div>`
-    : `<div class="card-glass-price-wrap">
-         <span class="card-glass-price">${money(s.finalPrice)}</span>
-       </div>`;
+  const cleanDesc = (typeof parsePdpCustomTexts === "function"
+    ? parsePdpCustomTexts(p.desc).cleanDesc
+    : (p.desc || ""));
 
   return `
     <article class="card ${s.hasSale ? "is-sale" : ""}" id="prod-${p.id}" onmouseenter="hoveredSet.add(${p.id})" onmouseleave="hoveredSet.delete(${p.id})">
       <div class="card-media" onclick="openDetails(${p.id})">
-        ${s.hasSale ? `<div class="top-badges"><span class="sale-badge">${escapeHtml(s.badgeText)}</span></div>` : ``}
         <img id="card-img-${p.id}" src="${escapeHtml(imgs[idx])}" alt="${escapeHtml(p.name)}">
         ${out ? `<div class="out-overlay">Out of Stock</div>` : ""}
         ${dots}
-
-        <div class="card-glass-box" onclick="event.stopPropagation()">
-          <div class="card-glass-top">
-            <span class="card-glass-cat">${escapeHtml(p.category)}</span>
-            ${stockBadge}
-          </div>
-
-          <div class="card-glass-title-row">
-            <h3 class="card-glass-title" onclick="openDetails(${p.id})" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h3>
-            ${inlineTags ? `<div class="card-glass-tags">${inlineTags}</div>` : ""}
-          </div>
-
-          <div class="card-glass-bottom">
-            ${priceBlock}
-            <div class="card-glass-actions">
-              <button type="button" class="btn-glass-add" onclick="addToCart(${p.id})" ${out ? "disabled" : ""}>${out ? "Sold Out" : "Add to Cart"}</button>
-              <button type="button" class="btn-glass-info" onclick="openDetails(${p.id})">Details</button>
-            </div>
-          </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <h3 class="card-title" onclick="openDetails(${p.id})">${escapeHtml(p.name)}</h3>
+          ${inlineTags ? `<span class="card-inline-tags">${inlineTags}</span>` : ""}
+        </div>
+        <div class="card-meta-line">
+          <span class="card-cat">${escapeHtml(p.category)}</span>
+          ${stockBadge}
+        </div>
+        ${cleanDesc ? `<p class="card-desc">${escapeHtml(cleanDesc)}</p>` : ""}
+        ${priceHtml(p)}
+        <div class="card-actions">
+          <button type="button" class="btn-add" onclick="addToCart(${p.id})" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "+ Add"}</button>
+          <button type="button" class="btn-info" onclick="openDetails(${p.id})">Details</button>
         </div>
       </div>
     </article>
@@ -14626,384 +14788,6 @@ async function heSaveLogo() {
       white-space: normal;
     }
   }
-
-/* =========================================================
-   GLASSY PRODUCT CARD OVERLAY STYLE (MATCHED REFERENCE)
-   ========================================================= */
-.card {
-  position: relative !important;
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  background: #1a0d18 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 14px 32px -16px rgba(20, 6, 19, 0.45) !important;
-  display: block !important;
-  padding: 0 !important;
-  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease !important;
-}
-
-.card:hover {
-  transform: translateY(-4px) !important;
-  border-color: rgba(124, 176, 107, 0.65) !important;
-  box-shadow: 0 22px 42px -18px rgba(31, 6, 30, 0.55) !important;
-}
-
-.card-media {
-  position: relative !important;
-  width: 100% !important;
-  aspect-ratio: 3 / 4 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #231121 !important;
-  overflow: hidden !important;
-  display: block !important;
-}
-
-.card-media img {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: cover !important;
-  object-position: center !important;
-  border-radius: 0 !important;
-  transition: transform 0.45s ease, opacity 0.25s ease !important;
-}
-
-.card:hover .card-media img {
-  transform: scale(1.05) !important;
-}
-
-.card .top-badges {
-  position: absolute !important;
-  top: 10px !important;
-  left: 10px !important;
-  right: auto !important;
-  z-index: 4 !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 5px !important;
-}
-
-.card .sale-badge {
-  background: rgba(94, 19, 38, 0.88) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  color: #fff9fc !important;
-  border: 1px solid rgba(227, 180, 80, 0.75) !important;
-  border-radius: 8px !important;
-  padding: 4px 9px !important;
-  font-size: 10.5px !important;
-  font-weight: 800 !important;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3) !important;
-}
-
-.card .dots-row {
-  bottom: auto !important;
-  top: 10px !important;
-  right: 10px !important;
-  left: auto !important;
-  transform: none !important;
-  background: rgba(20, 8, 19, 0.48) !important;
-  backdrop-filter: blur(6px) !important;
-  border-radius: 999px !important;
-  padding: 4px 7px !important;
-  z-index: 4 !important;
-}
-
-.card-glass-box {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  z-index: 3;
-  padding: 10px 11px;
-  border-radius: 13px;
-  background: rgba(24, 14, 23, 0.42);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: #ffffff;
-}
-
-.card-glass-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.card-glass-cat {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: rgba(255, 245, 230, 0.85);
-}
-
-.card-glass-stock {
-  font-size: 9px;
-  font-weight: 700;
-  padding: 1.5px 6px;
-  border-radius: 5px;
-  background: rgba(124, 176, 107, 0.28);
-  color: #e6f7e1;
-  border: 1px solid rgba(124, 176, 107, 0.45);
-}
-
-.card-glass-stock.low {
-  background: rgba(245, 158, 11, 0.3);
-  color: #fef3c7;
-  border-color: rgba(251, 191, 36, 0.5);
-}
-
-.card-glass-stock.out {
-  background: rgba(220, 38, 38, 0.35);
-  color: #fee2e2;
-  border-color: rgba(248, 113, 113, 0.5);
-}
-
-.card-glass-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.card-glass-title {
-  margin: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
-  font-size: 13.5px !important;
-  font-weight: 800 !important;
-  line-height: 1.25 !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-glass-tags {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.card-glass-tag {
-  font-size: 8.5px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fffdf9;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-
-.card-glass-tag.best {
-  background: rgba(227, 180, 80, 0.28);
-  border-color: rgba(227, 180, 80, 0.55);
-  color: #fff3d1;
-}
-
-.card-glass-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 1px;
-}
-
-.card-glass-price-wrap {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
-}
-
-.card-glass-price {
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.card-glass-old-price {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.68);
-  text-decoration: line-through;
-  font-weight: 600;
-}
-
-.card-glass-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.btn-glass-add {
-  background: rgba(255, 255, 255, 0.92);
-  color: #1f061e;
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 10.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  line-height: 1.1;
-}
-
-.btn-glass-add:hover:not(:disabled) {
-  background: #e9f3e6;
-  color: #2f522e;
-  border-color: #7cb06b;
-}
-
-.btn-glass-info {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  line-height: 1.1;
-}
-
-.btn-glass-info:hover {
-  background: rgba(255, 255, 255, 0.26);
-  border-color: rgba(255, 255, 255, 0.55);
-}
-
-@media (max-width: 640px) {
-  .card-glass-box {
-    left: 7px;
-    right: 7px;
-    bottom: 7px;
-    padding: 8px 8px;
-    border-radius: 11px;
-    gap: 5px;
-  }
-  .card-glass-title {
-    font-size: 12px !important;
-  }
-  .card-glass-bottom {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-  }
-  .card-glass-price-wrap {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 5px;
-  }
-  .card-glass-actions {
-    display: grid !important;
-    grid-template-columns: 1.35fr 0.85fr !important;
-    width: 100%;
-  }
-  .btn-glass-add,
-  .btn-glass-info {
-    padding: 6px 5px !important;
-    font-size: 10px !important;
-    text-align: center;
-  }
-}
-
-/* =========================================================
-   إظهار صورة المنتج بوضوح على التليفون ومنع المربع من تغطيتها
-   ========================================================= */
-@media (max-width: 900px) {
-  .grid-products,
-  #categoryPageGrid.grid-products,
-  .category-page .grid-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-
-  .card {
-    background: var(--ns-paper, #fcf8fa) !important;
-    border: 1px solid rgba(176, 143, 167, 0.55) !important;
-    border-radius: 10px !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-  }
-
-  .card-media {
-    position: relative !important;
-    width: 100% !important;
-    aspect-ratio: 4 / 4.2 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
-  }
-
-  .card-media img {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: cover !important;
-    object-position: center !important;
-    border-radius: 0 !important;
-  }
-
-  /* فصل صندوق البيانات عن الصورة حتى لا يأكل مساحة الصورة على التليفون */
-  .card-glass-box {
-    position: static !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    margin: 0 !important;
-    padding: 8px 9px 10px !important;
-    border-radius: 0 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: rgba(28, 13, 27, 0.94) !important;
-    border: 0 !important;
-    border-top: 1px solid rgba(227, 180, 80, 0.25) !important;
-    box-shadow: none !important;
-    gap: 5px !important;
-  }
-
-  .card-glass-title,
-  .card-title {
-    font-size: 12.5px !important;
-    line-height: 1.3 !important;
-  }
-
-  .card-glass-price,
-  .card-price {
-    font-size: 13px !important;
-  }
-
-  .card-glass-actions,
-  .card-actions {
-    gap: 5px !important;
-  }
-
-  .card-glass-btn,
-  .card-actions .btn-add,
-  .card-actions .btn-info {
-    padding: 6px 6px !important;
-    font-size: 10.5px !important;
-  }
-}
 
 </style>
 <button type="button" class="home-edit-fab" id="homeEditFab" onclick="openHomeEditor()" title="Edit home page">&#9998; Edit</button>

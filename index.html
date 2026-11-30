@@ -9047,6 +9047,7 @@ function renderCategoryShowcase() {
     }
   }
 
+  if (isAdmin && typeof syncHomeEditFabVisibility === "function") syncHomeEditFabVisibility();
   requestAnimationFrame(() => { startCategoryConveyorLoop(); startSalesCardShuffleLoop(); });
 }
 
@@ -9786,12 +9787,19 @@ async function logoutAdmin() {
   showToast("Signed out");
 }
 
-function applyAdminSessionUI() {
+function syncHomeEditFabVisibility() {
   const homeFab = document.getElementById("homeEditFab");
-  if (homeFab) homeFab.classList.toggle("show", Boolean(isAdmin));
+  if (!homeFab) return;
+  const active = Boolean(isAdmin);
+  homeFab.classList.toggle("show", active);
+  homeFab.style.display = active ? "flex" : "none";
+}
+
+function applyAdminSessionUI() {
+  syncHomeEditFabVisibility();
   if (!isAdmin && typeof closeHomeEditor === "function") closeHomeEditor();
-  document.getElementById("adminStrip").classList.toggle("active", isAdmin);
-  document.getElementById("adminPanel").classList.toggle("active", isAdmin);
+  document.getElementById("adminStrip").classList.toggle("active", Boolean(isAdmin));
+  document.getElementById("adminPanel").classList.toggle("active", Boolean(isAdmin));
   renderReviews();
   refreshSocialIconsState();
   if (isAdmin) renderAdminPanel();
@@ -12794,10 +12802,42 @@ renderFooterCollectionLinks();
 renderCart();
 renderReviews();
 
+async function syncAdminAuthState(session) {
+  const nextAdmin = Boolean(session?.user);
+  const changed = nextAdmin !== isAdmin;
+  isAdmin = nextAdmin;
+  applyAdminSessionUI();
+  if (isAdmin && changed) {
+    await Promise.all([
+      loadOrdersFromDatabase(),
+      loadCouponsFromDatabase(),
+      loadProductsFromDatabase(),
+      loadCategoriesFromDatabase(),
+      loadSharedLogo(),
+      loadReviewsFromDatabase()
+    ]);
+    syncHomeEditFabVisibility();
+  }
+}
+
 (async function initStore() {
   const { data: { session } } = await sb.auth.getSession();
   isAdmin = Boolean(session?.user);
   applyAdminSessionUI();
+
+  if (sb.auth && typeof sb.auth.onAuthStateChange === "function") {
+    sb.auth.onAuthStateChange(async (event, authSession) => {
+      if (event === "SIGNED_OUT") {
+        isAdmin = false;
+        applyAdminSessionUI();
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+        await syncAdminAuthState(authSession);
+      }
+    });
+  }
+
   await Promise.all([
     loadSharedLogo(),
     loadCategoriesFromDatabase(),
@@ -12812,6 +12852,7 @@ renderReviews();
   startHeroShuffleLoop();
   if (isAdmin) {
     await Promise.all([loadOrdersFromDatabase(), loadCouponsFromDatabase()]);
+    syncHomeEditFabVisibility();
   }
   if (window.location.hash === "#track-order") {
     openTrackPage(null);

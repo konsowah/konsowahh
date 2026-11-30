@@ -5264,6 +5264,13 @@
       }
     }
 
+  .grid-products.best-home-grid { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) { .grid-products.best-home-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .grid-products.best-home-grid { grid-template-columns: 1fr; } }
+  .best-more-wrap { text-align: center; margin-top: 22px; }
+  .best-more-btn { background: linear-gradient(135deg, #56351c 0%, #2c180a 100%); color: #fdf8ef; border: 1px solid rgba(223,180,93,.55); border-radius: 999px; padding: 13px 42px; font-weight: 800; font-size: 14px; letter-spacing: .6px; cursor: pointer; }
+  .best-more-btn:hover { border-color: #e6c46f; transform: translateY(-1px); }
+  .best-seller-tag { position: absolute; left: 10px; bottom: 10px; z-index: 3; background: #f6e7b8; color: #6b4a00; border: 1px solid #b98a1f; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .3px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 </style>
 <style id="ns-floating-right-cluster-and-sections-v2-3-2-4">
   /* تثبيت الثلاث زراير الثابتة متراصة رأسياً في أقصى اليمين لازقة في حافة الشاشة بحافة ناعمة جداً (3px) */
@@ -6110,7 +6117,7 @@
           </div>
         </div>
 
-        <div class="admin-card" style="margin-top:14px">
+        <div class="admin-card" style="margin-top:14px;display:none">
           <h3>🔥 إدارة كاتيجوري العروض (Best Sellers) — الاسم والصورة</h3>
           <p class="note-txt" style="margin:0 0 10px">عدّل اسم العرض الذي يظهر للعملاء (الافتراضي <b>Best Sellers</b>) مع الحفاظ على ربطه التلقائي بالمنتجات المخفضة، واختر بين <b>3 صور متحركة لليمين</b> أو <b>تثبيت صورة واحدة</b>.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -6191,6 +6198,10 @@
               <div class="inp-group">
                 <label for="admTag">Badge / Tag (Optional)</label>
                 <input id="admTag" placeholder="e.g. New Arrival">
+              </div>
+              <div class="inp-group">
+                <label for="admBestSeller">Best Selling</label>
+                <select id="admBestSeller"><option value="no">No</option><option value="yes">Yes - show in Best Sellers</option></select>
               </div>
             </div>
             <div class="inp-row">
@@ -6419,7 +6430,7 @@
     <div class="sales-category-section" id="salesCategorySection" style="display:none;">
       <div class="sec-head sales-sec-head">
         <div>
-          <span class="sec-kicker">Special Offers</span>
+          <span class="sec-kicker">Top Picks</span>
           <h2 id="salesCategoryHeading">Best Sellers</h2>
         </div>
         <span class="sec-meta">Our most loved pieces</span>
@@ -6877,6 +6888,10 @@
       <div class="inp-group">
         <label for="editFullTag">شارة / تاج (Tag - اختياري)</label>
         <input id="editFullTag" placeholder="مثال: New Arrival أو Bestseller">
+      </div>
+      <div class="inp-group">
+        <label for="editFullBestSeller">Best Selling</label>
+        <select id="editFullBestSeller"><option value="no">No</option><option value="yes">Yes - show in Best Sellers</option></select>
       </div>
     </div>
 
@@ -8769,6 +8784,62 @@ function buildCategoryCardHtml(catName, extraClass = "") {
   `;
 }
 
+function isBestSellerProduct(p) {
+  return !!p && (bestSellerIds || []).some(id => String(id) === String(p.id));
+}
+
+function renderBestSellersHome(wrap) {
+  const list = getBestSellerProducts();
+  const top = list.slice(0, 4);
+  if (!top.length) {
+    wrap.innerHTML = `<div class="empty-msg">No best sellers selected yet. Use the Edit button, or switch on "Best Selling" for any product.</div>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="grid-products best-home-grid">${top.map(productCardHTML).join("")}</div>
+    <div class="best-more-wrap">
+      <button type="button" class="best-more-btn" onclick="openCategoryPage('${jsAttrStr(SALES_CATEGORY)}')">Show more${list.length > 4 ? ` (${list.length})` : ""}</button>
+    </div>`;
+}
+
+function refreshBestSellerViews() {
+  renderCategoryShowcase();
+  renderFooterCollectionLinks();
+  if (typeof syncSideNavDrawer === "function") syncSideNavDrawer();
+  if (isAdmin) renderAdminManageList();
+  const cp = document.getElementById("categoryPage");
+  if (cp && cp.classList.contains("show") && activeCategoryPage) renderCategoryPageContent(activeCategoryPage);
+  const wrap = document.getElementById("homeEditWrap");
+  if (wrap && wrap.classList.contains("show") && typeof HE !== "undefined") {
+    HE.best = getBestSellerProducts().map(p => p.id);
+    if (HE.tab === "best") hePickerRender("best");
+  }
+}
+
+async function setBestSeller(id, on) {
+  if (!isAdmin) { alert("Sign in as Admin first."); return false; }
+  const key = String(id);
+  const has = (bestSellerIds || []).some(x => String(x) === key);
+  if (on === has) return true;
+  const next = on ? [...bestSellerIds, id] : bestSellerIds.filter(x => String(x) !== key);
+  try {
+    await saveHomeLayoutPatch({ bestSellerIds: next });
+    bestSellerIds = next;
+    refreshBestSellerViews();
+    return true;
+  } catch (err) {
+    alert("Could not update Best Selling: " + (err.message || err));
+    return false;
+  }
+}
+
+async function toggleBestSeller(id) {
+  const p = products.find(x => String(x.id) === String(id));
+  if (!p) return;
+  const ok = await setBestSeller(p.id, !isBestSellerProduct(p));
+  if (ok) showToast(isBestSellerProduct(p) ? "Added to Best Sellers ✓" : "Removed from Best Sellers ✓");
+}
+
 function renderCategoryShowcase() {
   const allWrap = document.getElementById("allCategoryShowcase");
   const grid = document.getElementById("categoryShowcaseGrid");
@@ -8802,7 +8873,7 @@ function renderCategoryShowcase() {
     if (salesCatName && (isAdmin || getProductsForCategory(salesCatName).length)) {
       salesSec.style.display = "";
       if (salesHeading) salesHeading.textContent = salesLabel;
-      salesWrap.innerHTML = buildCategoryCardHtml(salesCatName, "sales-category-card");
+      renderBestSellersHome(salesWrap);
     } else {
       salesSec.style.display = "none";
       salesWrap.innerHTML = "";
@@ -10250,11 +10321,14 @@ async function adminAddProduct() {
   }
 
   const normalized = normalizeSaleFields({ price, saleType, saleValue });
-  const { error } = await sb.from("ns_products").insert([{
+  const wantsBest = document.getElementById("admBestSeller")?.value === "yes";
+  const { data: insertedRows, error } = await sb.from("ns_products").insert([{
     name, category, price: normalized.price, sale_type: normalized.saleType, sale_value: normalized.saleValue,
     stock, tag, description: desc, images: imgs, image_url: imgs[0]
-  }]);
+  }]).select("id");
   if (error) { alert("Could not publish product: " + error.message); return; }
+  const newProductId = Array.isArray(insertedRows) && insertedRows[0] ? insertedRows[0].id : null;
+  if (document.getElementById("admBestSeller")) document.getElementById("admBestSeller").value = "no";
 
   document.getElementById("admName").value = "";
   document.getElementById("admPrice").value = "";
@@ -10270,6 +10344,7 @@ async function adminAddProduct() {
   updateSalePreviewCalc();
 
   await loadProductsFromDatabase();
+  if (wantsBest && newProductId !== null) await setBestSeller(newProductId, true);
   showToast("Product published ✓");
 }
 
@@ -10383,6 +10458,8 @@ function openFullEditModal(id) {
   document.getElementById("fullEditSubTitle").textContent = `رقم المنتج #${p.id} • التعديلات تُحفظ في قاعدة البيانات وتظهر لجميع الزوار فوراً`;
   document.getElementById("editFullName").value = p.name || "";
   document.getElementById("editFullTag").value = p.tag || "";
+  const bsSel = document.getElementById("editFullBestSeller");
+  if (bsSel) bsSel.value = isBestSellerProduct(p) ? "yes" : "no";
   document.getElementById("editFullPrice").value = p.price || 0;
   document.getElementById("editFullStock").value = getStock(p);
   document.getElementById("editFullSaleType").value = p.saleType || "none";
@@ -10546,6 +10623,9 @@ async function saveFullProductEdit() {
     }).eq("id", p.id);
 
     if (error) throw error;
+
+    const bsSel = document.getElementById("editFullBestSeller");
+    if (bsSel) await setBestSeller(p.id, bsSel.value === "yes");
 
     closeFullEditModal();
     await loadProductsFromDatabase();
@@ -10867,6 +10947,7 @@ function renderAdminManageList() {
             <button type="button" class="sale-edit-btn" onclick="openPriceEditModal(${p.id})">💲 Price</button>
             <button type="button" class="sale-edit-btn" onclick="openSaleModal(${p.id})">${s.hasSale ? "Edit Sale" : "+ Sale"}</button>
             <button type="button" class="sale-edit-btn" onclick="openImgEditModal(${p.id})">🖼️ Photos</button>
+            <button type="button" class="sale-edit-btn" style="${isBestSellerProduct(p) ? "background:#f6e7b8;border-color:#b98a1f;color:#6b4a00;font-weight:800" : ""}" onclick="toggleBestSeller(${p.id})">${isBestSellerProduct(p) ? "★ Best Selling: ON" : "☆ Best Selling: OFF"}</button>
             <button type="button" class="del-btn" onclick="deleteProduct(${p.id})">Delete</button>
           </div>
         </div>
@@ -10899,6 +10980,7 @@ function productCardHTML(p) {
           ${s.hasSale ? `<span class="sale-badge">${escapeHtml(s.badgeText)}</span>` : ``}
         </div>
         <img id="card-img-${p.id}" src="${escapeHtml(imgs[idx])}" alt="${escapeHtml(p.name)}">
+        ${isBestSellerProduct(p) ? `<span class="best-seller-tag">★ Best Selling</span>` : ""}
         ${out ? `<div class="out-overlay">Out of Stock</div>` : ""}
         ${dots}
         ${stepBadge}
@@ -12767,11 +12849,7 @@ function heSwitch(tab) {
         <div class="he-grid">
           <div class="he-field"><label>عنوان القسم (Title)</label>
             <input type="text" id="heBestLabel" value="${escapeHtml(HE.bestLabel)}" placeholder="Best Sellers"></div>
-          <div class="he-field"><label>صورة غلاف القسم (اختياري - لو فاضي بتظهر صور المنتجات المختارة)</label>
-            <input type="text" id="heBestImgUrl" value="${escapeHtml(HE.bestImg)}" placeholder="https://..." oninput="HE.bestFile='';">
-            <input type="file" accept="image/*" onchange="heReadFile(event,'bestFile','heBestPrev')">
-            <img class="he-prev" id="heBestPrev" ${HE.bestImg ? `src="${escapeHtml(HE.bestImg)}"` : 'style="display:none"'} alt="">
-          </div>
+          <p class="he-sub" style="margin:0">أول 4 منتجات بس بتظهر في الصفحة الرئيسية، وباقي المنتجات بتظهر بعد الضغط على Show more. تقدر كمان تفعّل Best Selling لأي منتج من قائمة المنتجات في الأدمن.</p></div>
         </div>
       </div>` : `<p class="he-sub">اختار المنتجات اللي صورها تظهر في الهيرو (أعلى الصفحة). لو ما اخترتش أي منتج، بيظهروا كل المنتجات.</p>`}
       <input type="text" class="he-search" placeholder="ابحث عن منتج بالاسم أو القسم..." oninput="heSearch('${tab}',this.value)" value="${escapeHtml(HE.search[tab])}">
@@ -12861,11 +12939,7 @@ async function heSaveBest() {
   heBusy("heSaveBtn", true);
   try {
     const label = (document.getElementById("heBestLabel").value || "").trim() || SALES_CATEGORY;
-    let img = (document.getElementById("heBestImgUrl").value || "").trim();
-    if (HE.bestFile) {
-      const up = await uploadProductImagesToStorage([HE.bestFile], "categories/best-sellers");
-      img = up[0] || img;
-    }
+    const img = HE.bestImg || "";
     const mode = img ? "fixed" : "strip";
     await saveSharedSalesCategorySettings(label, img, mode);
     await saveHomeLayoutPatch({ bestSellerIds: HE.best.slice() });

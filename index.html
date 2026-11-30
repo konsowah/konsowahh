@@ -6600,6 +6600,96 @@
     }
   }
 </style>
+<style id="ns-unify-category-cards-with-bestsellers">
+  @media (max-width: 900px) {
+    /* توحيد شبكة المنتجات جوه الكاتيجوري لتكون 2 كارت في الصف بنفس مقاس Best Sellers */
+    #categoryPageGrid.grid-products,
+    #categoryPageGrid.grid-products.view-1,
+    #categoryPageGrid.grid-products.view-2,
+    .category-page .grid-products {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+
+    /* توحيد مقاسات الكارت والصورة والمحتوى والأزرار مع كروت Best Sellers */
+    #categoryPageGrid .card {
+      padding: 8px !important;
+      border-radius: 12px !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid .card-media {
+      aspect-ratio: 4 / 3.15 !important;
+      border-radius: 8px !important;
+    }
+
+    #categoryPageGrid .card-body {
+      padding: 7px 2px 2px !important;
+      gap: 3px !important;
+    }
+
+    #categoryPageGrid .card-title-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 3px !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid .card-title-row .card-title {
+      font-size: 12.5px !important;
+      line-height: 1.25 !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid .card .card-cat {
+      font-size: 10px !important;
+      line-height: 1.2 !important;
+    }
+
+    #categoryPageGrid .card-desc {
+      display: none !important;
+    }
+
+    #categoryPageGrid .price-box {
+      padding-top: 1px !important;
+      margin-bottom: 2px !important;
+      gap: 4px !important;
+    }
+
+    #categoryPageGrid .card-price,
+    #categoryPageGrid .card-price.sale-active {
+      font-size: 13px !important;
+      line-height: 1.2 !important;
+    }
+
+    #categoryPageGrid .old-price {
+      font-size: 11px !important;
+    }
+
+    #categoryPageGrid .save-chip {
+      font-size: 9.5px !important;
+      padding: 1px 5px !important;
+    }
+
+    /* جعل أزرار Add to Cart و Details جنب بعض بنفس نسبة Best Sellers */
+    #categoryPageGrid .card-actions {
+      display: grid !important;
+      grid-template-columns: 1.35fr 0.75fr !important;
+      gap: 4px !important;
+      margin-top: 2px !important;
+    }
+
+    #categoryPageGrid .card-actions .btn-add,
+    #categoryPageGrid .card-actions .btn-info {
+      padding: 6px 6px !important;
+      font-size: 10.5px !important;
+      line-height: 1.15 !important;
+      width: 100% !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="top-ribbon">

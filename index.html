@@ -5410,7 +5410,207 @@
   .best-more-btn { background: linear-gradient(135deg, #381036, #1f061e); color: #fcf7fa; border: 1px solid rgba(227, 180, 80, 0.65); border-radius: 6px; padding: 12px 34px; font-weight: 800; font-size: 13.5px; letter-spacing: .5px; cursor: pointer; box-shadow: 0 10px 24px -12px rgba(31, 6, 30, 0.45); }
   .best-more-btn:hover { background: linear-gradient(135deg, #5e1326, #1f061e); border-color: #7cb06b; transform: translateY(-1px); }
   
-</style>
+
+    /* =========================================================================
+       FOOTER ACCORDION (+/- PLAIN) & SITEWIDE LANGUAGE SWITCHER (AR / EN)
+       ========================================================================= */
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+    body.lang-ar {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+    body.lang-ar h1,
+    body.lang-ar h2,
+    body.lang-ar .serif-title,
+    body.lang-ar .brand-name,
+    body.lang-ar .cat-photo-title,
+    body.lang-ar .pdp-title,
+    body.lang-ar .hero-more-link {
+      font-family: 'Cairo', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    html[dir="rtl"] .hero-eyebrow {
+      border-left: none;
+      border-right: 3px solid var(--ns-pistachio, #487546);
+      padding-left: 0;
+      padding-right: 10px;
+    }
+    html[dir="rtl"] .footer-col-link {
+      text-align: right;
+    }
+    html[dir="rtl"] .pdp-acc-btn {
+      text-align: right;
+    }
+    html[dir="rtl"] .side-nav-action-btn,
+    html[dir="rtl"] .side-nav-cat-btn {
+      text-align: right;
+    }
+    html[dir="rtl"] .floating-top-controls {
+      right: calc(0px + env(safe-area-inset-right, 0px)) !important;
+      left: auto !important;
+    }
+
+    .footer-acc-header {
+      width: 100%;
+      background: none;
+      border: 0;
+      padding: 0 0 10px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--ns-gold-bright, #e3b450);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-align: start;
+      cursor: pointer;
+    }
+    body.lang-ar .footer-acc-header {
+      letter-spacing: 0;
+      font-size: 13.5px;
+    }
+    .footer-acc-header:hover {
+      color: var(--ns-pistachio-bright, #7cb06b);
+    }
+    .footer-acc-sign {
+      background: none !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 2px !important;
+      margin: 0 !important;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ns-gold-bright, #e3b450);
+      flex-shrink: 0;
+      user-select: none;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .footer-acc-header:hover .footer-acc-sign {
+      color: var(--ns-pistachio-bright, #7cb06b);
+      transform: scale(1.12);
+    }
+    .footer-acc-body {
+      display: none;
+      padding-top: 6px;
+    }
+    .footer-acc-group.open .footer-acc-body {
+      display: block;
+    }
+
+    .footer-policy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-policy-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: rgba(252, 247, 250, 0.88);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: start;
+      width: fit-content;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .footer-policy-link:hover {
+      color: var(--ns-pistachio-bright, #7cb06b);
+      text-decoration: underline;
+    }
+
+    .footer-lang-bar {
+      max-width: 1240px;
+      margin: 22px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(227, 180, 80, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-lang-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(252, 247, 250, 0.78);
+    }
+    .footer-lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(227, 180, 80, 0.35);
+      border-radius: var(--r-sharp-xs, 4px);
+      padding: 4px;
+    }
+    .lang-switch-btn {
+      background: transparent;
+      color: rgba(252, 247, 250, 0.85);
+      border: 1px solid transparent;
+      border-radius: 3px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lang-switch-btn:hover {
+      color: var(--ns-pistachio-bright, #7cb06b);
+    }
+    .lang-switch-btn.active {
+      background: linear-gradient(135deg, var(--ns-plum, #381036), var(--ns-plum-deep, #1f061e));
+      color: #fff9fc;
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+    }
+
+    .policy-modal-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 12, 5, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 65;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .policy-modal-layer.show {
+      display: flex;
+    }
+    .policy-modal-card {
+      background: var(--ns-paper, #fcf8fa);
+      color: var(--ink, #1e140d);
+      border: 1.5px solid var(--ns-line, #ccb5c5);
+      border-radius: 6px;
+      width: min(620px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--ns-shadow-lg);
+      position: relative;
+    }
+    .policy-modal-card h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ns-plum-deep, #1f061e);
+      padding-inline-end: 36px;
+    }
+    .policy-modal-body {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ns-muted, #54374c);
+    }
+    .policy-modal-body p {
+      margin: 0 0 10px;
+    }
+
+  </style>
 <style id="ns-floating-right-cluster-and-sections-v2-3-2-4">
   /* تثبيت الثلاث زراير الثابتة متراصة رأسياً في أقصى اليمين لازقة في حافة الشاشة بحافة ناعمة جداً (3px) */
   .floating-top-controls {
@@ -6094,6 +6294,7 @@
       <button class="adm-tab-btn" id="tabBtnReviews" onclick="switchAdminTab('reviews')">⭐ Reviews (<span id="admReviewsCount">0</span>)</button>
       <button class="adm-tab-btn" id="tabBtnConsole" onclick="switchAdminTab('console')">🖥️ Console Info</button>
       <button class="adm-tab-btn" id="tabBtnSocial" onclick="switchAdminTab('social')">🌐 Social Media</button>
+      <button class="adm-tab-btn" id="tabBtnFooter" onclick="switchAdminTab('footer')">🦶 Footer</button>
     </div>
 
     <div id="adminTabOrders" dir="rtl" style="text-align:right">
@@ -6529,6 +6730,122 @@
         <button type="button" class="btn-add" style="width:100%;padding:11px" onclick="saveSocialMediaFromAdmin()">Save Store Social Media Links ✓</button>
       </div>
     </div>
+
+    <div id="adminTabFooter" style="display:none" dir="rtl">
+      <div class="admin-card">
+        <h3>🦶 تعديل نصوص وأقسام الفوتر (يظهر للجميع فوراً)</h3>
+        <p class="note-txt" style="margin:0 0 12px">أي تعديل تحفظه هنا يُخزن في قاعدة البيانات ويظهر لجميع الزوار على الموقع.</p>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admFooterBrandName">اسم البراند في الفوتر</label>
+            <input id="admFooterBrandName" placeholder="NS ACCESSORIES">
+          </div>
+          <div class="inp-group">
+            <label for="admFooterCopyright">نص حقوق الملكية (Copyright)</label>
+            <input id="admFooterCopyright" placeholder="© 2026 NS. All rights reserved.">
+          </div>
+        </div>
+
+        <div class="inp-group">
+          <label for="admFooterTagline">الوصف التعريفي أسفل اسم البراند</label>
+          <textarea id="admFooterTagline" rows="2" placeholder="Timeless details, dedicated category pages, and seamless website order confirmation."></textarea>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admFooterCatHeading">عنوان قسم الأقسام (Categories)</label>
+            <input id="admFooterCatHeading" placeholder="Categories">
+          </div>
+          <div class="inp-group">
+            <label for="admFooterPoliciesHeading">عنوان قسم السياسات (Policies)</label>
+            <input id="admFooterPoliciesHeading" placeholder="Policies">
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admFooterPayHeading">عنوان طرق الدفع (Payment Methods)</label>
+            <input id="admFooterPayHeading" placeholder="Payment Methods">
+          </div>
+          <div class="inp-group">
+            <label for="admFooterFollowHeading">عنوان قسم السوشيال (Follow Us)</label>
+            <input id="admFooterFollowHeading" placeholder="Follow Us">
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admFooterPayInstapay">نص طريقة الدفع الأولى</label>
+            <input id="admFooterPayInstapay" placeholder="⚡ InstaPay">
+          </div>
+          <div class="inp-group">
+            <label for="admFooterPayCod">نص طريقة الدفع الثانية</label>
+            <input id="admFooterPayCod" placeholder="💵 Cash on Delivery">
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admFooterSocialHint">ملاحظة أيقونات السوشيال</label>
+            <input id="admFooterSocialHint" placeholder="Click any icon to add or open your page link.">
+          </div>
+          <div class="inp-group">
+            <label for="admFooterPoweredBtn">نص زر أسفل الفوتر</label>
+            <input id="admFooterPoweredBtn" placeholder="POWERED BY KONSOWAH">
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admPolShippingTitle">عنوان سياسة الشحن</label>
+            <input id="admPolShippingTitle" placeholder="Shipping Policies">
+          </div>
+          <div class="inp-group">
+            <label for="admPolShippingBody">محتوى سياسة الشحن</label>
+            <textarea id="admPolShippingBody" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admPolExchangeTitle">عنوان سياسة الاستبدال والاسترجاع</label>
+            <input id="admPolExchangeTitle" placeholder="Exchange & Return Policies">
+          </div>
+          <div class="inp-group">
+            <label for="admPolExchangeBody">محتوى سياسة الاستبدال والاسترجاع</label>
+            <textarea id="admPolExchangeBody" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admPolTermsTitle">عنوان شروط الخدمة</label>
+            <input id="admPolTermsTitle" placeholder="Terms of Service">
+          </div>
+          <div class="inp-group">
+            <label for="admPolTermsBody">محتوى شروط الخدمة</label>
+            <textarea id="admPolTermsBody" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="inp-row">
+          <div class="inp-group">
+            <label for="admPolPrivacyTitle">عنوان سياسة الخصوصية</label>
+            <input id="admPolPrivacyTitle" placeholder="Privacy Policy">
+          </div>
+          <div class="inp-group">
+            <label for="admPolPrivacyBody">محتوى سياسة الخصوصية</label>
+            <textarea id="admPolPrivacyBody" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="btn-add" style="flex:1;padding:11px" onclick="saveFooterSettingsFromAdmin()">💾 حفظ تعديلات الفوتر للجميع ✓</button>
+          <button type="button" class="del-btn" style="padding:11px 14px" onclick="resetFooterSettingsToDefault()">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div class="hero-top-stack" id="heroTopStack">
@@ -6607,24 +6924,52 @@
 <footer>
   <div class="footer-inner">
     <div>
-      <div class="serif-title" style="font-weight:700;font-size:28px;letter-spacing:1.5px">NS ACCESSORIES</div>
-      <p style="color:rgba(249,242,232,0.78);font-size:13.5px;max-width:360px;margin-top:8px">
+      <div id="footerBrandTitle" class="serif-title" style="font-weight:700;font-size:28px;letter-spacing:1.5px">NS ACCESSORIES</div>
+      <p id="footerBrandTagline" style="color:rgba(249,242,232,0.78);font-size:13.5px;max-width:360px;margin-top:8px">
         Timeless details, dedicated category pages, and seamless website order confirmation.
       </p>
     </div>
-    <div>
-      <div class="footer-col-title">Categories</div>
-      <div class="footer-collection-links" id="footerCollectionLinks"></div>
-    </div>
-    <div>
-      <div class="footer-col-title">Allowed Payments</div>
-      <div class="footer-pay-list">
-        <span class="footer-pay-chip">⚡ InstaPay</span>
-        <span class="footer-pay-chip">💵 Cash on Delivery</span>
+
+    <div class="footer-acc-group" id="footerAccCategories">
+      <button type="button" class="footer-acc-header" onclick="toggleFooterAccordion('footerAccCategories')" aria-expanded="false">
+        <span id="footerCatHeading">Categories</span>
+        <span class="footer-acc-sign" id="footerAccCategoriesSign">+</span>
+      </button>
+      <div class="footer-acc-body">
+        <div class="footer-collection-links" id="footerCollectionLinks"></div>
       </div>
     </div>
+
+    <div class="footer-acc-group" id="footerAccPolicies">
+      <button type="button" class="footer-acc-header" onclick="toggleFooterAccordion('footerAccPolicies')" aria-expanded="false">
+        <span id="footerPoliciesHeading">Policies</span>
+        <span class="footer-acc-sign" id="footerAccPoliciesSign">+</span>
+      </button>
+      <div class="footer-acc-body">
+        <div class="footer-policy-list">
+          <button type="button" class="footer-policy-link" id="polBtnShipping" onclick="openPolicyModal('shipping')">Shipping Policies</button>
+          <button type="button" class="footer-policy-link" id="polBtnExchange" onclick="openPolicyModal('exchange')">Exchange &amp; Return Policies</button>
+          <button type="button" class="footer-policy-link" id="polBtnTerms" onclick="openPolicyModal('terms')">Terms of Service</button>
+          <button type="button" class="footer-policy-link" id="polBtnPrivacy" onclick="openPolicyModal('privacy')">Privacy Policy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-acc-group" id="footerAccPayments">
+      <button type="button" class="footer-acc-header" onclick="toggleFooterAccordion('footerAccPayments')" aria-expanded="false">
+        <span id="footerPayHeading">Payment Methods</span>
+        <span class="footer-acc-sign" id="footerAccPaymentsSign">+</span>
+      </button>
+      <div class="footer-acc-body">
+        <div class="footer-pay-list">
+          <span class="footer-pay-chip" id="footerPayInstapay">⚡ InstaPay</span>
+          <span class="footer-pay-chip" id="footerPayCod">💵 Cash on Delivery</span>
+        </div>
+      </div>
+    </div>
+
     <div>
-      <div class="footer-col-title">Social Links</div>
+      <div class="footer-col-title" id="footerFollowHeading">Follow Us</div>
       <div class="footer-social-grid" id="footerSocialIcons">
         <button type="button" class="footer-social-btn" id="socIcon-facebook" onclick="handleSocialIconClick('facebook')" title="Facebook — Click to set or open link" aria-label="Facebook">
           <svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V22h3z"/></svg>
@@ -6643,11 +6988,28 @@
       <div class="footer-social-hint" id="footerSocialHint">Click any icon to add or open your page link.</div>
     </div>
   </div>
+
+  <div class="footer-lang-bar" aria-label="Website Language Switcher">
+    <span class="footer-lang-label" id="footerLangLabel">Website Language / لغة الموقع:</span>
+    <div class="footer-lang-switch" role="group" aria-label="Select Language">
+      <button type="button" class="lang-switch-btn active" id="langBtnEn" onclick="setSiteLanguage('en')">English</button>
+      <button type="button" class="lang-switch-btn" id="langBtnAr" onclick="setSiteLanguage('ar')">العربية</button>
+    </div>
+  </div>
+
   <div class="footer-bottom">
-    <p>© <span id="year"></span> NS. All rights reserved.</p>
-    <button type="button" class="powered-by-btn" onclick="openContactInfoPage(event)" title="Contact & Konsowah Info">POWERED BY KONSOWAH</button>
+    <p id="footerCopyrightText">© <span id="year"></span> NS. All rights reserved.</p>
+    <button type="button" id="footerPoweredByBtn" class="powered-by-btn" onclick="openContactInfoPage(event)" title="Contact & Konsowah Info">POWERED BY KONSOWAH</button>
   </div>
 </footer>
+
+<div class="policy-modal-layer" id="policyModalWrap" onclick="if(event.target===this)closePolicyModal()">
+  <div class="policy-modal-card">
+    <button type="button" class="x-btn" style="position:absolute;inset-inline-end:16px;top:16px" onclick="closePolicyModal()" aria-label="Close">×</button>
+    <h3 id="policyModalTitle">Policy</h3>
+    <div class="policy-modal-body" id="policyModalBody"></div>
+  </div>
+</div>
 
 <section class="review-overlay-page" id="reviewOverlayPage" aria-label="Customer Review Page">
   <div class="review-overlay-shell">
@@ -7697,6 +8059,8 @@ async function loadSharedLogo() {
   try {
     const data = await fetchStoreSettingsRow();
     if (!data) {
+      applyFooterConfig(getFooterConfig());
+      populateAdminFooterForm();
       renderConsoleInfoCard();
       populateAdminConsoleForm();
       refreshSocialIconsState();
@@ -7728,6 +8092,8 @@ async function loadSharedLogo() {
     if (data.console_info && typeof data.console_info === "object") {
       applyConsoleInfoData(data.console_info);
     } else {
+      applyFooterConfig(getFooterConfig());
+      populateAdminFooterForm();
       renderConsoleInfoCard();
       populateAdminConsoleForm();
       populateAdminSocialForm();
@@ -9232,10 +9598,214 @@ function applyConsoleInfoData(infoObj) {
     localStorage.setItem("ns_store_social", JSON.stringify(mergedSocial));
   } catch {}
 
+  if (src.footerConfig && typeof src.footerConfig === "object") {
+    applyFooterConfig(src.footerConfig);
+  }
+  populateAdminFooterForm();
+
   renderConsoleInfoCard();
   populateAdminConsoleForm();
   populateAdminSocialForm();
   refreshSocialIconsState();
+}
+
+const DEFAULT_FOOTER_CONFIG = {
+  brandTitle: "NS ACCESSORIES",
+  tagline: "Timeless details, dedicated category pages, and seamless website order confirmation.",
+  catHeading: "Categories",
+  policiesHeading: "Policies",
+  payHeading: "Payment Methods",
+  followHeading: "Follow Us",
+  payInstapay: "⚡ InstaPay",
+  payCod: "💵 Cash on Delivery",
+  socialHint: "Click any icon to add or open your page link.",
+  copyright: "© 2026 NS. All rights reserved.",
+  poweredByText: "POWERED BY KONSOWAH",
+  policies: {
+    shipping: {
+      title: "Shipping Policies",
+      body: "Orders are processed promptly and shipped across all governorates. Free shipping applies on orders of 2,000 EGP or more after discounts."
+    },
+    exchange: {
+      title: "Exchange & Return Policies",
+      body: "Please contact us right after receiving your order with your order details if an item arrives damaged or incorrect."
+    },
+    terms: {
+      title: "Terms of Service",
+      body: "All prices are listed in EGP. Stock is reserved and deducted once an order is confirmed by store administration."
+    },
+    privacy: {
+      title: "Privacy Policy",
+      body: "Customer contact details and delivery addresses are used strictly to fulfill and track your orders."
+    }
+  }
+};
+
+function getFooterConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("ns_footer_config") || "null");
+    return {
+      ...DEFAULT_FOOTER_CONFIG,
+      ...(saved && typeof saved === "object" ? saved : {}),
+      policies: {
+        shipping: { ...DEFAULT_FOOTER_CONFIG.policies.shipping, ...(saved && saved.policies && saved.policies.shipping ? saved.policies.shipping : {}) },
+        exchange: { ...DEFAULT_FOOTER_CONFIG.policies.exchange, ...(saved && saved.policies && saved.policies.exchange ? saved.policies.exchange : {}) },
+        terms: { ...DEFAULT_FOOTER_CONFIG.policies.terms, ...(saved && saved.policies && saved.policies.terms ? saved.policies.terms : {}) },
+        privacy: { ...DEFAULT_FOOTER_CONFIG.policies.privacy, ...(saved && saved.policies && saved.policies.privacy ? saved.policies.privacy : {}) }
+      }
+    };
+  } catch {
+    return {
+      ...DEFAULT_FOOTER_CONFIG,
+      policies: {
+        shipping: { ...DEFAULT_FOOTER_CONFIG.policies.shipping },
+        exchange: { ...DEFAULT_FOOTER_CONFIG.policies.exchange },
+        terms: { ...DEFAULT_FOOTER_CONFIG.policies.terms },
+        privacy: { ...DEFAULT_FOOTER_CONFIG.policies.privacy }
+      }
+    };
+  }
+}
+
+function applyFooterConfig(cfg) {
+  const srcObj = (cfg && typeof cfg === "object") ? cfg : {};
+  const merged = {
+    ...DEFAULT_FOOTER_CONFIG,
+    ...srcObj,
+    policies: {
+      shipping: { ...DEFAULT_FOOTER_CONFIG.policies.shipping, ...(srcObj.policies && srcObj.policies.shipping ? srcObj.policies.shipping : {}) },
+      exchange: { ...DEFAULT_FOOTER_CONFIG.policies.exchange, ...(srcObj.policies && srcObj.policies.exchange ? srcObj.policies.exchange : {}) },
+      terms: { ...DEFAULT_FOOTER_CONFIG.policies.terms, ...(srcObj.policies && srcObj.policies.terms ? srcObj.policies.terms : {}) },
+      privacy: { ...DEFAULT_FOOTER_CONFIG.policies.privacy, ...(srcObj.policies && srcObj.policies.privacy ? srcObj.policies.privacy : {}) }
+    }
+  };
+  try { localStorage.setItem("ns_footer_config", JSON.stringify(merged)); } catch {}
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt("footerBrandTitle", merged.brandTitle);
+  setTxt("footerBrandTagline", merged.tagline);
+  setTxt("footerCatHeading", merged.catHeading);
+  setTxt("footerPoliciesHeading", merged.policiesHeading);
+  setTxt("footerPayHeading", merged.payHeading);
+  setTxt("footerFollowHeading", merged.followHeading);
+  setTxt("footerPayInstapay", merged.payInstapay);
+  setTxt("footerPayCod", merged.payCod);
+  setTxt("footerSocialHint", merged.socialHint);
+  setTxt("footerPoweredByBtn", merged.poweredByText);
+
+  const cpEl = document.getElementById("footerCopyrightText");
+  if (cpEl) cpEl.textContent = merged.copyright;
+
+  setTxt("polBtnShipping", merged.policies.shipping.title);
+  setTxt("polBtnExchange", merged.policies.exchange.title);
+  setTxt("polBtnTerms", merged.policies.terms.title);
+  setTxt("polBtnPrivacy", merged.policies.privacy.title);
+
+  window.__nsCustomFooterConfig = merged;
+}
+
+function populateAdminFooterForm() {
+  const cfg = getFooterConfig();
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = v || "";
+  };
+  setVal("admFooterBrandName", cfg.brandTitle);
+  setVal("admFooterTagline", cfg.tagline);
+  setVal("admFooterCatHeading", cfg.catHeading);
+  setVal("admFooterPoliciesHeading", cfg.policiesHeading);
+  setVal("admFooterPayHeading", cfg.payHeading);
+  setVal("admFooterFollowHeading", cfg.followHeading);
+  setVal("admFooterPayInstapay", cfg.payInstapay);
+  setVal("admFooterPayCod", cfg.payCod);
+  setVal("admFooterSocialHint", cfg.socialHint);
+  setVal("admFooterCopyright", cfg.copyright);
+  setVal("admFooterPoweredBtn", cfg.poweredByText);
+  setVal("admPolShippingTitle", cfg.policies.shipping.title);
+  setVal("admPolShippingBody", cfg.policies.shipping.body);
+  setVal("admPolExchangeTitle", cfg.policies.exchange.title);
+  setVal("admPolExchangeBody", cfg.policies.exchange.body);
+  setVal("admPolTermsTitle", cfg.policies.terms.title);
+  setVal("admPolTermsBody", cfg.policies.terms.body);
+  setVal("admPolPrivacyTitle", cfg.policies.privacy.title);
+  setVal("admPolPrivacyBody", cfg.policies.privacy.body);
+}
+
+async function persistFooterConfigToSupabase(footerObj) {
+  if (!isAdmin) throw new Error("Sign in as Admin first.");
+  const existing = await fetchStoreSettingsRow();
+  const currentInfo = (existing && existing.console_info && typeof existing.console_info === "object")
+    ? existing.console_info
+    : {};
+  const nextInfo = { ...currentInfo, footerConfig: footerObj };
+
+  if (existing && existing.id !== undefined && existing.id !== null) {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .update({ console_info: nextInfo })
+      .eq("id", existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb
+      .from("ns_store_settings")
+      .insert([{ logo_url: logoValue || "", console_info: nextInfo }]);
+    if (error) throw error;
+  }
+}
+
+async function saveFooterSettingsFromAdmin() {
+  if (!isAdmin) { alert("Sign in as Admin first."); return; }
+  const g = id => (document.getElementById(id)?.value || "").trim();
+  const payload = {
+    brandTitle: g("admFooterBrandName") || DEFAULT_FOOTER_CONFIG.brandTitle,
+    tagline: g("admFooterTagline") || DEFAULT_FOOTER_CONFIG.tagline,
+    catHeading: g("admFooterCatHeading") || DEFAULT_FOOTER_CONFIG.catHeading,
+    policiesHeading: g("admFooterPoliciesHeading") || DEFAULT_FOOTER_CONFIG.policiesHeading,
+    payHeading: g("admFooterPayHeading") || DEFAULT_FOOTER_CONFIG.payHeading,
+    followHeading: g("admFooterFollowHeading") || DEFAULT_FOOTER_CONFIG.followHeading,
+    payInstapay: g("admFooterPayInstapay") || DEFAULT_FOOTER_CONFIG.payInstapay,
+    payCod: g("admFooterPayCod") || DEFAULT_FOOTER_CONFIG.payCod,
+    socialHint: g("admFooterSocialHint") || DEFAULT_FOOTER_CONFIG.socialHint,
+    copyright: g("admFooterCopyright") || DEFAULT_FOOTER_CONFIG.copyright,
+    poweredByText: g("admFooterPoweredBtn") || DEFAULT_FOOTER_CONFIG.poweredByText,
+    policies: {
+      shipping: {
+        title: g("admPolShippingTitle") || DEFAULT_FOOTER_CONFIG.policies.shipping.title,
+        body: g("admPolShippingBody") || DEFAULT_FOOTER_CONFIG.policies.shipping.body
+      },
+      exchange: {
+        title: g("admPolExchangeTitle") || DEFAULT_FOOTER_CONFIG.policies.exchange.title,
+        body: g("admPolExchangeBody") || DEFAULT_FOOTER_CONFIG.policies.exchange.body
+      },
+      terms: {
+        title: g("admPolTermsTitle") || DEFAULT_FOOTER_CONFIG.policies.terms.title,
+        body: g("admPolTermsBody") || DEFAULT_FOOTER_CONFIG.policies.terms.body
+      },
+      privacy: {
+        title: g("admPolPrivacyTitle") || DEFAULT_FOOTER_CONFIG.policies.privacy.title,
+        body: g("admPolPrivacyBody") || DEFAULT_FOOTER_CONFIG.policies.privacy.body
+      }
+    }
+  };
+  try {
+    await persistFooterConfigToSupabase(payload);
+    applyFooterConfig(payload);
+    showToast("تم حفظ تعديلات الفوتر وظهورها للجميع ✓");
+  } catch (err) {
+    alert("تعذر حفظ الفوتر: " + (err.message || err));
+  }
+}
+
+async function resetFooterSettingsToDefault() {
+  if (!isAdmin) return;
+  try {
+    await persistFooterConfigToSupabase(DEFAULT_FOOTER_CONFIG);
+    applyFooterConfig(DEFAULT_FOOTER_CONFIG);
+    populateAdminFooterForm();
+    showToast("تمت استعادة إعدادات الفوتر الافتراضية للجميع ✓");
+  } catch (err) {
+    alert("تعذر الاستعادة: " + (err.message || err));
+  }
 }
 
 function renderConsoleInfoCard() {
@@ -9817,7 +10387,7 @@ function scrollToAdmin() {
 
 function switchAdminTab(tab) {
   activeAdminTab = tab;
-  ["orders", "categories", "products", "coupons", "reviews", "console", "social"].forEach(t => {
+  ["orders", "categories", "products", "coupons", "reviews", "console", "social", "footer"].forEach(t => {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
     const pane = document.getElementById("adminTab" + cap);
     const btn = document.getElementById("tabBtn" + cap);
@@ -9831,6 +10401,7 @@ function switchAdminTab(tab) {
   if (tab === "reviews") renderAdminReviewsList();
   if (tab === "console") populateAdminConsoleForm();
   if (tab === "social") populateAdminSocialForm();
+  if (tab === "footer") populateAdminFooterForm();
 }
 
 function renderAdminPanel() {
@@ -9840,6 +10411,7 @@ function renderAdminPanel() {
   populateAdminAllCategoryForm();
   populateAdminConsoleForm();
   populateAdminSocialForm();
+  populateAdminFooterForm();
   switchAdminTab(activeAdminTab);
 }
 
@@ -13307,6 +13879,358 @@ async function heSaveLogo() {
   }
 }
 /* ================= END HOME PAGE EDITOR ================= */
+
+
+(function() {
+  const LANG_KEY = "ns_site_lang";
+  let currentLang = localStorage.getItem(LANG_KEY) || "en";
+  if (currentLang !== "ar" && currentLang !== "en") currentLang = "en";
+
+  const POLICY_CONTENT = {
+    shipping: {
+      en: {
+        title: "Shipping Policies",
+        paragraphs: [
+          "We deliver across all Egyptian governorates with tracked courier dispatch once your order is confirmed.",
+          "Free shipping applies automatically when your products subtotal reaches 2,000 EGP after discounts.",
+          "Standard delivery takes 2 to 5 business days depending on your governorate and local courier schedule."
+        ]
+      },
+      ar: {
+        title: "سياسة الشحن",
+        paragraphs: [
+          "نوصل إلى جميع محافظات مصر عبر شركات شحن موثوقة بمجرد تأكيد الطلب.",
+          "الشحن مجاني تلقائياً عندما يصل إجمالي المنتجات إلى 2,000 جنيه بعد الخصم.",
+          "يستغرق التوصيل عادةً من 2 إلى 5 أيام عمل حسب المحافظة وجدول شركة الشحن."
+        ]
+      }
+    },
+    exchange: {
+      en: {
+        title: "Exchange & Return Policies",
+        paragraphs: [
+          "Items may be requested for exchange or return within 3 days of delivery provided they are unused, unworn, and in their original packaging.",
+          "For hygiene and safety reasons, earrings and personalized pieces are only eligible if received damaged or incorrect.",
+          "Contact us with your order number and photos if a piece arrives damaged or with a manufacturing defect."
+        ]
+      },
+      ar: {
+        title: "سياسة الاستبدال والاسترجاع",
+        paragraphs: [
+          "يمكن طلب الاستبدال أو الاسترجاع خلال 3 أيام من استلام الطلب بشرط أن تكون القطعة بحالتها الأصلية وغير مستخدمة وفي عبوتها الأصلية.",
+          "لأسباب تتعلق بالسلامة والنظافة، لا يُقبل استبدال أو استرجاع الأقراط والقطع المخصصة إلا في حال وصولها تالفة أو مختلفة عن الطلب.",
+          "في حال وصول قطعة بها عيب أو تلف، يرجى التواصل معنا مع رقم الطلب وصور واضحة للمعاينة."
+        ]
+      }
+    },
+    terms: {
+      en: {
+        title: "Terms of Service",
+        paragraphs: [
+          "By browsing or placing an order on NS ACCESSORIES, you agree to provide accurate contact and delivery details.",
+          "Prices, promotions, and stock availability are subject to update and are confirmed upon order review.",
+          "Orders placed without valid contact details or payment proof (when required) may be held or cancelled."
+        ]
+      },
+      ar: {
+        title: "شروط الخدمة",
+        paragraphs: [
+          "باستخدامك لموقع NS ACCESSORIES أو إتمام طلب شراء، فإنك تقر بصحة بيانات التواصل والعنوان المقدم للتوصيل.",
+          "تخضع الأسعار والعروض وتوفر المخزون للتحديث ويتم اعتمادها عند تأكيد الطلب.",
+          "يحق للإدارة تعليق أو إلغاء الطلبات غير المكتملة البيانات أو غير المطابقة لشروط الدفع."
+        ]
+      }
+    },
+    privacy: {
+      en: {
+        title: "Privacy Policy",
+        paragraphs: [
+          "We collect only the information needed to process and deliver your order, such as your name, email, phone number, and delivery address.",
+          "Your personal information is never sold to third parties and is used solely for order fulfillment and customer support.",
+          "You may contact us anytime if you wish to update your saved profile details or ask about your order data."
+        ]
+      },
+      ar: {
+        title: "سياسة الخصوصية",
+        paragraphs: [
+          "نجمع فقط البيانات اللازمة لتجهيز وتوصيل طلبك مثل الاسم والبريد الإلكتروني ورقم الهاتف وعنوان التوصيل.",
+          "لا نقوم ببيع بياناتك الشخصية لأي أطراف ثالثة، وتُستخدم فقط لإتمام الطلبات وخدمة العملاء.",
+          "يمكنك التواصل معنا في أي وقت لتحديث بياناتك أو الاستفسار عن طلباتك."
+        ]
+      }
+    }
+  };
+
+  let activePolicyKey = null;
+
+  window.toggleFooterAccordion = function(groupId) {
+    const grp = document.getElementById(groupId);
+    if (!grp) return;
+    const isOpen = grp.classList.toggle("open");
+    const btn = grp.querySelector(".footer-acc-header");
+    const signEl = grp.querySelector(".footer-acc-sign");
+    if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    if (signEl) signEl.textContent = isOpen ? "−" : "+";
+  };
+
+  window.openPolicyModal = function(key) {
+    activePolicyKey = key;
+    const entry = POLICY_CONTENT[key];
+    if (!entry) return;
+    const langObj = entry[currentLang] || entry.en;
+    const titleEl = document.getElementById("policyModalTitle");
+    const bodyEl = document.getElementById("policyModalBody");
+    const wrapEl = document.getElementById("policyModalWrap");
+    if (titleEl) titleEl.textContent = langObj.title;
+    if (bodyEl) {
+      bodyEl.innerHTML = langObj.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join("");
+    }
+    if (wrapEl) {
+      wrapEl.classList.add("show");
+      if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
+    }
+  };
+
+  window.closePolicyModal = function() {
+    activePolicyKey = null;
+    const wrapEl = document.getElementById("policyModalWrap");
+    if (wrapEl) {
+      wrapEl.classList.remove("show");
+      if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
+    }
+  };
+
+  function translateTextNode(node, lang) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (!node.__origText) {
+      node.__origText = node.nodeValue;
+    }
+    const base = node.__origText;
+    const trimmed = base.trim();
+    if (!trimmed) return;
+
+    // Keep product names untouched if inside a product title element
+    const parentEl = node.parentElement;
+    if (parentEl && parentEl.closest(".card-title, .pdp-title, .hero-stage-title, .manage-item-title, .checkout-item-name, .pdp-comp-opt")) {
+      return;
+    }
+
+    if (lang === "en") {
+      node.nodeValue = base;
+      return;
+    }
+
+    const mapAr = {
+      "Categories": "الأقسام",
+      "Reviews": "التقييمات",
+      "Track Order": "تتبع الطلب",
+      "Cart": "السلة",
+      "Your Cart": "سلة التسوق",
+      "Subtotal": "المجموع الفرعي",
+      "Checkout →": "إتمام الطلب ←",
+      "Checkout": "إتمام الطلب",
+      "← Back to Cart": "→ العودة إلى السلة",
+      "← Back to Store": "→ العودة إلى المتجر",
+      "Your Selected Products": "المنتجات المختارة",
+      "Order Summary": "ملخص الطلب",
+      "Discount Coupon": "كوبون الخصم",
+      "Apply": "تطبيق",
+      "Clear": "مسح",
+      "Products subtotal": "مجموع المنتجات",
+      "Shipping": "الشحن",
+      "Choose governorate": "اختر المحافظة",
+      "Total": "الإجمالي",
+      "Free shipping when your products total reaches 2,000 EGP after discounts.": "الشحن مجاني عندما يصل إجمالي المنتجات إلى 2,000 جنيه بعد الخصم.",
+      "Delivery & Payment Details": "بيانات التوصيل والدفع",
+      "Full Name *": "الاسم الكامل *",
+      "Email *": "البريد الإلكتروني *",
+      "Phone Number *": "رقم الهاتف *",
+      "Governorate *": "المحافظة *",
+      "Choose your governorate": "اختر محافظتك",
+      "Detailed Address *": "العنوان بالتفصيل *",
+      "Order Note (Optional / اختياري)": "ملاحظة الطلب (اختياري)",
+      "Payment Method *": "طريقة الدفع *",
+      "Cash on Delivery": "الدفع عند الاستلام",
+      "InstaPay / Telda Link": "إنستاباي / تيلدا",
+      "Review Order": "مراجعة الطلب",
+      "Confirm Order": "تأكيد الطلب",
+      "Edit": "تعديل",
+      "Track Your Order": "تتبع طلبك",
+      "Check Status →": "تحقق من الحالة ←",
+      "Customer Email *": "بريد العميل الإلكتروني *",
+      "Saved Profile": "الملف الشخصي",
+      "Save Details": "حفظ البيانات",
+      "Browse Categories": "تصفح الأقسام",
+      "📦 Track Your Order": "📦 تتبع طلبك",
+      "Curated Selection": "مختارات مميزة",
+      "Shop by Category": "تسوق حسب القسم",
+      "Tap a category card to open its collection page": "اضغط على أي قسم لفتح صفحة المنتجات الخاصة به",
+      "Top Picks": "الأكثر مبيعاً",
+      "Our most loved pieces": "القطع الأكثر طلباً وحباً",
+      "VERIFIED BUYERS": "آراء العملاء",
+      "Customer Reviews": "تقييمات العملاء",
+      "Write a Review": "أضف تقييماً",
+      "Write a Customer Review": "أضف تقييم عميل",
+      "Your Name *": "اسمك *",
+      "Rating *": "التقييم *",
+      "Date": "التاريخ",
+      "Your Comment *": "تعليقك *",
+      "Post Review ✓": "نشر التقييم ✓",
+      "Timeless details, dedicated category pages, and seamless website order confirmation.": "قطع مميزة، صفحات مخصصة لكل قسم، وتأكيد طلب سهل مباشرة عبر الموقع.",
+      "Allowed Payments": "طرق الدفع المتاحة",
+      "InstaPay": "إنستاباي",
+      "Follow Us": "تابعنا",
+      "Click any icon to add or open your page link.": "اضغط على أي أيقونة لإضافة أو فتح رابط الصفحة.",
+      "Add to Cart": "أضف إلى السلة",
+      "Details": "التفاصيل",
+      "Quick View": "عرض سريع",
+      "Explore →": "استكشف ←",
+      "All Pieces": "كل المنتجات",
+      "Show more": "عرض المزيد"
+    };
+
+    if (mapAr[trimmed]) {
+      node.nodeValue = base.replace(trimmed, mapAr[trimmed]);
+    } else if (/^(\d+)\s+pieces?$/i.test(trimmed)) {
+      const n = trimmed.match(/^(\d+)/)[1];
+      node.nodeValue = base.replace(trimmed, `${n} ${Number(n) === 1 ? "قطعة" : "قطع"}`);
+    } else if (/^(\d+)\s+reviews?$/i.test(trimmed)) {
+      const n = trimmed.match(/^(\d+)/)[1];
+      node.nodeValue = base.replace(trimmed, `${n} ${Number(n) === 1 ? "تقييم" : "تقييمات"}`);
+    }
+  }
+
+  function walkAndTranslate(root, lang) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      translateTextNode(node, lang);
+    }
+  }
+
+  function updateStaticLanguageLabels(lang) {
+    const isAr = lang === "ar";
+    document.documentElement.lang = isAr ? "ar" : "en";
+    document.documentElement.dir = isAr ? "rtl" : "ltr";
+    document.body.classList.toggle("lang-ar", isAr);
+
+    const btnEn = document.getElementById("langBtnEn");
+    const btnAr = document.getElementById("langBtnAr");
+    if (btnEn) btnEn.classList.toggle("active", !isAr);
+    if (btnAr) btnAr.classList.toggle("active", isAr);
+
+    const setText = (id, enTxt, arTxt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = isAr ? arTxt : enTxt;
+    };
+
+    setText("footerCatHeading", "Categories", "الأقسام");
+    setText("footerPoliciesHeading", "Policies", "السياسات");
+    setText("footerPayHeading", "Payment Methods", "طرق الدفع");
+    setText("footerFollowHeading", "Follow Us", "تابعنا");
+
+    setText("polBtnShipping", "Shipping Policies", "سياسة الشحن");
+    setText("polBtnExchange", "Exchange & Return Policies", "سياسة الاستبدال والاسترجاع");
+    setText("polBtnTerms", "Terms of Service", "شروط الخدمة");
+    setText("polBtnPrivacy", "Privacy Policy", "سياسة الخصوصية");
+
+    setText("footerPayInstapay", "⚡ InstaPay", "⚡ إنستاباي");
+    setText("footerPayCod", "💵 Cash on Delivery", "💵 الدفع عند الاستلام");
+
+    setText("footerBrandTagline",
+      "Timeless details, dedicated category pages, and seamless website order confirmation.",
+      "قطع مختارة بعناية، صفحات مخصصة لكل قسم، وتأكيد طلب مباشر وسلس عبر الموقع."
+    );
+    setText("footerLangLabel",
+      "Website Language / لغة الموقع:",
+      "لغة الموقع / Website Language:"
+    );
+
+    const heroEyebrow = document.querySelector("#heroInfoCard .hero-eyebrow");
+    const heroH1 = document.querySelector("#heroInfoCard h1");
+    const heroP = document.querySelector("#heroInfoCard p");
+    if (heroEyebrow) {
+      if (!heroEyebrow.dataset.en) heroEyebrow.dataset.en = heroEyebrow.textContent;
+      heroEyebrow.textContent = isAr ? "NS ACCESSORIES • تشكيلة مختارة" : heroEyebrow.dataset.en;
+    }
+    if (heroH1) {
+      if (!heroH1.dataset.en) heroH1.dataset.en = heroH1.textContent;
+      heroH1.textContent = isAr ? "قطع يومية صُممت لتبقى معك." : heroH1.dataset.en;
+    }
+    if (heroP) {
+      if (!heroP.dataset.en) heroP.dataset.en = heroP.textContent;
+      heroP.textContent = isAr
+        ? "استكشفي مجموعاتنا المختارة في صفحات مخصصة لكل قسم، وأضيفي قطعك المفضلة إلى السلة وأكدي طلبك مباشرة عبر الموقع."
+        : heroP.dataset.en;
+    }
+
+    const moreLink = document.getElementById("heroMoreLink");
+    if (moreLink) {
+      moreLink.innerHTML = isAr
+        ? 'لمعرفة المزيد عن هذه القطعة <span class="hero-more-arrow" aria-hidden="true">←</span>'
+        : 'For more about this <span class="hero-more-arrow" aria-hidden="true">→</span>';
+    }
+
+    walkAndTranslate(document.body, lang);
+
+    if (activePolicyKey) {
+      openPolicyModal(activePolicyKey);
+    }
+  }
+
+  window.setSiteLanguage = function(lang) {
+    currentLang = (lang === "ar") ? "ar" : "en";
+    localStorage.setItem(LANG_KEY, currentLang);
+    updateStaticLanguageLabels(currentLang);
+    if (typeof showToast === "function") {
+      showToast(currentLang === "ar" ? "تم تغيير لغة الموقع إلى العربية ✓" : "Website language switched to English ✓");
+    }
+  };
+
+  const origRenderCatShowcase = window.renderCategoryShowcase;
+  if (typeof origRenderCatShowcase === "function") {
+    window.renderCategoryShowcase = function(...args) {
+      const res = origRenderCatShowcase.apply(this, args);
+      if (currentLang === "ar") walkAndTranslate(document.getElementById("products"), "ar");
+      return res;
+    };
+  }
+
+  const origRenderReviews = window.renderReviews;
+  if (typeof origRenderReviews === "function") {
+    window.renderReviews = function(...args) {
+      const res = origRenderReviews.apply(this, args);
+      if (currentLang === "ar") walkAndTranslate(document.getElementById("reviews"), "ar");
+      return res;
+    };
+  }
+
+  const origRenderCatPageContent = window.renderCategoryPageContent;
+  if (typeof origRenderCatPageContent === "function") {
+    window.renderCategoryPageContent = function(...args) {
+      const res = origRenderCatPageContent.apply(this, args);
+      if (currentLang === "ar") walkAndTranslate(document.getElementById("categoryPage"), "ar");
+      return res;
+    };
+  }
+
+  const origRenderCart = window.renderCart;
+  if (typeof origRenderCart === "function") {
+    window.renderCart = function(...args) {
+      const res = origRenderCart.apply(this, args);
+      if (currentLang === "ar") {
+        walkAndTranslate(document.getElementById("drawer"), "ar");
+        walkAndTranslate(document.getElementById("checkoutPage"), "ar");
+      }
+      return res;
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateStaticLanguageLabels(currentLang);
+  });
+})();
 
 </script>
 <style id="home-editor-style">

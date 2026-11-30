@@ -1036,29 +1036,29 @@
       border-color: var(--pistachio-bright);
     }
 
-    /* Product cards — sharp with pistachio hover/active states */
-    .grid-products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    /* Product cards — light, airy, squarish architectural profile with pistachio hover */
+    .grid-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--r-sharp-md);
+      background: var(--ns-paper, #fcf8fa);
+      border: 1px solid rgba(176, 143, 167, 0.55);
+      border-radius: 6px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+      box-shadow: 0 10px 26px -20px rgba(31, 6, 30, 0.24);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
     }
     .card:hover {
       transform: translateY(-3px);
-      box-shadow: 0 20px 42px -20px rgba(52, 86, 46, 0.26);
-      border-color: var(--pistachio);
+      box-shadow: 0 18px 36px -20px rgba(47, 82, 46, 0.26);
+      border-color: var(--ns-pistachio, #487546);
       background-color: #fbfdf9;
     }
-    .card.is-sale { border-color: rgba(94, 19, 38, 0.48); }
+    .card.is-sale { border-color: rgba(94, 19, 38, 0.45); }
     .card-media {
       position: relative;
-      aspect-ratio: 16 / 10;
-      background: var(--bg-warm);
+      aspect-ratio: 4 / 3.35;
+      background: var(--bg-warm, #efe5ec);
       overflow: hidden;
       cursor: pointer;
     }
@@ -1068,9 +1068,9 @@
       object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.35s ease, opacity 0.35s ease;
+      transition: transform 0.35s ease, opacity 0.25s ease;
     }
-    .card:hover .card-media img { transform: none; }
+    .card:hover .card-media img { transform: scale(1.025); }
     .top-badges {
       position: absolute;
       top: 8px;
@@ -1217,58 +1217,90 @@
       padding: 3px 8px;
       z-index: 2;
     }
-    .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
-    .card-meta-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .card-body { padding: 13px 14px 14px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
+    .card-meta-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; }
     .card-cat {
-      font-size: 10.5px;
+      font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 1.3px;
-      color: var(--gold-deep);
+      letter-spacing: 1.2px;
+      color: var(--ns-burgundy, #5e1326);
       font-weight: 800;
     }
-    .stock-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-sharp-xs); background: var(--pistachio-pale); color: var(--pistachio-deep); border: 1px solid var(--pistachio-line); }
+    .stock-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--ns-pistachio-pale, #e9f3e6);
+      color: var(--ns-pistachio-deep, #2f522e);
+      border: 1px solid rgba(72, 117, 70, 0.25);
+      white-space: nowrap;
+    }
     .stock-pill.low { background: #fef3c7; color: #92400e; border-color: #f5d08a; }
-    .stock-pill.out { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
-    .card-title { margin: 2px 0 6px; font-size: 18px; font-weight: 800; color: var(--brown-deep); transition: color 0.2s ease; }
-    .card:hover .card-title { color: var(--pistachio-deep); }
+    .stock-pill.out { background: #fee2e2; color: var(--danger, #b91c1c); border-color: #fecaca; }
+    .card-title {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ns-plum-deep, #1f061e);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .card:hover .card-title { color: var(--ns-pistachio-deep, #2f522e); }
     .card-desc {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 13px;
+      margin: 0;
+      color: var(--ns-muted, #54374c);
+      font-size: 12.5px;
+      line-height: 1.45;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .price-box { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: auto; margin-bottom: 14px; }
-    .card-price { font-size: 18px; font-weight: 800; color: var(--brown); }
-    .card-price.sale-active { color: var(--pistachio-deep); }
-    .old-price { font-size: 13px; color: var(--muted); text-decoration: line-through; font-weight: 600; }
-    .save-chip { background: var(--pistachio-pale); color: var(--pistachio-deep); border: 1px solid var(--pistachio-line); font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: var(--r-sharp-xs); }
-    .card-actions { display: flex; gap: 8px; }
+    .price-box { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; margin-bottom: 4px; }
+    .card-price { font-size: 16px; font-weight: 800; color: var(--ns-plum, #381036); }
+    .card-price.sale-active { color: #5e1326; }
+    .old-price { font-size: 12px; color: var(--ns-muted, #54374c); text-decoration: line-through; font-weight: 600; }
+    .save-chip {
+      background: #f9eef2;
+      color: #5e1326;
+      border: 1px solid rgba(94, 19, 38, 0.28);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .card-actions { display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 7px; margin-top: 2px; }
     .btn-add {
-      flex: 1;
-      background: linear-gradient(135deg, #56351c 0%, #2c180a 100%);
-      color: #fdf8ef;
-      border: 1px solid rgba(223, 180, 93, 0.45);
-      border-radius: var(--r-sharp-xs);
-      padding: 10px 14px;
+      background: linear-gradient(135deg, var(--ns-plum, #381036), var(--ns-plum-deep, #1f061e));
+      color: #fff9fc;
+      border: 1px solid rgba(227, 180, 80, 0.45);
+      border-radius: 4px;
+      padding: 8px 10px;
       font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.3px;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
     }
-    .btn-add:hover { border-color: var(--pistachio-bright); transform: translateY(-1px); }
+    .btn-add:hover {
+      background: linear-gradient(135deg, var(--ns-burgundy, #5e1326), var(--ns-plum-deep, #1f061e));
+      border-color: var(--ns-pistachio-bright, #7cb06b);
+      transform: translateY(-1px);
+    }
     .btn-info {
-      background: var(--bg);
-      color: var(--brown-deep);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--r-sharp-xs);
-      padding: 10px 14px;
+      background: rgba(252, 248, 250, 0.9);
+      color: var(--ns-plum-deep, #1f061e);
+      border: 1px solid rgba(176, 143, 167, 0.75);
+      border-radius: 4px;
+      padding: 8px 10px;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 12px;
+      line-height: 1.2;
     }
-    .btn-info:hover { border-color: var(--pistachio); background: var(--pistachio-pale); color: var(--pistachio-deep); }
+    .btn-info:hover { border-color: var(--ns-pistachio, #487546); background: var(--ns-pistachio-pale, #e9f3e6); color: var(--ns-pistachio-deep, #2f522e); }
 
     /* =========================================================================
        REVIEWS SECTION — MATCHED TO REFERENCE DESIGN + STORE REPLY SUPPORT
@@ -11097,20 +11129,25 @@ function productCardHTML(p) {
   const st = getStock(p);
   const out = st <= 0;
   const s = getSaleInfo(p);
+
   const stockBadge = out
-    ? `<span class="stock-pill out">Out of Stock</span>`
+    ? `<span class="stock-pill out">Out</span>`
     : st <= 3
-      ? `<span class="stock-pill low">Only ${st} left</span>`
-      : `<span class="stock-pill">In Stock (${st})</span>`;
+      ? `<span class="stock-pill low">${st} left</span>`
+      : `<span class="stock-pill">In stock</span>`;
+
   const dots = imgs.length > 1
     ? `<div class="dots-row">${imgs.map((_, i) => `<span class="dot-item ${i === idx ? "active" : ""}"></span>`).join("")}</div>`
     : "";
-  const stepBadge = imgs.length > 1 ? `<span class="img-step">${idx + 1}/${imgs.length}</span>` : "";
 
   const inlineTags = [
     p.tag ? `<span class="ribbon">${escapeHtml(p.tag)}</span>` : "",
-    isBestSellerProduct(p) ? `<span class="best-seller-tag">★ Best Selling</span>` : ""
+    isBestSellerProduct(p) ? `<span class="best-seller-tag">★ Best selling</span>` : ""
   ].filter(Boolean).join("");
+
+  const cleanDesc = (typeof parsePdpCustomTexts === "function"
+    ? parsePdpCustomTexts(p.desc).cleanDesc
+    : (p.desc || ""));
 
   return `
     <article class="card ${s.hasSale ? "is-sale" : ""}" id="prod-${p.id}" onmouseenter="hoveredSet.add(${p.id})" onmouseleave="hoveredSet.delete(${p.id})">
@@ -11119,7 +11156,6 @@ function productCardHTML(p) {
         <img id="card-img-${p.id}" src="${escapeHtml(imgs[idx])}" alt="${escapeHtml(p.name)}">
         ${out ? `<div class="out-overlay">Out of Stock</div>` : ""}
         ${dots}
-        ${stepBadge}
       </div>
       <div class="card-body">
         <div class="card-meta-line">
@@ -11127,20 +11163,19 @@ function productCardHTML(p) {
           ${stockBadge}
         </div>
         <div class="card-title-row">
-          <h3 class="card-title" style="cursor:pointer" onclick="openDetails(${p.id})">${escapeHtml(p.name)}</h3>
+          <h3 class="card-title" onclick="openDetails(${p.id})">${escapeHtml(p.name)}</h3>
           ${inlineTags ? `<span class="card-inline-tags">${inlineTags}</span>` : ""}
         </div>
-        <p class="card-desc">${escapeHtml(parsePdpCustomTexts(p.desc).cleanDesc)}</p>
+        ${cleanDesc ? `<p class="card-desc">${escapeHtml(cleanDesc)}</p>` : ""}
         ${priceHtml(p)}
         <div class="card-actions">
-          <button class="btn-add" onclick="addToCart(${p.id})" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "Add to Cart"}</button>
-          <button class="btn-info" onclick="openDetails(${p.id})">Details</button>
+          <button type="button" class="btn-add" onclick="addToCart(${p.id})" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "+ Add"}</button>
+          <button type="button" class="btn-info" onclick="openDetails(${p.id})">Details</button>
         </div>
       </div>
     </article>
   `;
 }
-
 function swapCardImage(p) {
   const imgs = getImgs(p);
   if (imgs.length <= 1) return;

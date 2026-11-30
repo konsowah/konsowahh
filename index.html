@@ -6602,34 +6602,30 @@
 </style>
 <style id="ns-unify-category-cards-with-bestsellers">
   @media (max-width: 900px) {
-    /* توحيد شبكة المنتجات جوه الكاتيجوري لتكون 2 كارت في الصف بنفس مقاس Best Sellers */
-    #categoryPageGrid.grid-products,
-    #categoryPageGrid.grid-products.view-1,
-    #categoryPageGrid.grid-products.view-2,
-    .category-page .grid-products {
+    /* وضع 2 جنب بعض (view-2) */
+    #categoryPageGrid.grid-products.view-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
     }
 
-    /* توحيد مقاسات الكارت والصورة والمحتوى والأزرار مع كروت Best Sellers */
-    #categoryPageGrid .card {
+    #categoryPageGrid.view-2 .card {
       padding: 8px !important;
       border-radius: 12px !important;
       width: 100% !important;
       margin: 0 !important;
     }
 
-    #categoryPageGrid .card-media {
+    #categoryPageGrid.view-2 .card-media {
       aspect-ratio: 4 / 3.15 !important;
       border-radius: 8px !important;
     }
 
-    #categoryPageGrid .card-body {
+    #categoryPageGrid.view-2 .card-body {
       padding: 7px 2px 2px !important;
       gap: 3px !important;
     }
 
-    #categoryPageGrid .card-title-row {
+    #categoryPageGrid.view-2 .card-title-row {
       display: flex !important;
       flex-direction: column !important;
       align-items: flex-start !important;
@@ -6637,56 +6633,123 @@
       margin: 0 !important;
     }
 
-    #categoryPageGrid .card-title-row .card-title {
+    #categoryPageGrid.view-2 .card-title-row .card-title {
       font-size: 12.5px !important;
       line-height: 1.25 !important;
       margin: 0 !important;
     }
 
-    #categoryPageGrid .card .card-cat {
+    #categoryPageGrid.view-2 .card .card-cat {
       font-size: 10px !important;
       line-height: 1.2 !important;
     }
 
-    #categoryPageGrid .card-desc {
+    #categoryPageGrid.view-2 .card-desc {
       display: none !important;
     }
 
-    #categoryPageGrid .price-box {
+    #categoryPageGrid.view-2 .price-box {
       padding-top: 1px !important;
       margin-bottom: 2px !important;
       gap: 4px !important;
     }
 
-    #categoryPageGrid .card-price,
-    #categoryPageGrid .card-price.sale-active {
+    #categoryPageGrid.view-2 .card-price,
+    #categoryPageGrid.view-2 .card-price.sale-active {
       font-size: 13px !important;
       line-height: 1.2 !important;
     }
 
-    #categoryPageGrid .old-price {
+    #categoryPageGrid.view-2 .old-price {
       font-size: 11px !important;
     }
 
-    #categoryPageGrid .save-chip {
+    #categoryPageGrid.view-2 .save-chip {
       font-size: 9.5px !important;
       padding: 1px 5px !important;
     }
 
-    /* جعل أزرار Add to Cart و Details جنب بعض بنفس نسبة Best Sellers */
-    #categoryPageGrid .card-actions {
+    #categoryPageGrid.view-2 .card-actions {
       display: grid !important;
       grid-template-columns: 1.35fr 0.75fr !important;
       gap: 4px !important;
       margin-top: 2px !important;
     }
 
-    #categoryPageGrid .card-actions .btn-add,
-    #categoryPageGrid .card-actions .btn-info {
+    #categoryPageGrid.view-2 .card-actions .btn-add,
+    #categoryPageGrid.view-2 .card-actions .btn-info {
       padding: 6px 6px !important;
       font-size: 10.5px !important;
       line-height: 1.15 !important;
       width: 100% !important;
+    }
+
+    /* وضع 1 تحت بعض (view-1): أصغر مربع ملموم بنفس تصميم الكارت */
+    #categoryPageGrid.grid-products.view-1 {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 10px !important;
+      justify-items: center !important;
+    }
+
+    #categoryPageGrid.view-1 .card {
+      width: 100% !important;
+      max-width: 225px !important;
+      padding: 8px !important;
+      border-radius: 14px !important;
+      margin: 0 auto !important;
+    }
+
+    #categoryPageGrid.view-1 .card-media {
+      aspect-ratio: 4 / 3 !important;
+      border-radius: 9px !important;
+    }
+
+    #categoryPageGrid.view-1 .card-body {
+      padding: 6px 2px 1px !important;
+      gap: 2px !important;
+    }
+
+    #categoryPageGrid.view-1 .card-title-row {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 3px 6px !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid.view-1 .card-title-row .card-title {
+      font-size: 13px !important;
+      line-height: 1.2 !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid.view-1 .card-meta-line {
+      display: flex !important;
+      margin: 0 !important;
+    }
+
+    #categoryPageGrid.view-1 .card .card-cat {
+      font-size: 10px !important;
+      line-height: 1.15 !important;
+    }
+
+    #categoryPageGrid.view-1 .price-box {
+      padding-top: 1px !important;
+      margin: 0 !important;
+      gap: 5px !important;
+    }
+
+    #categoryPageGrid.view-1 .card-price,
+    #categoryPageGrid.view-1 .card-price.sale-active {
+      font-size: 13.5px !important;
+      line-height: 1.15 !important;
+    }
+
+    #categoryPageGrid.view-1 .stock-pill,
+    #categoryPageGrid.view-1 .card-desc,
+    #categoryPageGrid.view-1 .card-actions {
+      display: none !important;
     }
   }
 </style>

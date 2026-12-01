@@ -7537,12 +7537,75 @@
             <div id="nsbSectionsList" class="nsb-sections-list"></div>
           </div>
           <div id="nsbPanelVisual" class="nsb-panel" style="display:none">
-            <h4>Visual Editor</h4>
-            <p class="note-txt">فعّل وضع التحديد، ثم اضغط على عنوان أو نص قابل للتحرير في المعاينة لتعديله.</p>
-            <label class="nsb-toggle"><input id="nsbVisualMode" type="checkbox" onchange="nsbToggleVisualMode(this.checked)"> تفعيل التحديد من الموقع</label>
+            <h4>المحرر البصري الشامل</h4>
+            <p class="note-txt">فعّل وضع التحديد واضغط على أي عنصر غير تفاعلي. لتحديد زرار أو رابط أو حقل، استخدم Alt + Click حتى لا تتعطل وظائفه أثناء التصفح.</p>
+            <label class="nsb-toggle"><input id="nsbVisualMode" type="checkbox" onchange="nsbToggleVisualMode(this.checked)"> تفعيل التحديد على الموقع بالكامل</label>
             <div id="nsbSelectedInfo" class="nsb-selected-info">لم يتم تحديد عنصر بعد.</div>
-            <div class="nsb-field"><label>النص المحدد</label><textarea id="nsbVisualText" rows="3" placeholder="اختار عنصر من المعاينة أولاً" oninput="nsbUpdateSelectedText(this.value)"></textarea></div>
-            <button type="button" class="btn-info" onclick="nsbClearSelection()">إلغاء التحديد</button>
+            <div class="nsb-inspector-toolbar">
+              <button type="button" class="btn-info" onclick="nsbClearSelection()">إلغاء التحديد</button>
+              <button type="button" class="btn-info" onclick="nsbUndo()">↶ تراجع</button>
+              <button type="button" class="btn-info" onclick="nsbRedo()">↷ إعادة</button>
+            </div>
+            <div class="nsb-inspector-section"><b>المحتوى</b>
+              <div class="nsb-field"><label>النص (للعناصر النصية فقط)</label><textarea id="nsbVisualText" rows="3" placeholder="حدد عنصرًا نصيًا" oninput="nsbUpdateSelectedText(this.value)"></textarea></div>
+              <div class="nsb-field"><label>الرابط (اختياري)</label><input id="nsbVisualHref" type="text" placeholder="https:// أو /page" oninput="nsbSetSelectedAttribute('href',this.value)"></div>
+              <div class="nsb-field"><label>مصدر الصورة / الفيديو (Src)</label><input id="nsbVisualSrc" type="text" placeholder="رابط الصورة" oninput="nsbSetSelectedAttribute('src',this.value)"></div>
+              <div class="nsb-field"><label>نص بديل للصورة (Alt)</label><input id="nsbVisualAlt" type="text" placeholder="وصف الصورة" oninput="nsbSetSelectedAttribute('alt',this.value)"></div>
+            </div>
+            <div class="nsb-inspector-section"><b>استهداف الشاشة</b><div class="nsb-field"><label>التعديلات تطبق على</label><select id="nsbTargetDevice" onchange="nsbSetTargetDevice(this.value)"><option value="desktop">كل الشاشات (Desktop)</option><option value="tablet">Tablet فقط</option><option value="mobile">Mobile فقط</option></select></div></div>
+            <div class="nsb-inspector-section"><b>الحجم والأبعاد</b>
+              <div class="nsb-inspector-grid">
+                <label>Width<input id="nsbWidth" placeholder="auto / 100% / 240px" oninput="nsbSetStyle('width',this.value)"></label>
+                <label>Height<input id="nsbHeight" placeholder="auto / 80px" oninput="nsbSetStyle('height',this.value)"></label>
+                <label>Min width<input id="nsbMinWidth" oninput="nsbSetStyle('min-width',this.value)"></label>
+                <label>Max width<input id="nsbMaxWidth" oninput="nsbSetStyle('max-width',this.value)"></label>
+                <label>Min height<input id="nsbMinHeight" oninput="nsbSetStyle('min-height',this.value)"></label>
+                <label>Max height<input id="nsbMaxHeight" oninput="nsbSetStyle('max-height',this.value)"></label>
+              </div>
+            </div>
+            <div class="nsb-inspector-section"><b>الألوان والخط</b>
+              <div class="nsb-inspector-grid">
+                <label>لون النص<input id="nsbColor" type="text" placeholder="#222 أو transparent" oninput="nsbSetStyle('color',this.value)"></label>
+                <label>لون الخلفية<input id="nsbBgColor" type="text" placeholder="#fff / transparent" oninput="nsbSetStyle('background-color',this.value)"></label>
+                <label>حجم الخط<input id="nsbFontSize" placeholder="16px" oninput="nsbSetStyle('font-size',this.value)"></label>
+                <label>وزن الخط<input id="nsbFontWeight" placeholder="400 / 700" oninput="nsbSetStyle('font-weight',this.value)"></label>
+                <label>نوع الخط<input id="nsbFontFamily" placeholder="Arial" oninput="nsbSetStyle('font-family',this.value)"></label>
+                <label>ارتفاع السطر<input id="nsbLineHeight" placeholder="1.5" oninput="nsbSetStyle('line-height',this.value)"></label>
+                <label>محاذاة النص<select id="nsbTextAlign" onchange="nsbSetStyle('text-align',this.value)"><option value="">تلقائي</option><option>right</option><option>center</option><option>left</option><option>justify</option></select></label>
+                <label>المسافة بين الحروف<input id="nsbLetterSpacing" placeholder="0.5px" oninput="nsbSetStyle('letter-spacing',this.value)"></label>
+              </div>
+            </div>
+            <div class="nsb-inspector-section"><b>المسافات والمكان</b>
+              <div class="nsb-inspector-grid">
+                <label>Margin<input id="nsbMargin" placeholder="0 10px" oninput="nsbSetStyle('margin',this.value)"></label>
+                <label>Padding<input id="nsbPadding" placeholder="12px" oninput="nsbSetStyle('padding',this.value)"></label>
+                <label>Gap<input id="nsbGap" placeholder="10px" oninput="nsbSetStyle('gap',this.value)"></label>
+                <label>Display<select id="nsbDisplay" onchange="nsbSetStyle('display',this.value)"><option value="">كما هو</option><option>block</option><option>inline</option><option>inline-block</option><option>flex</option><option>grid</option><option>none</option></select></label>
+                <label>Position<select id="nsbPosition" onchange="nsbSetStyle('position',this.value)"><option value="">كما هو</option><option>static</option><option>relative</option><option>absolute</option><option>fixed</option><option>sticky</option></select></label>
+                <label>Z-index<input id="nsbZIndex" placeholder="1 / 10" oninput="nsbSetStyle('z-index',this.value)"></label>
+              </div>
+              <div class="nsb-field"><label>تحريك العنصر بالسحب</label><small>فعّل وضع التحديد واسحب العنصر داخل الصفحة لتحريكه.</small></div>
+            </div>
+            <div class="nsb-inspector-section"><b>الحدود والشكل</b>
+              <div class="nsb-inspector-grid">
+                <label>Border radius<input id="nsbBorderRadius" placeholder="12px" oninput="nsbSetStyle('border-radius',this.value)"></label>
+                <label>Border<input id="nsbBorder" placeholder="1px solid #ddd" oninput="nsbSetStyle('border',this.value)"></label>
+                <label>Box shadow<input id="nsbBoxShadow" placeholder="0 4px 12px #0002" oninput="nsbSetStyle('box-shadow',this.value)"></label>
+                <label>Opacity<input id="nsbOpacity" placeholder="1" oninput="nsbSetStyle('opacity',this.value)"></label>
+                <label>Overflow<select id="nsbOverflow" onchange="nsbSetStyle('overflow',this.value)"><option value="">كما هو</option><option>visible</option><option>hidden</option><option>auto</option><option>scroll</option></select></label>
+                <label>Object fit<select id="nsbObjectFit" onchange="nsbSetStyle('object-fit',this.value)"><option value="">كما هو</option><option>cover</option><option>contain</option><option>fill</option><option>none</option></select></label>
+              </div>
+            </div>
+            <div class="nsb-inspector-section"><b>CSS متقدم</b>
+              <div class="nsb-field"><label>خصائص CSS إضافية للعنصر المحدد</label><textarea id="nsbCustomCss" rows="5" placeholder="transform: translateX(4px);
+filter: saturate(1.1);" oninput="nsbApplyCustomCss(this.value)"></textarea></div>
+              <div class="nsb-field"><label>CSS عام للموقع كله (يشمل before / after والحالات الخاصة)</label><textarea id="nsbGlobalCss" rows="6" placeholder=".product-card .price { margin-top: 8px; }
+.product-card::before { content: ; }" oninput="nsbSetGlobalCss(this.value)"></textarea><small>ده للمستخدم المتقدم: أي قواعد CSS تكتبها هنا هتتطبق على المتجر ولوحة الإدارة.</small></div>
+            </div>
+            <div class="nsb-inspector-section"><b>إدارة العنصر</b>
+              <div class="nsb-inspector-toolbar"><button type="button" class="btn-info" onclick="nsbDuplicateSelected()">نسخ العنصر</button><button type="button" class="btn-info" onclick="nsbAddElement()">إضافة عنصر داخله</button><button type="button" class="btn-info" onclick="nsbHideSelected()">إخفاء / إظهار</button></div>
+              <div class="nsb-field"><label>الطبقة / العنصر الأب</label><div id="nsbLayerPath" class="nsb-layer-path">—</div></div>
+            </div>
           </div>
           <div id="nsbPanelContent" class="nsb-panel" style="display:none">
             <h4>تحرير محتوى الصفحة الرئيسية</h4>
@@ -7553,9 +7616,9 @@
           </div>
         </div>
         <div class="admin-card nsb-preview-card">
-          <div class="nsb-preview-head"><div><strong>معاينة المتجر</strong><span class="note-txt">التعديلات الحالية محلية حتى تحفظ المسودة</span></div><div class="nsb-device-switch"><button type="button" class="active" onclick="nsbSetPreviewDevice('desktop',this)">Desktop</button><button type="button" onclick="nsbSetPreviewDevice('mobile',this)">Mobile</button></div></div>
+          <div class="nsb-preview-head"><div><strong>لوحة إعدادات المحرر</strong><span class="note-txt">المحرر البصري يعمل على الصفحة الفعلية عند تفعيل التحديد</span></div><div class="nsb-device-switch"><button type="button" class="active" onclick="nsbSetPreviewDevice('desktop',this)">Desktop</button><button type="button" onclick="nsbSetPreviewDevice('mobile',this)">Mobile</button></div></div>
           <div class="nsb-preview-frame" id="nsbPreviewFrame"><div class="nsb-preview-banner" id="nsbPreviewBanner">NS ACCESSORIES</div><div class="nsb-preview-hero"><small>CURATED COLLECTION</small><h2 id="nsbPreviewHeroTitle">Everyday pieces crafted to stay with you.</h2><p id="nsbPreviewHeroDescription">Explore curated collections across dedicated category pages.</p><span>Browse Categories</span></div><div class="nsb-preview-products"><b id="nsbPreviewProductsTitle">Shop by Category</b><div><i></i><i></i><i></i></div></div><div class="nsb-preview-products"><b id="nsbPreviewReviewsTitle">Customer Reviews</b></div></div>
-          <div class="nsb-preview-note">دي معاينة مصغّرة لإعدادات التصميم والنصوص، أما شكل المتجر الحقيقي فتقدر تراجعه من الموقع نفسه قبل النشر.</div>
+          <div class="nsb-preview-note">المعاينة المصغّرة للهوية فقط. لتعديل أي عنصر فعلي، فعّل التحديد واضغط عليه في الصفحة أو لوحة الإدارة.</div>
         </div>
       </div>
       <div class="admin-card nsb-publish-bar">
@@ -15339,6 +15402,18 @@ async function heSaveLogo() {
   .nsb-builder-selected{outline:2px solid #7cb06b!important;outline-offset:4px}
   @media(max-width:850px){.nsb-layout{grid-template-columns:1fr}.nsb-preview-frame{min-height:360px}}
   @media(max-width:560px){.nsb-controls,.nsb-preview-card{padding:11px}.nsb-publish-actions{width:100%}.nsb-publish-actions button{flex:1 1 100%}.nsb-subtab{flex:1 1 calc(50% - 6px)}}
+
+  .nsb-inspector-section{border:1px solid var(--line);border-radius:10px;padding:11px;margin:12px 0;background:var(--paper)}
+  .nsb-inspector-section>b{display:block;margin-bottom:10px;color:var(--brown-deep)}
+  .nsb-inspector-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .nsb-inspector-grid label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;color:var(--muted);min-width:0}
+  .nsb-inspector-grid input,.nsb-inspector-grid select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+  .nsb-inspector-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .nsb-layer-path{font-size:11px;direction:ltr;overflow-wrap:anywhere;background:#f4f1ed;padding:8px;border-radius:7px;color:#594d45}
+  .nsb-edit-mode *{cursor:crosshair!important}
+  .nsb-builder-selected{outline:2px solid #16a34a!important;outline-offset:2px!important;box-shadow:0 0 0 3px #16a34a22!important}
+  .nsb-builder-hover{outline:1px dashed #d97706!important;outline-offset:2px!important}
+  @media(max-width:560px){.nsb-inspector-grid{grid-template-columns:1fr 1fr}}
 </style>
 <script id="ns-website-builder-script">
 (function(){
@@ -15347,7 +15422,8 @@ async function heSaveLogo() {
     theme:{primary:'#381036',accent:'#7cb06b',background:'#faf7f2',text:'#1e140d',font:'Plus Jakarta Sans',radius:12},
     sections:{heroInfo:true,products:true,reviews:true},
     order:['heroInfo','products','reviews'],
-    content:{heroTitle:'Everyday pieces crafted to stay with you.',heroDescription:'Explore curated collections across dedicated category pages, add your favorites to your cart, and confirm your order directly on the website.',productsTitle:'Shop by Category',reviewsTitle:'Customer Reviews'}
+    content:{heroTitle:'Everyday pieces crafted to stay with you.',heroDescription:'Explore curated collections across dedicated category pages, add your favorites to your cart, and confirm your order directly on the website.',productsTitle:'Shop by Category',reviewsTitle:'Customer Reviews'},
+    elementStyles:{}, elementResponsiveStyles:{tablet:{},mobile:{}}, customCss:'', elementTexts:{}, elementAttributes:{}, deletedElements:[], additions:[]
   };
   let draft = structuredClone(NSB_DEFAULT);
   let published = structuredClone(NSB_DEFAULT);
@@ -15361,6 +15437,7 @@ async function heSaveLogo() {
     const out=clone(NSB_DEFAULT); if(!raw||typeof raw!=='object') return out;
     out.theme={...out.theme,...(raw.theme||{})}; out.sections={...out.sections,...(raw.sections||{})};
     out.content={...out.content,...(raw.content||{})};
+    out.elementStyles={...(raw.elementStyles||{})};out.customCss=typeof raw.customCss==='string'?raw.customCss:'';out.elementResponsiveStyles={tablet:{...(raw.elementResponsiveStyles?.tablet||{})},mobile:{...(raw.elementResponsiveStyles?.mobile||{})}};out.elementTexts={...(raw.elementTexts||{})};out.elementAttributes={...(raw.elementAttributes||{})};out.deletedElements=Array.isArray(raw.deletedElements)?raw.deletedElements:[];out.additions=Array.isArray(raw.additions)?raw.additions:[];
     if(Array.isArray(raw.order)) out.order=raw.order.filter(k=>Object.prototype.hasOwnProperty.call(out.sections,k));
     return out;
   }
@@ -15378,7 +15455,17 @@ async function heSaveLogo() {
     Object.entries(cfg.sections).forEach(([key,visible])=>{const el=document.querySelector('[data-nsb-section="'+key+'"]');if(el)el.style.display=visible?'':'none';});
     const parent=$('heroTopStack')?.parentElement;
     if(parent){const nodes=cfg.order.map(key=>document.querySelector('[data-nsb-section="'+key+'"]')).filter(Boolean);let cursor=$('adminPanel');nodes.forEach(node=>{if(cursor&&cursor.parentElement===parent){cursor.after(node);cursor=node;}else{parent.appendChild(node);}});}
+    (cfg.additions||[]).forEach(a=>{if(!a||!a.id||document.querySelector('[data-nsb-added="'+a.id+'"]'))return;const host=safeQuery(a.parent);if(!host)return;const el=document.createElement(['div','section','p','h2','h3','span','a','button','img'].includes(a.tag)?a.tag:'div');el.dataset.nsbAdded=a.id;if(a.tag==='img'){el.src=a.src||'';el.alt=a.alt||a.text||'';}else{el.textContent=String(a.text||'عنصر جديد');}if(a.tag==='a')el.href=a.href||'#';if(a.className)el.className=a.className;Object.entries(a.styles||{}).forEach(([k,v])=>el.style.setProperty(k,v));if(a.html){const t=document.createElement('template');t.innerHTML=a.html;const frag=t.content;frag.querySelectorAll('script').forEach(x=>x.remove());frag.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(at=>{if(/^on/i.test(at.name))x.removeAttribute(at.name);}));el.replaceChildren(frag);}host.appendChild(el);});
+    Object.entries(cfg.elementStyles||{}).forEach(([sel,styles])=>{const el=safeQuery(sel);if(el&&styles&&typeof styles==='object')Object.entries(styles).forEach(([k,v])=>{try{el.style.setProperty(k,String(v));}catch(e){}});});
+    Object.entries(cfg.elementTexts||{}).forEach(([sel,value])=>{const el=safeQuery(sel);if(el&&typeof value==='string'&&!el.matches('input,textarea,select,script,style')){if(el.children.length===0)el.textContent=value;}});
+    Object.entries(cfg.elementAttributes||{}).forEach(([sel,attrs])=>{const el=safeQuery(sel);if(el&&attrs)Object.entries(attrs).forEach(([k,v])=>{if(['href','src','alt','title','aria-label'].includes(k))el.setAttribute(k,String(v));});});
+    (cfg.deletedElements||[]).forEach(sel=>{const el=safeQuery(sel);if(el&&!el.matches('html,body,#adminPanel,#adminTabBuilder,[data-nsb-section]'))el.remove();});
+    applyResponsiveStyles(cfg);applyGlobalCss(cfg);
   }
+  function applyGlobalCss(cfg){let style=document.getElementById('nsb-global-custom-css');if(!style){style=document.createElement('style');style.id='nsb-global-custom-css';document.head.appendChild(style);}style.textContent=String(cfg.customCss||'').replace(/<\/style/gi,'');}
+  function applyResponsiveStyles(cfg){let style=document.getElementById('nsb-responsive-overrides');if(!style){style=document.createElement('style');style.id='nsb-responsive-overrides';document.head.appendChild(style);}let css='';[['tablet', 'max-width: 1024px'],['mobile','max-width: 600px']].forEach(([device,media])=>{const map=cfg.elementResponsiveStyles?.[device]||{};const rules=Object.entries(map).map(([sel,styles])=>sel+'{'+Object.entries(styles||{}).map(([k,v])=>k+':'+v+' !important').join(';')+'}').join('\n');if(rules)css+='@media ('+media+'){\n'+rules+'\n}\n';});style.textContent=css;
+  }
+  function safeQuery(sel){try{return sel?document.querySelector(sel):null;}catch(e){return null;}}
   function setStatus(msg,kind){const el=$('nsbStatus');if(!el)return;el.textContent=msg;el.style.background=kind==='ok'?'#e6f4e8':kind==='error'?'#fde8e7':'#f2ebe0';el.style.color=kind==='error'?'#9b1c1c':'#4a2e19';}
   async function fetchRow(table,columns){const {data,error}=await sb.from(table).select(columns).eq('id',1).maybeSingle();if(error)throw error;return data;}
   async function loadPublished(){
@@ -15391,7 +15478,7 @@ async function heSaveLogo() {
     catch(err){setStatus('Database setup required','error');console.warn('NS Builder draft not loaded:',err.message||err);draft=mergeConfig(published);populateControls();}
   }
   function populateControls(){
-    const t=draft.theme,c=draft.content;
+    const t=draft.theme,c=draft.content;if($('nsbGlobalCss'))$('nsbGlobalCss').value=draft.customCss||'';
     [['nsbPrimary',t.primary],['nsbAccent',t.accent],['nsbBackground',t.background],['nsbText',t.text]].forEach(([id,v])=>{if($(id))$(id).value=v;});
     if($('nsbFont'))$('nsbFont').value=t.font;if($('nsbRadius'))$('nsbRadius').value=t.radius;if($('nsbRadiusValue'))$('nsbRadiusValue').textContent=t.radius+'px';
     [['nsbHeroTitle','heroTitle'],['nsbHeroDescription','heroDescription'],['nsbProductsTitle','productsTitle'],['nsbReviewsTitle','reviewsTitle']].forEach(([id,k])=>{if($(id))$(id).value=c[k]||'';});
@@ -15414,18 +15501,47 @@ async function heSaveLogo() {
   }
   function renderSections(){const host=$('nsbSectionsList');if(!host)return;host.innerHTML='';draft.order.forEach((key,index)=>{const row=document.createElement('div');row.className='nsb-section-row';const label=document.createElement('strong');label.textContent=labels[key]||key;const check=document.createElement('input');check.type='checkbox';check.checked=draft.sections[key]!==false;check.setAttribute('aria-label','إظهار '+label.textContent);check.addEventListener('change',()=>{draft.sections[key]=check.checked;applyConfig({...draft,theme:published.theme,content:published.content,order:published.order});});const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=index===0;up.onclick=()=>moveSection(index,-1);const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=index===draft.order.length-1;down.onclick=()=>moveSection(index,1);row.append(check,label,up,down);host.appendChild(row);});}
   function moveSection(index,delta){const next=index+delta;if(next<0||next>=draft.order.length)return;[draft.order[index],draft.order[next]]=[draft.order[next],draft.order[index]];renderSections();applyConfig({...draft,theme:published.theme,content:published.content});}
-  async function saveDraft(){if(!isAdmin){alert('سجّل دخول الأدمن أولاً.');return;}readThemeControls();try{const {error}=await sb.from('ns_site_builder_drafts').upsert({id:1,config:draft,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;setStatus('Draft saved ✓','ok');showToast('تم حفظ المسودة بنجاح ✓');}catch(err){setStatus('Could not save draft','error');alert('تعذر حفظ المسودة: '+(err.message||err)+'\nتأكد من تنفيذ ملف SQL المرفق.');}}
+  async function saveDraft(){if(!isAdmin){alert('سجّل دخول الأدمن أولاً.');return false;}readThemeControls();try{const {error}=await sb.from('ns_site_builder_drafts').upsert({id:1,config:draft,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;setStatus('Draft saved ✓','ok');showToast('تم حفظ المسودة بنجاح ✓');return true;}catch(err){setStatus('Could not save draft','error');alert('تعذر حفظ المسودة: '+(err.message||err)+'\nتأكد من تنفيذ ملف SQL المرفق.');return false;}}
   async function publish(){if(!isAdmin){alert('سجّل دخول الأدمن أولاً.');return;}readThemeControls();const review=$('nsbPublishReview');review.style.display='block';review.innerHTML='<strong>مراجعة قبل النشر</strong><p>سيتم نشر الألوان والخطوط والنصوص وإعدادات ظهور وترتيب الأقسام الحالية لكل زوار الموقع.</p><div class="nsb-publish-actions"><button type="button" class="btn-info" onclick="document.getElementById(\'nsbPublishReview\').style.display=\'none\'">رجوع للتعديل</button><button type="button" class="btn-add" id="nsbConfirmPublish">تأكيد النشر الآن</button></div>';$('nsbConfirmPublish').onclick=confirmPublish;review.scrollIntoView({behavior:'smooth',block:'nearest'});}
-  async function confirmPublish(){try{await saveDraft();const payload={id:1,config:draft,version:Date.now(),published_at:new Date().toISOString(),published_by:(await sb.auth.getUser()).data?.user?.id||null};const {error}=await sb.from('ns_site_builder_published').upsert(payload,{onConflict:'id'});if(error)throw error;published=mergeConfig(draft);applyConfig(published);setStatus('Published ✓','ok');$('nsbPublishReview').style.display='none';showToast('تم نشر التعديلات لكل الزوار ✓');}catch(err){setStatus('Publish failed','error');alert('فشل النشر: '+(err.message||err));}}
+  async function confirmPublish(){try{const saved=await saveDraft();if(!saved)throw new Error('لم يتم حفظ المسودة، لذلك تم إيقاف النشر.');const payload={id:1,config:draft,version:Date.now(),published_at:new Date().toISOString(),published_by:(await sb.auth.getUser()).data?.user?.id||null};const {error}=await sb.from('ns_site_builder_published').upsert(payload,{onConflict:'id'});if(error)throw error;published=mergeConfig(draft);applyConfig(published);setStatus('Published ✓','ok');$('nsbPublishReview').style.display='none';showToast('تم نشر التعديلات لكل الزوار ✓');}catch(err){setStatus('Publish failed','error');alert('فشل النشر: '+(err.message||err));}}
   function switchPanel(name){document.querySelectorAll('.nsb-subtab').forEach(b=>b.classList.toggle('active',b.dataset.nsbTab===name));['theme','pages','visual','content'].forEach(k=>{const el=$('nsbPanel'+k[0].toUpperCase()+k.slice(1));if(el)el.style.display=k===name?'block':'none';});}
-  function toggleVisualMode(on){visualMode=!!on;document.querySelectorAll('[data-nsb-editable]').forEach(el=>el.classList.toggle('nsb-editable-outline',visualMode));if(!visualMode)clearSelection();}
-  function clearSelection(){if(selectedElement)selectedElement.classList.remove('nsb-builder-selected');selectedElement=null;if($('nsbSelectedInfo'))$('nsbSelectedInfo').textContent='لم يتم تحديد عنصر بعد.';if($('nsbVisualText'))$('nsbVisualText').value='';}
+  function toggleVisualMode(on){visualMode=!!on;document.body.classList.toggle('nsb-edit-mode',visualMode);if(!visualMode)clearSelection();setStatus(visualMode?'وضع التحديد نشط — اضغط على أي عنصر':'وضع التحديد متوقف',visualMode?'ok':'');}
+  function clearSelection(){if(selectedElement)selectedElement.classList.remove('nsb-builder-selected');selectedElement=null;if($('nsbSelectedInfo'))$('nsbSelectedInfo').textContent='لم يتم تحديد عنصر بعد.';if($('nsbVisualText'))$('nsbVisualText').value='';if($('nsbLayerPath'))$('nsbLayerPath').textContent='—';}
   function updateSelectedText(value){if(!selectedElement)return;selectedElement.textContent=value;const key=selectedElement.dataset.nsbEditable;draft.content[key]=value;const target={heroTitle:'nsbHeroTitle',heroDescription:'nsbHeroDescription',productsTitle:'nsbProductsTitle',reviewsTitle:'nsbReviewsTitle'}[key];if(target&&$(target))$(target).value=value;renderPreview();}
   function setPreviewDevice(mode,btn){$('nsbPreviewFrame').classList.toggle('mobile',mode==='mobile');document.querySelectorAll('.nsb-device-switch button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
   async function openBuilder(){if(!loaded)await loadDraft();populateControls();}
-  document.addEventListener('click',function(e){if(!visualMode)return;const el=e.target.closest('[data-nsb-editable]');if(!el)return;e.preventDefault();e.stopPropagation();if(selectedElement)selectedElement.classList.remove('nsb-builder-selected');selectedElement=el;el.classList.add('nsb-builder-selected');const key=el.dataset.nsbEditable;$('nsbSelectedInfo').textContent='العنصر المحدد: '+key;$('nsbVisualText').value=el.textContent;switchPanel('visual');},{capture:true});
-  function init(){loadPublished();try{sb.channel('ns-site-builder-live').on('postgres_changes',{event:'*',schema:'public',table:'ns_site_builder_published'},()=>{loadPublished();}).subscribe();}catch(e){console.warn('Realtime subscription unavailable',e);}window.addEventListener('focus',loadPublished);}
-  window.nsbOpenBuilder=openBuilder;window.nsbLoadDraft=loadDraft;window.nsbSaveDraft=saveDraft;window.nsbPublish=publish;window.nsbPreviewTheme=previewTheme;window.nsbResetTheme=()=>{draft.theme=clone(NSB_DEFAULT.theme);populateControls();applyConfig({...draft,sections:published.sections,content:published.content,order:published.order});};window.nsbUpdateContent=updateContent;window.nsbSwitchPanel=switchPanel;window.nsbToggleVisualMode=toggleVisualMode;window.nsbClearSelection=clearSelection;window.nsbUpdateSelectedText=updateSelectedText;window.nsbSetPreviewDevice=setPreviewDevice;
+  function init(){loadPublished();try{sb.channel('ns-site-builder-live').on('postgres_changes',{event:'*',schema:'public',table:'ns_site_builder_published'},()=>{loadPublished();}).subscribe();}catch(e){console.warn('Realtime subscription unavailable',e);}window.addEventListener('focus',loadPublished);let queued=false;const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;const cfg=published;Object.entries(cfg.elementStyles||{}).forEach(([sel,styles])=>{const el=safeQuery(sel);if(el&&styles)Object.entries(styles).forEach(([k,v])=>el.style.setProperty(k,String(v)));});Object.entries(cfg.elementTexts||{}).forEach(([sel,value])=>{const el=safeQuery(sel);if(el&&el.children.length===0&&!el.matches('input,textarea,select'))el.textContent=value;});Object.entries(cfg.elementAttributes||{}).forEach(([sel,attrs])=>{const el=safeQuery(sel);if(el&&attrs)Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));});applyResponsiveStyles(cfg);});});observer.observe(document.body,{childList:true,subtree:true});}
+  // Universal DOM inspector: selects any rendered element, including Admin UI.
+  let history=[],future=[],applyingHistory=false,dragState=null,currentTargetDevice='desktop';
+  const inspectProps={width:'nsbWidth',height:'nsbHeight','min-width':'nsbMinWidth','max-width':'nsbMaxWidth','min-height':'nsbMinHeight','max-height':'nsbMaxHeight',color:'nsbColor','background-color':'nsbBgColor','font-size':'nsbFontSize','font-weight':'nsbFontWeight','font-family':'nsbFontFamily','line-height':'nsbLineHeight','text-align':'nsbTextAlign','letter-spacing':'nsbLetterSpacing',margin:'nsbMargin',padding:'nsbPadding',gap:'nsbGap',display:'nsbDisplay',position:'nsbPosition','z-index':'nsbZIndex','border-radius':'nsbBorderRadius',border:'nsbBorder','box-shadow':'nsbBoxShadow',opacity:'nsbOpacity',overflow:'nsbOverflow','object-fit':'nsbObjectFit'};
+  function selectorFor(el){if(!el||el.nodeType!==1)return '';if(el.id)return '#'+CSS.escape(el.id);const parts=[];let n=el;while(n&&n.nodeType===1&&n!==document.body){let part=n.tagName.toLowerCase();if(n.id){part='#'+CSS.escape(n.id);parts.unshift(part);break;}if(n.classList.length){const cls=[...n.classList].filter(c=>!c.startsWith('nsb-')&&!c.includes('selected')).slice(0,2);if(cls.length)part+='.'+cls.map(CSS.escape).join('.');}const parent=n.parentElement;if(parent){const same=[...parent.children].filter(x=>x.tagName===n.tagName);if(same.length>1)part+=':nth-of-type('+(same.indexOf(n)+1)+')';}parts.unshift(part);n=n.parentElement;}return parts.join(' > ');}
+  function snapshot(){return {styles:clone(draft.elementStyles||{}),responsive:clone(draft.elementResponsiveStyles||{tablet:{},mobile:{}}),texts:clone(draft.elementTexts||{}),attrs:clone(draft.elementAttributes||{}),deleted:[...(draft.deletedElements||[])],additions:clone(draft.additions||[]),node:selectedElement,styleAttr:selectedElement?.getAttribute('style'),text:selectedElement&&selectedElement.children.length===0?selectedElement.textContent:null,attributes:selectedElement?[...selectedElement.attributes].map(a=>[a.name,a.value]):null};}
+  function pushHistory(){if(applyingHistory)return;history.push(snapshot());if(history.length>60)history.shift();future=[];}
+  function restoreSnapshot(s){applyingHistory=true;const keep=new Set((s.additions||[]).map(a=>a.id));document.querySelectorAll('[data-nsb-added]').forEach(el=>{if(!keep.has(el.dataset.nsbAdded))el.remove();});if(s.node&&document.contains(s.node)){if(s.styleAttr===null)s.node.removeAttribute('style');else s.node.setAttribute('style',s.styleAttr);if(s.text!==null)s.node.textContent=s.text;if(s.attributes){[...s.node.attributes].forEach(a=>s.node.removeAttribute(a.name));s.attributes.forEach(([k,v])=>s.node.setAttribute(k,v));}}draft.elementStyles=s.styles;draft.elementResponsiveStyles=s.responsive;draft.elementTexts=s.texts;draft.elementAttributes=s.attrs;draft.deletedElements=s.deleted;draft.additions=s.additions;applyConfig(draft);applyingHistory=false;if(selectedElement&&document.contains(selectedElement))fillInspector();}
+  function undo(){if(!history.length)return;future.push(snapshot());restoreSnapshot(history.pop());}
+  function redo(){if(!future.length)return;history.push(snapshot());restoreSnapshot(future.pop());}
+  function selectedSelector(){return selectedElement?selectorFor(selectedElement):'';}
+  function selectElement(el){if(selectedElement)selectedElement.classList.remove('nsb-builder-selected');selectedElement=el;el.classList.add('nsb-builder-selected');const tag=el.tagName.toLowerCase(),id=el.id?'#'+el.id:'',cls=el.classList.length?'.'+[...el.classList].slice(0,3).join('.') :'';$('nsbSelectedInfo').textContent='المحدد: '+tag+id+cls;const txt=$('nsbVisualText');if(txt){txt.value=el.children.length===0&&!el.matches('input,textarea,select,img,svg,video,canvas')?el.textContent.trim():'';txt.disabled=el.children.length>0||el.matches('input,textarea,select,img,svg,video,canvas');}if($('nsbVisualHref'))$('nsbVisualHref').value=el.getAttribute('href')||'';if($('nsbVisualAlt'))$('nsbVisualAlt').value=el.getAttribute('alt')||'';if($('nsbVisualSrc'))$('nsbVisualSrc').value=el.getAttribute('src')||'';if($('nsbLayerPath')){let path=[],n=el;while(n&&n.nodeType===1&&path.length<6){path.unshift(n.tagName.toLowerCase()+(n.id?'#'+n.id:''));n=n.parentElement;}$('nsbLayerPath').textContent=path.join('  ›  ');}fillInspector();}
+  function fillInspector(){if(!selectedElement)return;const cs=getComputedStyle(selectedElement);Object.entries(inspectProps).forEach(([prop,id])=>{const el=$(id);if(el){const responsive=draft.elementResponsiveStyles?.[currentTargetDevice]?.[selectedSelector()]||{};el.value=(currentTargetDevice!=='desktop'&&responsive[prop]!==undefined)?responsive[prop]:(selectedElement.style.getPropertyValue(prop)||(['display','position','text-align','overflow','object-fit'].includes(prop)?'':cs.getPropertyValue(prop)));}});const custom=$('nsbCustomCss');if(custom){const stored=currentTargetDevice==='desktop'?(draft.elementStyles[selectedSelector()]||{}):(draft.elementResponsiveStyles?.[currentTargetDevice]?.[selectedSelector()]||{});custom.value=Object.entries(stored).filter(([k])=>!Object.hasOwn(inspectProps,k)).map(([k,v])=>k+': '+v+';').join('\n');}}
+  function setStyle(prop,value){if(!selectedElement)return;pushHistory();const sel=selectedSelector();if(currentTargetDevice==='desktop'){if(!draft.elementStyles[sel])draft.elementStyles[sel]={};if(value.trim())selectedElement.style.setProperty(prop,value);else selectedElement.style.removeProperty(prop);if(value.trim())draft.elementStyles[sel][prop]=value.trim();else delete draft.elementStyles[sel][prop];}else{if(!draft.elementResponsiveStyles[currentTargetDevice][sel])draft.elementResponsiveStyles[currentTargetDevice][sel]={};if(value.trim())draft.elementResponsiveStyles[currentTargetDevice][sel][prop]=value.trim();else delete draft.elementResponsiveStyles[currentTargetDevice][sel][prop];applyResponsiveStyles(draft);}}
+  function setAttribute(name,value){if(!selectedElement)return;if(['href','src'].includes(name)&&/^\s*javascript:/i.test(value)){alert('الرابط ده غير مسموح لأسباب أمنية. استخدم رابط https أو مسار داخلي.');return;}pushHistory();const sel=selectedSelector();if(!draft.elementAttributes[sel])draft.elementAttributes[sel]={};if(value)selectedElement.setAttribute(name,value);else selectedElement.removeAttribute(name);if(value)draft.elementAttributes[sel][name]=value;else delete draft.elementAttributes[sel][name];}
+  function updateText(value){if(!selectedElement||selectedElement.children.length>0)return;pushHistory();selectedElement.textContent=value;draft.elementTexts[selectedSelector()]=value;}
+  function applyCustomCss(value){if(!selectedElement)return;pushHistory();const sel=selectedSelector(),styles={};value.split(';').forEach(line=>{const i=line.indexOf(':');if(i>0){const k=line.slice(0,i).trim(),v=line.slice(i+1).trim();if(k&&v){styles[k]=v;if(currentTargetDevice==='desktop')selectedElement.style.setProperty(k,v);}}});if(currentTargetDevice==='desktop')draft.elementStyles[sel]={...(draft.elementStyles[sel]||{}),...styles};else draft.elementResponsiveStyles[currentTargetDevice][sel]={...(draft.elementResponsiveStyles[currentTargetDevice][sel]||{}),...styles};applyResponsiveStyles(draft);}
+  function duplicateSelected(){if(!selectedElement)return;pushHistory();const copy=selectedElement.cloneNode(true);copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));copy.querySelectorAll('script').forEach(x=>x.remove());copy.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name))x.removeAttribute(a.name);}));[...copy.attributes].forEach(a=>{if(/^on/i.test(a.name))copy.removeAttribute(a.name);});const id='nsb-copy-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);copy.dataset.nsbAdded=id;selectedElement.after(copy);draft.additions.push({id,tag:copy.tagName.toLowerCase(),text:copy.children.length===0?copy.textContent:'',parent:selectorFor(selectedElement),className:copy.className,html:copy.innerHTML,styles:Object.fromEntries([...copy.style].map(k=>[k,copy.style.getPropertyValue(k)])),href:copy.getAttribute('href')||'',src:copy.getAttribute('src')||'',alt:copy.getAttribute('alt')||''});selectElement(copy);}
+  function addElement(){if(!selectedElement)return;pushHistory();const tag=(prompt('نوع العنصر: div / p / h2 / h3 / span / a / button / img','div')||'div').toLowerCase();if(!['div','section','p','h2','h3','span','a','button','img'].includes(tag)){alert('النوع غير مدعوم.');return;}const text=prompt('اكتب محتوى العنصر الجديد','عنصر جديد');if(text===null)return;const el=document.createElement(tag);if(tag==='img'){el.alt=text;el.src='';el.style.width='120px';}else el.textContent=text;if(tag==='a')el.href='#';selectedElement.appendChild(el);const id='nsb-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);el.dataset.nsbAdded=id;draft.additions.push({id,tag,text,parent:selectorFor(selectedElement),href:tag==='a'?'#':'',src:'',styles:{}});selectElement(el);}
+  function hideSelected(){if(!selectedElement)return;pushHistory();const sel=selectedSelector();if(selectedElement.style.display==='none'){selectedElement.style.removeProperty('display');draft.elementStyles[sel]&&delete draft.elementStyles[sel].display;draft.deletedElements=draft.deletedElements.filter(x=>x!==sel);}else{selectedElement.style.display='none';if(!draft.elementStyles[sel])draft.elementStyles[sel]={};draft.elementStyles[sel].display='none';}}
+  function startDrag(e){if(!visualMode||!selectedElement||e.button!==0||e.target.closest('#adminTabBuilder'))return;dragState={x:e.clientX,y:e.clientY,el:selectedElement,old:selectedElement.style.translate};pushHistory();try{selectedElement.setPointerCapture?.(e.pointerId);}catch(_){} }
+  document.addEventListener('pointerdown',e=>{if(visualMode&&selectedElement&&e.target===selectedElement)startDrag(e);},true);
+  document.addEventListener('pointermove',e=>{if(!dragState)return;const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;dragState.el.style.translate=dx+'px '+dy+'px';},true);
+  document.addEventListener('pointerup',()=>{if(!dragState)return;const sel=selectorFor(dragState.el);if(!draft.elementStyles[sel])draft.elementStyles[sel]={};draft.elementStyles[sel].translate=dragState.el.style.translate;dragState=null;},true);
+  document.addEventListener('click',function(e){if(!visualMode)return;let el=e.altKey?(e.target.closest('button,a,input,select,textarea,[role=button]')||e.target.closest('body *')):e.target.closest('body *');if(!el||el.closest('#adminTabBuilder')||el.closest('#nsbPublishReview')||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='LINK')return;const interactive=el.matches('button,a,input,select,textarea,[role=button]');if(interactive&&!e.altKey)return;e.preventDefault();e.stopPropagation();selectElement(el);if($('adminTabBuilder')?.style.display!=='none')switchPanel('visual');},{capture:true});
+  document.addEventListener('mouseover',e=>{if(!visualMode)return;const el=e.target.closest('body *');if(el&&!el.closest('#adminTabBuilder'))el.classList.add('nsb-builder-hover');},true);
+  document.addEventListener('mouseout',e=>{if(e.target?.classList)e.target.classList.remove('nsb-builder-hover');},true);
+  function setSelectedAttribute(name,value){setAttribute(name,value);}
+  function setTargetDevice(value){currentTargetDevice=['desktop','tablet','mobile'].includes(value)?value:'desktop';fillInspector();}
+  function setGlobalCss(value){draft.customCss=value;applyGlobalCss(draft);}
+
+  window.nsbOpenBuilder=openBuilder;window.nsbLoadDraft=loadDraft;window.nsbSaveDraft=saveDraft;window.nsbPublish=publish;window.nsbPreviewTheme=previewTheme;window.nsbResetTheme=()=>{draft.theme=clone(NSB_DEFAULT.theme);populateControls();applyConfig({...draft,sections:published.sections,content:published.content,order:published.order});};window.nsbUpdateContent=updateContent;window.nsbSwitchPanel=switchPanel;window.nsbToggleVisualMode=toggleVisualMode;window.nsbClearSelection=clearSelection;window.nsbUpdateSelectedText=updateSelectedText;window.nsbSetPreviewDevice=setPreviewDevice;window.nsbSetStyle=setStyle;window.nsbSetTargetDevice=setTargetDevice;window.nsbSetGlobalCss=setGlobalCss;window.nsbSetSelectedAttribute=setSelectedAttribute;window.nsbApplyCustomCss=applyCustomCss;window.nsbUpdateSelectedText=updateText;window.nsbUndo=undo;window.nsbRedo=redo;window.nsbDuplicateSelected=duplicateSelected;window.nsbAddElement=addElement;window.nsbHideSelected=hideSelected;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
